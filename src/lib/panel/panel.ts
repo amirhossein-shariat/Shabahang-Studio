@@ -357,7 +357,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
         <p class="mt-2 text-[11px] text-muted">پیوست تا ۳ مگابایت · پیام صوتی تا ۲ دقیقه</p>`;
     return head("پیام‌ها", sub) + tabs + `<div class="grid gap-4 md:grid-cols-[17rem_1fr]">
       <div class="grid content-start gap-2">${list}</div>
-      <div class="${card} flex min-h-[26rem] flex-col"><div class="mb-3 flex flex-wrap items-center gap-2 border-b border-white/10 pb-3 text-sm">${label(t)}</div><div class="flex-1 space-y-2 overflow-y-auto">${bubbles}</div>${composer}</div></div>`;
+      <div class="${card} flex min-h-[26rem] flex-col"><div class="mb-3 flex flex-wrap items-center gap-2 border-b border-white/10 pb-3 text-sm">${label(t)}</div><div data-msgs class="flex-1 space-y-2 overflow-y-auto">${bubbles}</div>${composer}</div></div>`;
   }
 
   function files() {
@@ -582,10 +582,30 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
   function sendMessage(id: string | undefined) {
     const t = D.threads.find((x) => x.id === id); const text = fval("[data-f=draft]");
     if (!t || !text) return;
+    const src = (root.querySelector<HTMLElement>("[data-f=draft]") ?? undefined)?.getBoundingClientRect(); // where the text was typed
     t.msgs.push({ from: me, t: text, at: nowStr() });
     t.unread[other(t, me)]++;
     D.drafts[t.id] = ""; save(); render();
-    const ta = root.querySelector<HTMLTextAreaElement>("[data-f=draft]"); ta?.focus();
+    const ta = root.querySelector<HTMLTextAreaElement>("[data-f=draft]"); ta?.focus({ preventScroll: true });
+    /* the sent text flies from the composer to its place in the chat (fast, eased) */
+    const box = root.querySelector<HTMLElement>("[data-msgs]"); if (box) box.scrollTop = box.scrollHeight;
+    const bubble = box?.lastElementChild?.firstElementChild as HTMLElement | null | undefined;
+    if (src && bubble && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && typeof bubble.animate === "function") {
+      const to = bubble.getBoundingClientRect();
+      const dx = src.left + src.width / 2 - (to.left + to.width / 2), dy = src.top + src.height / 2 - (to.top + to.height / 2);
+      const ghost = bubble.cloneNode(true) as HTMLElement; // a copy flies over everything (the chat box would clip the real bubble)
+      Object.assign(ghost.style, { position: "fixed", left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px`, margin: "0", zIndex: "90", pointerEvents: "none", maxWidth: "none" });
+      document.body.appendChild(ghost); bubble.style.opacity = "0";
+      const fly = ghost.animate([
+        { transform: `translate(${dx}px, ${dy}px) scale(0.82)`, opacity: 0.6 },
+        { transform: "translate(0, 0) scale(1.04)", opacity: 1, offset: 0.8 },
+        { transform: "translate(0, 0) scale(1)", opacity: 1 },
+      ], { duration: 300, easing: "cubic-bezier(0.2, 0.9, 0.25, 1)" });
+      const done = () => { bubble.style.opacity = ""; ghost.remove(); };
+      fly.onfinish = done; fly.oncancel = done;
+      const sb = root.querySelector<HTMLElement>("[data-sendslot] button");
+      sb?.animate?.([{ transform: "scale(0.8)" }, { transform: "scale(1.1)" }, { transform: "scale(1)" }], { duration: 260, easing: "ease-out" });
+    }
   }
 
   function onClick(e: Event) {

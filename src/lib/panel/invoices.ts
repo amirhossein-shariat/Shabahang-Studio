@@ -203,7 +203,7 @@ export function mountInvoices(el: HTMLElement): () => void {
 
   function paintRows() {
     const host = q("[data-rows]"); if (!host) return;
-    host.innerHTML = cur.items.map((r, i) => `<div data-row="${i}" class="grid grid-cols-[1.5rem_minmax(0,1fr)_2.5rem] items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-2 @xl:grid-cols-[1.25rem_1.5rem_minmax(0,1fr)_4.5rem_8rem_2.5rem] @xl:border-0 @xl:bg-transparent @xl:p-0">
+    host.innerHTML = cur.items.map((r, i) => `<div data-row="${i}" class="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-2 @xl:grid-cols-[1.25rem_1.5rem_minmax(0,1fr)_4.5rem_8rem_auto] @xl:border-0 @xl:bg-transparent @xl:p-0">
       <span class="hidden text-center text-xs text-muted @xl:block">${vFa(i + 1)}</span>
       <span data-drag title="جابجایی" class="cursor-grab select-none text-center text-lg leading-none text-muted">⋮⋮</span>
       <input data-r="desc" data-i2="${i}" value="${vh(r.desc)}" placeholder="شرح خدمات" class="${field}">
