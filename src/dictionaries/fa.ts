@@ -18,7 +18,7 @@ const fa: Dict = {
   },
   services: {
     kicker: "خدمات",
-    title: "پنج ستون، یک استودیو",
+    title: "سه ستون، یک استودیو",
   },
   work: {
     kicker: "نمونه‌کارها",

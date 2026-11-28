@@ -5,11 +5,12 @@
  * control, PostgreSQL, S3 files, e-mail, TOTP, append-only audit log).
  * Naming follows common Persian panels (پیشخوان، امور مالی، تیکت…). No SMS anywhere.
  */
+import type { ContentModel } from "@/data/content-model";
 import type { Role, Session } from "./demo";
 import { toJalali, jMonthLen, weekCol, MONTHS, WEEKDAYS } from "./jalali";
 
 export type ServiceOpt = { id: string; name: string; line: string };
-type Opts = { session: Session; services: ServiceOpt[]; siteHref: string; onLogout: () => void; mountInvoices?: (el: HTMLElement) => () => void };
+type Opts = { session: Session; services: ServiceOpt[]; siteHref: string; onLogout: () => void; mountInvoices?: (el: HTMLElement) => () => void; mountPages?: (el: HTMLElement, model: ContentModel, o: { siteHref: (path: string) => string; audit?: (act: string, target: string) => void }) => () => void; cms?: ContentModel; pageHref?: (path: string) => string };
 
 type Party = "client" | "ceo" | "staff";
 type Stage = { n: string; done: boolean };
@@ -142,7 +143,7 @@ function seed(): Data {
 }
 
 const CLIENT_NAV: [string, string][] = [["dash", "پیشخوان"], ["projects", "پروژه‌ها"], ["messages", "پیام‌ها"], ["files", "فایل‌ها"], ["finance", "امور مالی"], ["order", "سفارش جدید"], ["notes", "اعلان‌ها"], ["account", "حساب کاربری"]];
-const CEO_NAV: [string, string][] = [["dash", "پیشخوان"], ["users", "کاربران و حساب‌ها"], ["invoices", "فاکتورها"], ["receipts", "رسیدها و پرداخت‌ها"], ["accounts", "کارت‌ها و حساب‌های بانکی"], ["projects", "پروژه‌ها"], ["messages", "پیام‌ها"], ["notes", "اعلان‌ها"], ["audit", "لاگ ممیزی"], ["money", "امور مالی"], ["account", "حساب کاربری"]];
+const CEO_NAV: [string, string][] = [["dash", "پیشخوان"], ["users", "کاربران و حساب‌ها"], ["invoices", "فاکتورها"], ["pages", "مدیریت صفحات"], ["receipts", "رسیدها و پرداخت‌ها"], ["accounts", "کارت‌ها و حساب‌های بانکی"], ["projects", "پروژه‌ها"], ["messages", "پیام‌ها"], ["notes", "اعلان‌ها"], ["audit", "لاگ ممیزی"], ["money", "امور مالی"], ["account", "حساب کاربری"]];
 const ROLE_FA: Record<Role, string> = { client: "مشتری", staff: "مجری", admin: "ادمین", ceo: "مدیرعامل" };
 const UNIT_FA = { unpaid: "پرداخت‌نشده", pending: "در انتظار تأیید", paid: "پرداخت‌شده", rejected: "ردشده" };
 const UNIT_CLS = { unpaid: "border-amber/50 text-amber", pending: "border-violet/60 text-[#b8aeff]", paid: "border-emerald-400/60 text-emerald-400", rejected: "border-red-400/60 text-red-300" };
@@ -185,6 +186,7 @@ const ICONS: Record<string, string> = {
   accounts: '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',
   audit: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
   invoices: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M8 13h8M8 17h6"/>',
+  pages: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/>',
   money: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
 };
 const ic = (k: string, extra = "") => `<span class="pn-ic ${extra}">${svg(ICONS[k] ?? ICONS.dash)}</span>`;
@@ -196,8 +198,9 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
   const role = o.session.role;
   const isCeo = role === "ceo" || role === "admin";
   const me: Party = isCeo ? "ceo" : "client";
-  const nav = isCeo ? CEO_NAV.filter(([k]) => role === "ceo" || (k !== "money" && k !== "invoices")) : CLIENT_NAV;
+  const nav = isCeo ? CEO_NAV.filter(([k]) => role === "ceo" || (k !== "money" && k !== "invoices" && k !== "pages")) : CLIENT_NAV;
   let stopInv: (() => void) | null = null;
+  const siteBase = o.siteHref;
   let D: Data;
   try { const raw = sessionStorage.getItem(DATA_KEY); D = raw ? (JSON.parse(raw) as Data) : seed(); } catch { D = seed(); }
   const today = toJalali(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate());
@@ -229,7 +232,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
     const run = D.projects.filter((p) => p.stages.some((s) => !s.done) || p.deliveries.some((d) => d.st !== "ok"));
     const unpaid = allUnits().filter(({ u, i }) => (u.st === "unpaid" || u.st === "rejected") && i.terms !== "cheque");
     const nextPay = unpaid[0];
-    const tile = (v: string, n: number, lbl: string) => `<button data-act="go" data-v="${v}" class="${card} text-start transition hover:border-gold/50"><span class="flex h-10 w-10 items-center justify-center rounded-xl border border-gold/30 bg-gold/10 text-gold">${ic(v)}</span><p data-count="${n}" class="mt-4 text-3xl font-black text-gold-light">${nf.format(n)}</p><p class="mt-1 text-sm text-muted">${lbl}</p></button>`;
+    const tile = (v: string, n: number, lbl: string) => `<button data-act="go" data-v="${v}" class="${card} min-w-0 text-start transition hover:border-gold/50"><span class="flex h-10 w-10 items-center justify-center rounded-xl border border-gold/30 bg-gold/10 text-gold">${ic(v)}</span><p data-count="${n}" class="mt-4 text-3xl font-black text-gold-light">${nf.format(n)}</p><p class="mt-1 text-sm text-muted">${lbl}</p></button>`;
     const notes = myNotes().slice(0, 3);
     const threads = myThreads().slice(0, 3);
     const lastMsg = (th: Thread) => th.msgs[th.msgs.length - 1];
@@ -237,7 +240,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
     const msgRows = threads.length ? threads.map((th) => { const m = lastMsg(th); const u = th.unread[me]; return `<button data-act="dthread" data-id="${th.id}" class="flex w-full items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-start text-sm transition hover:border-gold/50"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-gold/10 text-xs font-black text-gold">${esc((PEOPLE[other(th, me)].title || PEOPLE[other(th, me)].name).charAt(0))}</span><span class="min-w-0 flex-1"><span class="flex items-center justify-between gap-2"><b class="truncate">${person(other(th, me))}</b><span class="shrink-0 text-xs text-muted">${m ? esc(m.at) : ""}</span></span><span class="mt-0.5 block truncate text-muted">${m ? esc(m.file ? "📎 " + m.file : m.t) : "بدون پیام"}</span></span>${u ? `<span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[11px] font-black text-midnight">${nf.format(u)}</span>` : ""}</button>`; }).join("") : empty("گفت‌وگویی وجود ندارد.");
     const more = (v: string, txt: string) => `<button data-act="go" data-v="${v}" class="mt-3 text-xs font-bold text-gold hover:underline">${txt} ‹</button>`;
     return head(`سلام، ${esc(o.session.name)}`, "خلاصه‌ی وضعیت شما. با کلیک روی هر کارت جزئیاتش را ببینید.") + `
-    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div class="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-4 lg:grid-cols-4">
       ${tile("projects", run.length, "پروژه‌ی در حال انجام")}${tile("order", active.length, "پکیج فعال")}${tile("finance", unpaid.length, "پرداخت باز")}${tile("messages", unreadMsgs(), "پیام خوانده‌نشده")}
     </div>
     <div class="mt-4 grid gap-4 md:grid-cols-2">
@@ -460,7 +463,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
   }
 
   const VIEWS: Record<string, () => string> = {
-    dash: () => (isCeo ? dashCeo() : dashClient()), projects, messages, files, finance, order, notes, account, users, receipts, accounts, audit: auditView, money, invoices: () => `<div data-inv-root></div>`,
+    dash: () => (isCeo ? dashCeo() : dashClient()), projects, messages, files, finance, order, notes, account, users, receipts, accounts, audit: auditView, money, pages: () => `<div data-pages-root></div>`, invoices: () => `<div data-inv-root></div>`,
   };
 
   function tourHtml() {
@@ -544,6 +547,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
       stopInv?.(); stopInv = null;
       main.innerHTML = (VIEWS[S.view] ?? VIEWS.dash)();
       if (S.view === "invoices" && role === "ceo" && o.mountInvoices) { const host = main.querySelector<HTMLElement>("[data-inv-root]"); if (host) stopInv = o.mountInvoices(host); }
+      if (S.view === "pages" && role === "ceo" && o.mountPages && o.cms) { const host = main.querySelector<HTMLElement>("[data-pages-root]"); if (host) stopInv = o.mountPages(host, o.cms, { siteHref: (path) => (o.pageHref ? o.pageHref(path) : `${siteBase}${path ? `/${path}` : ""}`), audit }); }
       main.classList.remove("pn-view");
       if (anim) { void main.offsetWidth; main.classList.add("pn-view"); countUp(main); }
     }

@@ -1,5 +1,5 @@
 /**
- * The five service pillars and the sub-services inside each. One source for the home cards,
+ * The service pillars and the sub-services inside each. One source for the home cards,
  * the services page, the contact topic list and (later) the admin panel.
  * Names follow how clients search for the work (see docs/memory/naming-research.md).
  */

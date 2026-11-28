@@ -82,10 +82,15 @@ function enhClick(e: Event) {
     }
   }
   const acc = t.closest<HTMLElement>("[data-acc-btn]");
-  if (acc) { // FAQ accordion: button toggles aria-expanded and shows/hides its answer panel
+  if (acc) { // FAQ accordion: one open at a time; panels glide open/closed (CSS grid-rows transition)
     const open = acc.getAttribute("aria-expanded") !== "true";
-    acc.setAttribute("aria-expanded", String(open));
-    document.getElementById(acc.getAttribute("aria-controls") ?? "")?.toggleAttribute("hidden", !open);
+    const set = (btn: HTMLElement, on: boolean) => {
+      btn.setAttribute("aria-expanded", String(on));
+      const p = document.getElementById(btn.getAttribute("aria-controls") ?? "");
+      if (p) { p.toggleAttribute("data-open", on); p.toggleAttribute("inert", !on); }
+    };
+    acc.closest("[data-acc]")?.querySelectorAll<HTMLElement>("[data-acc-btn]").forEach((b) => { if (b !== acc) set(b, false); });
+    set(acc, open);
     return;
   }
   if (t.closest("[data-sel-clear]")) { document.querySelectorAll<HTMLInputElement>("[data-sel]").forEach((i) => { i.checked = false; }); return enhSelBar(); }

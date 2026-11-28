@@ -71,3 +71,8 @@ Next.js 16 (App Router، `proxy.ts` به‌جای middleware، `PageProps<"/[lan
 ## ۱۱. سؤالات متداول پکیج اینستاگرام (۲۰۲۶-۱۱-۲۸)
 - ۱۱ پرسش/پاسخ (fa + en) در `FAQ.growth` داخل `src/data/faq.ts`؛ نمایش به‌صورت آکاردئون (`FaqAccordion.tsx`: دکمه با `aria-expanded`/`aria-controls`، ناحیه‌ی پاسخ با `role=region`، تغییر وضعیت در `src/lib/enhance.ts` با `[data-acc-btn]`) زیر پکیج‌ها در `/[lang]/services/growth`. کاروسل FAQ برای این صفحه حذف شد تا تکراری نباشد.
 - اسکیمای JSON-LD از نوع FAQPage در همان صفحه از همین داده ساخته می‌شود. صفحه‌ی PDF چاپی (`/price-list/instagram`) FAQ ندارد.
+
+## ۱۲. مدیریت صفحات (مدیرعامل) و رفع‌های ۲۰۲۶-۱۱-۲۸
+- تب «مدیریت صفحات» در پنل مدیرعامل: `src/data/content-model.ts` (SOURCES + PAGES؛ **هر صفحه/محتوای جدید باید اینجا ثبت شود**)، `src/lib/panel/pages.ts` (رابط)، `/content-model.json` (خروجی ایستا). محتوای مشترک بین صفحات یک source است. فعلاً نمایشی (ذخیره در مرورگر)؛ انتشار واقعی بعد از بک‌اند. بریف کامل برای چت اینستاگرام: `docs/INSTAGRAM-CHAT-BRIEF.md`.
+- آکاردئون FAQ: باز و بسته شدن نرم (grid-rows)، فقط یکی باز؛ «سه ستون، یک استودیو» در صفحه‌ی اصلی.
+- باگ موبایل پنل: گریدهای بدون ستون پایه در عرض‌های کم از صفحه عریض‌تر می‌شدند و مرورگر زوم می‌کرد؛ با CSS (`[data-panel-root] .grid` زیر ۶۴۰px) و فونت ۱۶px فیلدها در موبایل رفع شد.

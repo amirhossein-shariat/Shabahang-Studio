@@ -7,6 +7,7 @@ import { Footer } from "@/components/Sections";
 import { BaleIcon, PhoneIcon, TelegramIcon } from "@/components/Icons";
 import ServiceIcon from "@/components/ServiceIcon";
 import ContactForm from "@/components/ContactForm";
+import { PILLARS } from "@/data/services";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/contact">): Promise<Metadata> {
   const { lang } = await params;
@@ -58,7 +59,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
               </div>
             </dl>
           </section>
-          <ContactForm t={t.form} email={EMAIL} />
+          <ContactForm t={{ ...t.form, services: [...PILLARS.filter((p) => p.enabled).map((p) => p.name[lang]), t.form.services[t.form.services.length - 1]] }} email={EMAIL} />
         </div>
       </main>
       <Footer t={home.footer} />

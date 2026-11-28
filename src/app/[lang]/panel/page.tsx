@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "@/dictionaries";
 import { FEATURES } from "@/config";
 import { PILLARS } from "@/data/services";
+import { buildContentModel } from "@/data/content-model";
 import PanelClient from "@/components/PanelClient";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/panel">): Promise<Metadata> {
@@ -18,7 +19,7 @@ export default async function PanelPage({ params }: PageProps<"/[lang]/panel">) 
   const services = PILLARS.filter((p) => p.enabled).map((p) => ({ id: p.id, name: p.name.fa, line: p.line.fa }));
   return (
     <main className="w-full">
-      <PanelClient lang={lang} services={services} />
+      <PanelClient lang={lang} services={services} cms={buildContentModel()} />
     </main>
   );
 }

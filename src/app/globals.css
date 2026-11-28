@@ -376,3 +376,24 @@ a.bg-gold:hover::after, button.bg-gold:hover::after { transform: translateX(130%
 .pl-pay { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; } .pl-pay p { flex: 1; padding: 7px 12px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; background: rgba(255, 255, 255, 0.03); font-size: 10.5px; color: var(--muted); } .pl-pay b { color: var(--gold-light); }
 .pl-setupbox { margin-top: 12px; padding: 10px 14px; border: 1px solid rgba(232, 198, 130, 0.4); border-radius: 12px; background: rgba(232, 198, 130, 0.07); font-size: 10px; line-height: 1.7; color: var(--muted); } .pl-setupbox p + p { margin-top: 3px; } .pl-setupbox b { color: var(--gold-light); } .pl-setupbox p:first-child { font-size: 11.5px; color: var(--text); }
 .pl-notes { margin-top: 10px; font-size: 9px; line-height: 1.7; color: var(--muted); }
+
+/* FAQ accordion: smooth open/close (height animates through grid rows), one open at a time */
+.acc-panel { display: grid; grid-template-rows: 0fr; opacity: 0; transform: translateY(-6px); visibility: hidden; transition: grid-template-rows 0.5s cubic-bezier(0.16, 0.85, 0.2, 1), opacity 0.35s ease, transform 0.5s cubic-bezier(0.16, 0.85, 0.2, 1), visibility 0s linear 0.5s; }
+.acc-panel > div { min-height: 0; overflow: hidden; }
+.acc-panel[data-open] { grid-template-rows: 1fr; opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .acc-panel { transition: none !important; } }
+
+/* Phones: form fields at 16px so iOS/Android do not zoom the page when a field is focused */
+@media (max-width: 767px) { input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; } }
+
+/* page manager: highlight a field that was jumped to from search */
+.cm-flash { animation: cm-flash 1.8s ease; }
+@keyframes cm-flash { 0%, 60% { background: rgba(232, 198, 130, 0.22); box-shadow: 0 0 0 2px rgba(232, 198, 130, 0.6); } 100% { background: transparent; box-shadow: none; } }
+/* page manager: single-column grids must be allowed to shrink (long inputs / scrolling chip rows must not widen the page) */
+[data-cm] .grid:not([class*="grid-cols"]) { grid-template-columns: minmax(0, 1fr); }
+[data-cm] .grid.items-start:not([class*="@4xl"]) { grid-template-columns: minmax(0, 1fr); }
+/* Panels on phones: grids without an explicit base column count must shrink to the screen
+   (an implicit "auto" column grows to its widest child and made the whole page wider than the phone, which then zoomed out) */
+@media (max-width: 639px) {
+  [data-panel-root] .grid:not([class*=" grid-cols"]):not([class^="grid-cols"]) { grid-template-columns: minmax(0, 1fr); }
+}
