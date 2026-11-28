@@ -30,6 +30,7 @@ export function mountPages(el: HTMLElement, model: ContentModel, o: POpts): () =
   let versions: Version[] = [];
   let pageId = "home";
   let query = "";
+  let lang: "fa" | "en" = "fa"; // which language is being edited
   const closedSec = new Set<string>();
   const openItem = new Set<string>();
   const seenList = new Set<string>();
@@ -100,9 +101,10 @@ export function mountPages(el: HTMLElement, model: ContentModel, o: POpts): () =
           : `<input data-in="${cmEsc(n.id)}" data-l="${l}" dir="${dir}" placeholder="${ph}" value="${v}" class="${fieldCls}">`;
       };
       void tag;
+      const ref = lang === "en" && n.fa ? `<p class="mt-1 truncate text-[11px] text-muted" title="${cmEsc(n.fa)}">متن فارسی: ${cmEsc(n.fa.length > 90 ? n.fa.slice(0, 90) + "…" : n.fa)}</p>` : "";
       const inputs = n.same
         ? `<div>${one("fa", "ltr", "")}</div>`
-        : `<div class="grid gap-2 @xl:grid-cols-2"><label class="block"><span class="mb-1 block text-[10px] font-bold text-muted">فارسی</span>${one("fa", "rtl", "متن فارسی")}</label><label class="block"><span class="mb-1 block text-[10px] font-bold text-muted">English</span>${one("en", "ltr", "English text")}</label></div>`;
+        : lang === "fa" ? `<div>${one("fa", "rtl", "متن فارسی")}</div>` : `<div>${one("en", "ltr", "English text")}${ref}</div>`;
       return `<div class="cm-f rounded-xl p-1" data-nid="${cmEsc(n.id)}"><div class="mb-1 flex flex-wrap items-center justify-between gap-2"><span class="flex items-center gap-2 text-xs font-bold text-muted">${cmEsc(n.label)}${sh}</span>${dot}</div>${inputs}</div>`;
     }
     if (n.t === "n") {
@@ -191,7 +193,7 @@ export function mountPages(el: HTMLElement, model: ContentModel, o: POpts): () =
   function shell() {
     el.innerHTML = `<div class="@container" data-cm>
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h1 class="text-2xl font-black md:text-3xl">مدیریت صفحات</h1><p class="mt-1 text-sm text-muted" data-status></p></div>
-        <div class="flex flex-wrap gap-2"><button data-act="save" class="${btnGold}">ذخیره‌ی نسخه <span class="text-[10px] opacity-70">Ctrl+S</span></button><button data-act="versions" class="${btn}">نسخه‌ها</button><button data-act="export" class="${btn}">خروجی تغییرات</button></div></div>
+        <div class="flex flex-wrap items-center gap-2"><div role="group" aria-label="زبان ویرایش" class="inline-flex rounded-full border border-white/15 bg-white/[0.03] p-1" data-langbar></div><button data-act="save" class="${btnGold}">ذخیره‌ی نسخه <span class="text-[10px] opacity-70">Ctrl+S</span></button><button data-act="versions" class="${btn}">نسخه‌ها</button><button data-act="export" class="${btn}">خروجی تغییرات</button></div></div>
       <p class="mb-4 rounded-2xl border border-gold/30 bg-gold/5 px-4 py-3 text-xs leading-7 text-muted">نسخه‌ی نمایشی: تغییرات شما همین‌جا (در همین مرورگر) ذخیره می‌شود و نسخه‌ها را می‌توانید بازگردانید؛ تا وصل شدن سرور، روی سایت زنده اعمال نمی‌شود. هر متنی که در چند صفحه تکرار شده فقط یک‌بار اینجا ثبت می‌شود و با نماد <span class="inline-flex align-middle text-gold">${link()}</span> نشان داده می‌شود.</p>
       <div class="mb-4"><input data-search type="search" placeholder="جستجو در همه‌ی متن‌های سایت (فارسی یا انگلیسی)…" class="${fieldCls}"></div>
       <div class="grid grid-cols-[minmax(0,1fr)] items-start gap-5 @4xl:grid-cols-[17rem_minmax(0,1fr)]">
@@ -205,7 +207,12 @@ export function mountPages(el: HTMLElement, model: ContentModel, o: POpts): () =
     const n = totalChanges();
     s.textContent = `${n ? `${cmFa.format(n)} تغییر نسبت به سایت فعلی` : "هیچ تغییری نسبت به سایت فعلی نیست"}${saveNote ? ` · ${saveNote}` : ""}`;
   }
+  function paintLang() {
+    const b = q("[data-langbar]"); if (!b) return;
+    b.innerHTML = (["fa", "en"] as const).map((l) => `<button data-act="lang" data-id="${l}" aria-pressed="${lang === l}" class="rounded-full px-4 py-1.5 text-xs font-bold transition ${lang === l ? "bg-gold text-midnight" : "text-muted hover:text-gold"}">${l === "fa" ? "فارسی" : "English"}</button>`).join("");
+  }
   function paint(keepScroll = true) {
+    paintLang();
     const y = window.scrollY;
     const pg = q("[data-pages]"); if (pg) pg.innerHTML = pagesHtml();
     const ed = q("[data-editor]"); if (ed) ed.innerHTML = query.trim() ? resultsHtml() : editorHtml();
@@ -254,6 +261,7 @@ export function mountPages(el: HTMLElement, model: ContentModel, o: POpts): () =
     const t = e.target as HTMLElement;
     const a = t.closest<HTMLElement>("[data-act]"); if (!a) return;
     const act = a.dataset.act, id = a.dataset.id ?? "";
+    if (act === "lang") { if (id === "fa" || id === "en") { lang = id; paint(); } return; }
     if (act === "closedlg") { dlg().close(); return; }
     if (act === "page") { pageId = id; query = ""; const s = q<HTMLInputElement>("[data-search]"); if (s) s.value = ""; paint(false); window.scrollTo({ top: 0 }); return; }
     if (act === "sec") { if (closedSec.has(id)) closedSec.delete(id); else closedSec.add(id); return paint(); }
