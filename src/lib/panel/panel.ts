@@ -8,7 +8,7 @@
 import type { ContentModel } from "@/data/content-model";
 import type { Role, Session } from "./demo";
 import { toJalali, jMonthLen, weekCol, MONTHS, WEEKDAYS } from "./jalali";
-import { igSeed, igMigrate, igSeedStaffNotes, igStaffDash, igClients, igClientView, igAwaitCard, igNavBadge, igClick, igField, igBindTabs, igPack, igDashBoxes, type IgData, type IgState, type IgCtx } from "./ig";
+import { igSeed, igMigrate, igPopup, igLink, igSeedStaffNotes, igStaffDash, igClients, igClientView, igAwaitCard, igNavBadge, igClick, igField, igBindTabs, igPack, igDashBoxes, type IgData, type IgState, type IgCtx } from "./ig";
 
 export type ServiceOpt = { id: string; name: string; line: string };
 type Opts = { session: Session; services: ServiceOpt[]; siteHref: string; onLogout: () => void; mountInvoices?: (el: HTMLElement) => () => void; mountPages?: (el: HTMLElement, model: ContentModel, o: { siteHref: (path: string) => string; audit?: (act: string, target: string) => void }) => () => void; cms?: ContentModel; pageHref?: (path: string) => string };
@@ -31,7 +31,7 @@ type Account = { id: string; label: string; holder: string; bank: string; card: 
 type Msg = { from: Party; t: string; at: string; file?: string; seen?: boolean };
 type Thread = { id: string; a: Party; b: Party; msgs: Msg[]; unread: Record<Party, number> };
 type User = { id: string; name: string; email: string; role: Role; st: "pending" | "active" | "disabled"; emailOk: boolean };
-type Note = { id: string; t: string; d: string; read: boolean };
+type Note = { id: string; t: string; d: string; read: boolean; link?: string };
 type Audit = { at: string; who: string; act: string; target: string };
 type Data = {
   projects: Project[]; invoices: Invoice[]; accounts: Account[]; defaultAccount: string; threads: Thread[]; users: User[];
@@ -215,10 +215,10 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
   igMigrate(D.ig);
   nav = isCeo ? CEO_NAV.filter(([k]) => role === "ceo" || (k !== "money" && k !== "invoices" && k !== "pages")) : isStaff ? STAFF_NAV : CLIENT_NAV;
   const today = toJalali(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate());
-  const S = { anim: false, drawerAnim: false, menu: false, fresh: [] as string[], view: "dash", pid: "", tid: "", mtab: "staff", cy: today.jy, cm: today.jm, day: 0, editFor: "", rejectFor: "", star: 0, tour: -1, payFor: "", payMethod: "", invView: "", ig: { cid: "", tab: "sum", item: "", cy: today.jy, cm: today.jm, day: 0, filter: "all", chat: "client", trash: false, reqFor: "", ctab: "sum" } as IgState };
+  const S = { anim: false, drawerAnim: false, menu: false, fresh: [] as string[], view: "dash", pid: "", tid: "", mtab: "staff", cy: today.jy, cm: today.jm, day: 0, editFor: "", rejectFor: "", star: 0, tour: -1, payFor: "", payMethod: "", invView: "", ig: { cid: "", tab: "sum", item: "", cy: today.jy, cm: today.jm, day: 0, filter: "all", chat: "client", trash: false, reqFor: "", ctab: "sum", ed: false, pop: null as null | { t: string; link: string } } as IgState };
   const save = () => { try { sessionStorage.setItem(DATA_KEY, JSON.stringify(D)); } catch { /* demo keeps working without saving */ } };
   const audit = (act: string, target: string) => { D.audit.unshift({ at: nowStr(), who: o.session.name, act, target }); };
-  const notify = (to: "client" | "ceo" | "staff", t: string) => { D.notes[to].unshift({ id: "n" + Date.now() + Math.random().toString(36).slice(2, 5), t, d: "هم‌اکنون", read: false }); };
+  const notify = (to: "client" | "ceo" | "staff", t: string, link?: string) => { D.notes[to].unshift({ id: "n" + Date.now() + Math.random().toString(36).slice(2, 5), t, d: "هم‌اکنون", read: false, link }); };
   if (role === "client") { try { if (!localStorage.getItem(TOUR_KEY)) S.tour = -2; } catch { /* no tour memory */ } }
 
   const myNotes = () => (isCeo ? D.notes.ceo : isStaff ? D.notes.staff : D.notes.client);
@@ -562,7 +562,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
     const over = root.querySelector<HTMLElement>("[data-slot=over]");
     if (over) {
       const hadDrawer = !!over.querySelector(".pn-drawer");
-      over.innerHTML = `${mobile && S.menu ? `<div data-act="menu" class="pn-backdrop fixed inset-0 z-[61] bg-black/45 backdrop-blur-sm ${da ? "pn-in" : ""}"></div><aside class="pn-drawer fixed inset-y-0 start-0 z-[62] w-72 max-w-[85vw] p-3 ${da ? "pn-in" : ""}"><div class="${card} flex h-full flex-col bg-[#0b0e27]/95 !p-4">${brandHtml(true)}${navShell}${footHtml}</div></aside>` : ""}${tourHtml()}${invoiceModal()}`;
+      over.innerHTML = `${mobile && S.menu ? `<div data-act="menu" class="pn-backdrop fixed inset-0 z-[61] bg-black/45 backdrop-blur-sm ${da ? "pn-in" : ""}"></div><aside class="pn-drawer fixed inset-y-0 start-0 z-[62] w-72 max-w-[85vw] p-3 ${da ? "pn-in" : ""}"><div class="${card} flex h-full flex-col bg-[#0b0e27]/95 !p-4">${brandHtml(true)}${navShell}${footHtml}</div></aside>` : ""}${tourHtml()}${invoiceModal()}${igPopup(igc())}`;
       if (mobile && S.menu) updateNav(over.querySelector(".pn-drawer nav"), true);
       void hadDrawer;
     }
@@ -664,7 +664,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
       case "invclose": S.invView = ""; return render();
       case "order": notify("ceo", `درخواست سفارش: ${id}`); audit("ثبت سفارش", id ?? ""); save(); return toast("درخواست شما ثبت شد (نمایشی).");
       case "renew": notify("ceo", "درخواست تمدید پکیج"); save(); return toast("درخواست تمدید ثبت شد (نمایشی).");
-      case "read": { const n = myNotes().find((x) => x.id === id); if (n) { n.read = true; save(); render(); } return; }
+      case "read": { const n = myNotes().find((x) => x.id === id); if (n) { n.read = true; save(); if (n.link && (isStaff || role === "client")) { igLink(igc(), n.link); return; } render(); } return; }
       case "uok": { const u = D.users.find((x) => x.id === id); if (u) { u.st = "active"; audit("تأیید حساب", u.id); save(); toast("حساب تأیید شد؛ ایمیل «حساب فعال شد» در نسخه‌ی واقعی ارسال می‌شود."); render(); } return; }
       case "uno": { const u = D.users.find((x) => x.id === id); if (u) { u.st = "disabled"; audit("رد حساب", u.id); save(); render(); } return; }
       case "rok": { const f = unitById(id); if (f) { f.u.st = "paid"; audit("تأیید رسید", f.u.label); notify("client", `پرداخت «${f.u.label}» تأیید شد.`); save(); render(); } return; }
