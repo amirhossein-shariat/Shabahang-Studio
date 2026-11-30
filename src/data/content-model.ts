@@ -15,6 +15,7 @@ import { getServicesDict } from "@/dictionaries/services";
 import { PILLARS } from "@/data/services";
 import { INSTAGRAM_PACKAGES as P } from "@/data/packages";
 import { FAQ, FAQ_UI } from "@/data/faq";
+import { PAGE_SEO } from "@/data/seo";
 
 export type Field = { t: "f"; id: string; label: string; fa: string; en: string; long?: boolean; same?: boolean };
 export type Num = { t: "n"; id: string; label: string; v: number; unit?: string };
@@ -166,6 +167,12 @@ export function buildContentModel(): ContentModel {
   }
   add({ id: "faq.ui", title: "عنوان‌های بخش سوالات متداول", nodes: fromLoc(FAQ_UI as unknown as Record<string, { fa: string; en: string }>, "faq.ui", { title: "عنوان", sub: "زیرعنوان", list: "دکمه‌ی نمایش فهرست", carousel: "دکمه‌ی نمایش کاروسل", of: "کلمه‌ی «از»", prev: "پرسش قبلی", next: "پرسش بعدی", moreTitle: "عنوان کارت پایانی", moreText: "متن کارت پایانی", moreButton: "دکمه‌ی کارت پایانی" }) });
 
+  /* SEO titles and descriptions (what Google and AI assistants show) */
+  for (const id of ["services", ...pillars.map((x) => x.id)] as const) {
+    const s = PAGE_SEO[id as keyof typeof PAGE_SEO];
+    add({ id: `seo.${id}`, title: "عنوان و توضیح برای گوگل و هوش مصنوعی (سئو)", hint: "عنوان تا ۶۰ نویسه و توضیح ۱۱۰ تا ۱۶۰ نویسه؛ روی نتیجه‌ی جست‌وجو و پیش‌نمایش شبکه‌ها دیده می‌شود.", nodes: [L(`seo.${id}.title`, "عنوان صفحه (سئو)", s.title), L(`seo.${id}.description`, "توضیح صفحه (سئو)", s.description, true)] });
+  }
+
   /* about / contact */
   const ab = (l: "fa" | "en") => getAboutDict(l) as unknown as Record<string, Dyn>;
   add({ id: "about", title: "متن‌های صفحه‌ی درباره‌ی ما", nodes: fromDicts(ab("fa"), ab("en"), "about") });
@@ -175,10 +182,10 @@ export function buildContentModel(): ContentModel {
   const PAGES: PageDef[] = [
     { id: "global", title: "همه‌ی صفحات: منو، پاورقی و تماس", path: "", desc: "چیزهایی که در همه‌ی صفحه‌ها دیده می‌شوند.", sources: ["site.nav", "site.contact"] },
     { id: "home", title: "صفحه‌ی اصلی", path: "", desc: "اولین صفحه‌ای که بازدیدکننده می‌بیند.", sources: ["home.meta", "home.hero", "home.services", "pillars", "home.clients", "home.cta"] },
-    { id: "services", title: "خدمات (نمای کلی)", path: "services", desc: "کارت همه‌ی خدمت‌ها و پیشنهادهای آماده.", sources: ["services.page", "pillars"] },
+    { id: "services", title: "خدمات (نمای کلی)", path: "services", desc: "کارت همه‌ی خدمت‌ها و پیشنهادهای آماده.", sources: ["services.page", "seo.services", "pillars"] },
     ...pillars.map((p) => ({
       id: `svc-${p.id}`, title: `${p.name.fa}`, path: `services/${p.id}`, desc: "صفحه‌ی اختصاصی این خدمت.",
-      sources: ["pillars", `sub.${p.id}`, ...(p.id === "web" ? ["web.details"] : []), ...(p.id === "growth" ? ["packages.main", "packages.plans", "packages.durations", "packages.terms"] : []), `faq.${p.id}`, "faq.ui"],
+      sources: ["pillars", `seo.${p.id}`, `sub.${p.id}`, ...(p.id === "web" ? ["web.details"] : []), ...(p.id === "growth" ? ["packages.main", "packages.plans", "packages.durations", "packages.terms"] : []), `faq.${p.id}`, "faq.ui"],
     })),
     { id: "about", title: "درباره‌ی ما", path: "about", desc: "معرفی استودیو.", sources: ["about"] },
     { id: "contact", title: "تماس با ما", path: "contact", desc: "راه‌های ارتباط و فرم درخواست.", sources: ["contact.page", "pillars"] },

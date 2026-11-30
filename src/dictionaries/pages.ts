@@ -23,7 +23,7 @@ export type ContactDict = {
 };
 
 const aboutFa: AboutDict = {
-  meta: { title: "درباره‌ی ما | شباهنگ استودیو", description: "شباهنگ استودیو، استودیوی طراحی و دیجیتال برای برندهایی که هیچ‌وقت نمی‌خوابند." },
+  meta: { title: "درباره‌ی ما | شباهنگ استودیو", description: "آشنایی با شباهنگ استودیو: معنی نام، ترتیب کار از شناخت نیاز تا تحویل و پشتیبانی، و تعهدهایی که روشن می‌گوییم؛ مرز کار مشخص و قیمت پیش از شروع." },
   kicker: "درباره‌ی ما",
   title: "استودیویی که شب هم بیدار است",
   intro: "شباهنگ استودیو طراحی و دیجیتال را زیر یک سقف جمع کرده است تا شرکت‌ها و کسب‌وکارها برای هویت، سایت و محتوای‌شان با یک تیم کار کنند.",
@@ -51,7 +51,7 @@ const aboutFa: AboutDict = {
 };
 
 const aboutEn: AboutDict = {
-  meta: { title: "About | Shabahang Studio", description: "Shabahang Studio is a design and digital studio for brands that never sleep." },
+  meta: { title: "About | Shabahang Studio", description: "About Shabahang Studio: what the name means, how we work from understanding your need to handover and support, and the commitments we state clearly: a clear boundary and a price before we start." },
   kicker: "About",
   title: "A studio that stays awake too",
   intro: "Shabahang Studio brings design and digital under one roof, so companies and businesses can work with a single team on identity, web and content.",
@@ -79,7 +79,7 @@ const aboutEn: AboutDict = {
 };
 
 const contactFa: ContactDict = {
-  meta: { title: "تماس با ما | شباهنگ استودیو", description: "راه‌های ارتباط با شباهنگ استودیو: تلفن، تلگرام، بله، ایمیل و فرم درخواست پروژه." },
+  meta: { title: "تماس با ما | شباهنگ استودیو", description: "راه‌های ارتباط با شباهنگ استودیو: تلفن، تلگرام، بله و ایمیل (ساعت پاسخ‌گویی ۹ تا ۲۱) و فرم درخواست پروژه برای شروع گفت‌وگو درباره‌ی برند، سایت یا اینستاگرام شما." },
   kicker: "تماس با ما",
   title: "درباره‌ی پروژه‌ات برایمان بنویس",
   intro: "هر کدام از راه‌ها برایتان راحت‌تر است همان را انتخاب کنید. فرم زیر یک ایمیل آماده می‌کند و برای ارسال، برنامه‌ی ایمیل شما باز می‌شود.",
@@ -97,7 +97,7 @@ const contactFa: ContactDict = {
 };
 
 const contactEn: ContactDict = {
-  meta: { title: "Contact | Shabahang Studio", description: "Ways to reach Shabahang Studio: phone, Telegram, Bale, email and a project request form." },
+  meta: { title: "Contact | Shabahang Studio", description: "Contact Shabahang Studio by phone, Telegram, Bale or email (replies 9:00 to 21:00), or send the project request form to start a conversation about your brand, website or Instagram." },
   kicker: "Contact",
   title: "Tell us about your project",
   intro: "Use whichever channel suits you. The form prepares an email, and your mail app opens so you can send it.",

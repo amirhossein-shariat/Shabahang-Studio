@@ -4,6 +4,8 @@ import { EMAIL, PHONE, getDictionary, hasLocale } from "@/dictionaries";
 import { getContactDict } from "@/dictionaries/pages";
 import Header from "@/components/Header";
 import { Footer } from "@/components/Sections";
+import JsonLd from "@/components/JsonLd";
+import { pageMeta, breadcrumbLd, ORG_ID, abs } from "@/lib/seo";
 import { BaleIcon, PhoneIcon, TelegramIcon } from "@/components/Icons";
 import ServiceIcon from "@/components/ServiceIcon";
 import ContactForm from "@/components/ContactForm";
@@ -13,7 +15,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/contact">)
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const { meta } = getContactDict(lang);
-  return { title: meta.title, description: meta.description, alternates: { canonical: `/${lang}/contact`, languages: { fa: "/fa/contact", en: "/en/contact" } } };
+  return pageMeta({ lang, page: "contact", title: meta.title, description: meta.description });
 }
 
 const pill = "inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-sm transition hover:border-gold hover:text-gold";
@@ -26,6 +28,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
   return (
     <>
       <Header lang={lang} t={home.nav} path="contact" />
+      <JsonLd data={[breadcrumbLd(lang, [{ name: lang === "fa" ? "خانه" : "Home", page: "" }, { name: t.kicker, page: "contact" }]), { "@context": "https://schema.org", "@type": "ContactPage", name: t.title, description: t.intro, url: abs(`/${lang}/contact`), inLanguage: lang, about: { "@id": ORG_ID } }]} />
       <main className="mx-auto w-full max-w-5xl px-5 pt-36 pb-24 md:px-10">
         <header className="page-head mx-auto max-w-2xl text-center">
           <p className="text-sm font-bold tracking-[0.25em] text-gold">{t.kicker}</p>

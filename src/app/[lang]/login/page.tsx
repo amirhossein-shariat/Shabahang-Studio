@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "@/dictionaries";
 import { getLoginDict } from "@/dictionaries/login";
@@ -11,7 +12,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/login">): 
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const { meta } = getLoginDict(lang);
-  return { title: meta.title, description: meta.description, robots: { index: false }, alternates: { canonical: `/${lang}/login`, languages: { fa: "/fa/login", en: "/en/login" } } };
+  return pageMeta({ lang, page: "login", title: meta.title, description: meta.description, noindex: true });
 }
 
 export default async function LoginPage({ params }: PageProps<"/[lang]/login">) {

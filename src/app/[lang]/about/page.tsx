@@ -5,12 +5,14 @@ import { getDictionary, hasLocale } from "@/dictionaries";
 import { getAboutDict } from "@/dictionaries/pages";
 import Header from "@/components/Header";
 import { Footer } from "@/components/Sections";
+import JsonLd from "@/components/JsonLd";
+import { pageMeta, breadcrumbLd, ORG_ID, abs } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/about">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const { meta } = getAboutDict(lang);
-  return { title: meta.title, description: meta.description, alternates: { canonical: `/${lang}/about`, languages: { fa: "/fa/about", en: "/en/about" } } };
+  return pageMeta({ lang, page: "about", title: meta.title, description: meta.description });
 }
 
 const h2 = "text-3xl font-black md:text-4xl";
@@ -23,6 +25,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
   return (
     <>
       <Header lang={lang} t={home.nav} path="about" />
+      <JsonLd data={[breadcrumbLd(lang, [{ name: lang === "fa" ? "خانه" : "Home", page: "" }, { name: t.kicker, page: "about" }]), { "@context": "https://schema.org", "@type": "AboutPage", name: t.title, description: t.intro, url: abs(`/${lang}/about`), inLanguage: lang, about: { "@id": ORG_ID } }]} />
       <main>
         <section className="page-head mx-auto max-w-6xl px-5 pt-36 pb-10 md:px-10">
           <p className="text-sm font-bold tracking-[0.25em] text-gold">{t.kicker}</p>

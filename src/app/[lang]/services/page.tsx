@@ -4,6 +4,10 @@ import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "@/dictionaries";
 import { getServicesDict } from "@/dictionaries/services";
 import { PILLARS, SERVICES_UI } from "@/data/services";
+import { PAGE_SEO } from "@/data/seo";
+import { pageMeta, breadcrumbLd } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
+import { SITE_URL as SITE_ORIGIN } from "@/data/seo";
 import Header from "@/components/Header";
 import { Footer } from "@/components/Sections";
 import ServiceIcon from "@/components/ServiceIcon";
@@ -11,8 +15,7 @@ import ServiceIcon from "@/components/ServiceIcon";
 export async function generateMetadata({ params }: PageProps<"/[lang]/services">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  const { meta } = getServicesDict(lang);
-  return { title: meta.title, description: meta.description, alternates: { canonical: `/${lang}/services`, languages: { fa: "/fa/services", en: "/en/services" } } };
+  return pageMeta({ lang, page: "services", title: PAGE_SEO.services.title[lang], description: PAGE_SEO.services.description[lang] });
 }
 
 export default async function ServicesPage({ params }: PageProps<"/[lang]/services">) {
@@ -24,6 +27,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
   return (
     <>
       <Header lang={lang} t={home.nav} path="services" />
+      <JsonLd data={[breadcrumbLd(lang, [{ name: lang === "fa" ? "خانه" : "Home", page: "" }, { name: t.hero.kicker, page: "services" }]), { "@context": "https://schema.org", "@type": "ItemList", name: t.hero.title, itemListElement: pillars.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name[lang], url: `${SITE_ORIGIN}/${lang}/services/${p.id}` })) }]} />
       <main>
         <section className="page-head mx-auto max-w-6xl px-5 pt-36 pb-8 md:px-10">
           <p className="text-sm font-bold tracking-[0.25em] text-gold">{t.hero.kicker}</p>

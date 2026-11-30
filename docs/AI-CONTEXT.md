@@ -79,3 +79,6 @@ Next.js 16 (App Router، `proxy.ts` به‌جای middleware، `PageProps<"/[lan
 
 ## ۱۳. اینستاگرام در پنل‌ها (۲۰۲۶-۱۱-۳۰)
 - میز کار مجری (`staff`, ورود `3333/3333`) و تب «اینستاگرام» مشتری: `src/lib/panel/ig.ts`؛ جزئیات و قواعد: `docs/shabahang-panels-spec.md` §۱۷. فقط سوشال مدیا؛ پنل مدیرعامل و خدمات دیگر دست نخورد.
+
+## ۱۴. سئو و GEO (۲۰۲۶-۱۱-۳۰)
+- همه‌چیز در `docs/seo-geo.md`: `src/data/seo.ts` (تنظیمات و عنوان/توضیح)، `src/lib/seo.ts` (متادیتا و JSON-LD)، `robots.ts`، `sitemap.ts`، `llms.txt`/`llms-full.txt` (`src/lib/llms.ts`)، `opengraph-image.tsx`، هدرها در `next.config.ts`. قاعده‌ی دائمی در `CLAUDE.md` بند ۹.

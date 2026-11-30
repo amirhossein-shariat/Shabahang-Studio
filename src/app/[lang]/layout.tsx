@@ -5,6 +5,9 @@ import { getDictionary, hasLocale, locales } from "@/dictionaries";
 import Sky from "@/components/Sky";
 import ScrollReveal from "@/components/ScrollReveal";
 import Enhance from "@/components/Enhance";
+import JsonLd from "@/components/JsonLd";
+import { organizationLd, websiteLd, pageMeta } from "@/lib/seo";
+import { SITE_URL } from "@/data/seo";
 import "../globals.css";
 
 const sora = Sora({ variable: "--font-sora", subsets: ["latin"], weight: ["300", "400", "600"], display: "swap" });
@@ -14,16 +17,13 @@ export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
+export const viewport = { themeColor: "#0b0e27", colorScheme: "dark" as const };
+
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const { meta } = await getDictionary(lang);
-  return {
-    title: meta.title,
-    description: meta.description,
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://shabahangstudio.ir"),
-    alternates: { canonical: `/${lang}`, languages: { fa: "/fa", en: "/en" } },
-  };
+  return { metadataBase: new URL(SITE_URL), applicationName: lang === "fa" ? "شباهنگ استودیو" : "Shabahang Studio", ...pageMeta({ lang, page: "", title: meta.title, description: meta.description }) };
 }
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
@@ -36,6 +36,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <Sky />
         <ScrollReveal />
         <Enhance />
+        <JsonLd data={[organizationLd(), websiteLd(lang)]} />
         {children}
       </body>
     </html>

@@ -11,6 +11,9 @@ import ServiceIcon from "@/components/ServiceIcon";
 import InstagramPackages from "@/components/InstagramPackages";
 import FaqCarousel from "@/components/FaqCarousel";
 import FaqAccordion from "@/components/FaqAccordion";
+import JsonLd from "@/components/JsonLd";
+import { PAGE_SEO } from "@/data/seo";
+import { pageMeta, serviceLd, faqLd, breadcrumbLd } from "@/lib/seo";
 import ItServices, { ItCta } from "@/components/ItServices";
 
 const LANGS = ["fa", "en"] as const;
@@ -23,11 +26,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/services/[
   const { lang, service } = await params;
   const p = PILLARS.find((x) => x.id === service && x.enabled);
   if (!hasLocale(lang) || !p) return {};
-  return {
-    title: p.name[lang],
-    description: p.summary[lang],
-    alternates: { canonical: `/${lang}/services/${p.id}`, languages: { fa: `/fa/services/${p.id}`, en: `/en/services/${p.id}` } },
-  };
+  const s = PAGE_SEO[p.id];
+  return pageMeta({ lang, page: `services/${p.id}`, title: s.title[lang], description: s.description[lang] });
 }
 
 const sect = "mx-auto max-w-6xl scroll-mt-32 px-5 py-14 md:px-10";
@@ -64,15 +64,6 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
       <div className="mt-12 rounded-3xl border border-white/10 bg-white/[0.02] p-5 sm:p-8">
         <InstagramPackages lang={lang} />
         <FaqAccordion items={FAQ.growth} lang={lang} title={FAQ_UI.title[lang]} id="ig-faq" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            inLanguage: lang,
-            mainEntity: FAQ.growth.map((x) => ({ "@type": "Question", name: x.q[lang] ?? x.q.fa, acceptedAnswer: { "@type": "Answer", text: x.a[lang] ?? x.a.fa } })),
-          }).replace(/</g, "\\u003c") }}
-        />
       </div>
     ),
     it: null,
@@ -81,6 +72,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
   return (
     <>
       <Header lang={lang} t={home.nav} path="services" />
+      <JsonLd data={[serviceLd(lang, p, PAGE_SEO[p.id].description[lang]), breadcrumbLd(lang, [{ name: lang === "fa" ? "خانه" : "Home", page: "" }, { name: t.hero.kicker, page: "services" }, { name: p.name[lang], page: `services/${p.id}` }]), ...(FAQ[id].length ? [faqLd(lang, FAQ[id])] : [])]} />
       <main>
         <section className="page-head mx-auto max-w-6xl px-5 pt-36 pb-6 md:px-10">
           <p className="text-sm"><Link href={`/${lang}/services`} className="text-muted hover:text-gold">{t.hero.kicker}</Link> <span className="text-muted">/</span> <span className="text-gold">{p.name[lang]}</span></p>
