@@ -28,7 +28,7 @@ type Unit = { id: string; label: string; amount: number; due: string; st: "unpai
 type Terms = "cash" | "inst" | "cheque" | "credit";
 type Invoice = { id: string; no: string; title: string; issued: string; lines: { t: string; amt: number }[]; terms: Terms; methods: string[]; accountId: string; units: Unit[] };
 type Account = { id: string; label: string; holder: string; bank: string; card: string; sheba: string; on: boolean };
-type Msg = { from: Party; t: string; at: string; file?: string };
+type Msg = { from: Party; t: string; at: string; file?: string; seen?: boolean };
 type Thread = { id: string; a: Party; b: Party; msgs: Msg[]; unread: Record<Party, number> };
 type User = { id: string; name: string; email: string; role: Role; st: "pending" | "active" | "disabled"; emailOk: boolean };
 type Note = { id: string; t: string; d: string; read: boolean };
@@ -121,7 +121,7 @@ function seed(): Data {
       },
     ],
     threads: [
-      { id: "t1", a: "client", b: "ceo", unread: { client: 0, ceo: 0, staff: 0 }, msgs: [{ from: "ceo", t: "سلام، به پنل خوش آمدید.", at: "۱۰:۱۵" }] },
+      { id: "t1", a: "client", b: "ceo", unread: { client: 0, ceo: 0, staff: 0 }, msgs: [{ from: "ceo", t: "سلام، به پنل خوش آمدید.", at: "۱۰:۱۵", seen: true }] },
       { id: "t2", a: "client", b: "staff", unread: { client: 1, ceo: 0, staff: 0 }, msgs: [{ from: "staff", t: "ریلز شماره‌ی ۱ برای تأیید آماده است.", at: "۱۱:۳۰" }] },
       { id: "t3", a: "ceo", b: "staff", unread: { client: 0, ceo: 1, staff: 0 }, msgs: [{ from: "staff", t: "گزارش امروز ثبت شد.", at: "۱۲:۰۵" }] },
     ],
@@ -175,6 +175,8 @@ const I_CLIP = svg('<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.5
 const I_MIC = svg('<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>');
 const I_CHEV_R = svg('<path d="m9 18 6-6-6-6"/>');
 const I_CHEV_L = svg('<path d="m15 18-6-6 6-6"/>');
+/** Message status: one grey tick = sent, two green ticks = seen by the other side */
+const ticks = (seen: boolean) => `<span class="inline-flex shrink-0 items-center ${seen ? "text-emerald-400" : "text-white/45"}" aria-label="${seen ? "دیده شد" : "ارسال شد"}" title="${seen ? "دیده شد" : "ارسال شد"}"><svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-[18px]" aria-hidden="true"><path d="m1.5 6.5 3.5 3.5L12 2"/>${seen ? '<path d="m8.5 9.5 1 .9L17 2"/>' : ""}</svg></span>`;
 const badge = (n: number, pop = false) => (n ? `<span class="${pop ? "pn-badge-pop " : ""}inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-gold px-1 text-[11px] font-black leading-none text-midnight">${nf.format(n)}</span>` : "");
 const ICONS: Record<string, string> = {
   dash: '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
@@ -239,9 +241,9 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
     const ig = igc(); const igp = igPack(ig);
     const pk = D.projects.filter((p) => p.total > 0).map((p) => { const isIg = !!igp && p.service === "شبکه‌های اجتماعی و محتوا"; return { k: isIg ? "ig" : "projects", pid: isIg ? "" : p.id, title: isIg && igp ? igp.title : p.title, left: isIg && igp ? igp.left : p.left, total: isIg && igp ? igp.total : p.total }; });
     const section = (t: string) => `<div class="mb-4 mt-9 flex items-center gap-3"><h2 class="text-base font-black text-gold-light">${t}</h2><i aria-hidden="true" class="h-px flex-1 bg-gradient-to-l from-gold/50 to-transparent"></i></div>`;
-    const pkgBox = `<div class="${card} lg:col-span-2"><h2 class="font-black">پکیج‌های فعال</h2><div class="mt-4 grid gap-3 md:grid-cols-2">${pk.length ? pk.map((x) => `<div class="rounded-xl border border-white/10 bg-black/20 p-4"><button data-act="go" data-v="${x.k}" ${x.pid ? `data-id="${x.pid}"` : ""} class="block w-full text-start transition hover:text-gold-light"><span class="flex items-start justify-between gap-3"><span class="font-bold">${esc(x.title)}</span><span class="shrink-0 text-xs text-muted"><b class="text-lg text-gold-light">${nf.format(x.left)}</b> روز مانده</span></span>${bar(((x.total - x.left) / x.total) * 100)}</button><div class="mt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-muted">برای دیدن پروژه بزنید</span><button data-act="renew" class="${btn}">تمدید</button></div></div>`).join("") : empty("پکیج فعالی ندارید.")}</div></div>`;
+    const pkgBox = `<div class="${card} lg:col-span-2"><h2 class="font-black">پکیج‌های فعال</h2><div class="mt-4 grid gap-3">${pk.length ? pk.map((x) => `<div class="rounded-xl border border-white/15 bg-white/[0.07] p-4"><button data-act="go" data-v="${x.k}" ${x.pid ? `data-id="${x.pid}"` : ""} class="block w-full text-start transition hover:text-gold-light"><span class="flex items-start justify-between gap-3"><span class="font-bold">${esc(x.title)}</span><span class="shrink-0 text-xs text-muted"><b class="text-lg text-gold-light">${nf.format(x.left)}</b> روز مانده</span></span>${bar(((x.total - x.left) / x.total) * 100)}</button><div class="mt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-muted">برای دیدن پروژه بزنید</span><button data-act="renew" class="${btn}">تمدید</button></div></div>`).join("") : empty("پکیج فعالی ندارید.")}</div></div>`;
     const notes3 = myNotes().slice(0, 3);
-    const noteBox = `<div class="${card}"><div class="flex items-center justify-between gap-2"><h2 class="flex items-center gap-2 font-black"><span class="text-gold">${ic("notes")}</span>اعلان‌ها</h2>${unreadNotes() ? `<span class="rounded-full bg-gold px-2.5 py-0.5 text-[11px] font-black text-midnight">${nf.format(unreadNotes())} جدید</span>` : ""}</div><div class="mt-3 grid gap-1.5">${notes3.length ? notes3.map((n) => `<p class="flex items-start gap-2 rounded-lg bg-black/20 px-3 py-2 text-xs"><i aria-hidden="true" class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${n.read ? "bg-white/25" : "bg-gold"}"></i><span class="flex-1 ${n.read ? "text-muted" : ""}">${esc(n.t)}</span></p>`).join("") : `<p class="text-xs text-muted">اعلان تازه‌ای نیست.</p>`}</div><button data-act="go" data-v="notes" class="mt-3 text-xs font-bold text-gold">همه‌ی اعلان‌ها ‹</button></div>`;
+    const noteBox = `<div class="${card}"><div class="flex items-center justify-between gap-2"><h2 class="flex items-center gap-2 font-black"><span class="text-gold">${ic("notes")}</span>اعلان‌ها</h2>${unreadNotes() ? `<span class="rounded-full bg-gold px-2.5 py-0.5 text-[11px] font-black text-midnight">${nf.format(unreadNotes())} جدید</span>` : ""}</div><div class="mt-3 grid gap-1.5">${notes3.length ? notes3.map((n) => `<p class="flex items-start gap-2 rounded-lg border border-white/10 bg-white/[0.07] px-3 py-2 text-xs"><i aria-hidden="true" class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${n.read ? "bg-white/25" : "bg-gold"}"></i><span class="flex-1 ${n.read ? "text-muted" : ""}">${esc(n.t)}</span></p>`).join("") : `<p class="text-xs text-muted">اعلان تازه‌ای نیست.</p>`}</div><button data-act="go" data-v="notes" class="mt-3 text-xs font-bold text-gold">همه‌ی اعلان‌ها ‹</button></div>`;
     const unpaid = allUnits().filter(({ u, i }) => (u.st === "unpaid" || u.st === "rejected") && i.terms !== "cheque");
     const sum = unpaid.reduce((n, { u }) => n + u.amount, 0);
     const payBox = unpaid.length ? `<div class="${card}"><h2 class="font-black">پرداخت</h2><p class="mt-3 text-sm text-muted">${esc(unpaid[0].u.label)} — ${esc(unpaid[0].i.title)}</p><p class="mt-1 text-2xl font-black text-gold-light">${nf.format(unpaid[0].u.amount)} <span class="text-sm font-normal text-muted">میلیون تومان</span></p><p class="mt-1 text-xs text-muted">سررسید: ${esc(unpaid[0].u.due)}${unpaid.length > 1 ? ` · و ${nf.format(unpaid.length - 1)} مورد دیگر (جمع ${nf.format(sum)} میلیون)` : ""}</p><button data-act="go" data-v="finance" class="${btn} mt-4">رفتن به امور مالی</button></div>` : "";
@@ -335,12 +337,13 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
       monitor = S.mtab === "watch";
     } else ts = myThreads();
     const t = ts.find((x) => x.id === S.tid) ?? ts[0];
+    if (t && !monitor && (t.unread[me] || t.msgs.some((m) => m.from !== me && !m.seen))) { t.unread[me] = 0; t.msgs.forEach((m) => { if (m.from !== me) m.seen = true; }); save(); }
     const label = (x: Thread) => (monitor ? `${person("client")} ⟷ ${person("staff")}` : person(other(x, me)));
     const tabs = isCeo ? `<div class="mb-4 grid gap-1 rounded-2xl border border-white/10 bg-black/20 p-1 sm:grid-cols-3">${([["staff", "گفت‌وگو با مجریان"], ["client", "گفت‌وگو با کارفرمایان"], ["watch", "نظارت: مجریان و کارفرمایان"]] as const).map(([k, tt]) => `<button data-act="mtab" data-id="${k}" class="rounded-xl px-3 py-2 text-sm font-bold ${S.mtab === k ? "bg-gold/15 text-gold-light" : "text-muted"}">${tt}</button>`).join("")}</div>` : "";
     const sub = isCeo ? (S.mtab === "staff" ? "چت‌های شما با مجریان" : S.mtab === "client" ? "پیام‌های شما با کارفرمایان" : "همه‌ی گفت‌وگوهای بین مجریان و کارفرمایان (فقط خواندنی)") : "";
     if (!t) return head("پیام‌ها", sub) + tabs + empty("گفت‌وگویی وجود ندارد.");
     const list = ts.map((x) => { const u = x.unread[me]; return `<button data-act="thread" data-id="${x.id}" class="flex w-full items-center justify-between gap-2 rounded-xl border px-4 py-3 text-start text-sm ${x.id === t.id ? "border-gold/60 bg-gold/10" : "border-white/10"}"><span class="flex flex-wrap items-center gap-x-2 gap-y-1">${label(x)}</span>${badge(u)}</button>`; }).join("");
-    const bubbles = t.msgs.map((m) => `<div class="flex ${monitor ? (m.from === "client" ? "justify-start" : "justify-end") : m.from === me ? "justify-start" : "justify-end"}"><div class="max-w-[82%] rounded-2xl px-4 py-2 text-sm ${m.from === me && !monitor ? "border border-gold/30 bg-gold/15" : "border border-white/10 bg-white/[0.06]"}"><p class="mb-0.5 text-[11px] font-bold ${nameColor(m.from)}">${tag(m.from)}</p><p class="whitespace-pre-wrap">${esc(m.t)}</p>${m.file ? `<p class="mt-1 text-xs text-gold-light">📎 ${esc(m.file)}</p>` : ""}<p class="mt-1 text-[10px] text-muted">${esc(m.at)}</p></div></div>`).join("");
+    const bubbles = t.msgs.map((m) => `<div class="flex ${monitor ? (m.from === "client" ? "justify-start" : "justify-end") : m.from === me ? "justify-start" : "justify-end"}"><div class="max-w-[82%] rounded-2xl px-4 py-2 text-sm ${m.from === me && !monitor ? "border border-gold/30 bg-gold/15" : "border border-white/10 bg-white/[0.06]"}"><p class="mb-0.5 text-[11px] font-bold ${nameColor(m.from)}">${tag(m.from)}</p><p class="whitespace-pre-wrap">${esc(m.t)}</p>${m.file ? `<p class="mt-1 text-xs text-gold-light">📎 ${esc(m.file)}</p>` : ""}<p class="mt-1 flex items-center gap-1.5 text-[10px] text-muted">${esc(m.at)}${m.from === me && !monitor ? ticks(!!m.seen) : ""}</p></div></div>`).join("");
     const draft = D.drafts[t.id] ?? "";
     const composer = monitor ? `<p class="mt-4 rounded-xl border border-white/10 p-3 text-center text-xs text-muted">این گفت‌وگو فقط برای نظارت است.</p>` : `<div data-wrap class="mt-4 flex items-end gap-2 rounded-3xl border border-white/10 bg-white/[0.04] p-2">
         <label class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted transition hover:text-gold" aria-label="پیوست">${I_CLIP}<input data-act="attach" data-id="${t.id}" type="file" accept="image/*,application/pdf" class="hidden"></label>
@@ -586,7 +589,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
     const t = D.threads.find((x) => x.id === id); const text = fval("[data-f=draft]");
     if (!t || !text) return;
     const src = (root.querySelector<HTMLElement>("[data-f=draft]") ?? undefined)?.getBoundingClientRect(); // where the text was typed
-    t.msgs.push({ from: me, t: text, at: nowStr() });
+    t.msgs.push({ from: me, t: text, at: nowStr(), seen: false });
     t.unread[other(t, me)]++;
     D.drafts[t.id] = ""; save(); render();
     const ta = root.querySelector<HTMLTextAreaElement>("[data-f=draft]"); ta?.focus({ preventScroll: true });
@@ -612,7 +615,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
   }
 
   const t2 = () => D.threads.find((x) => x.id === "t2");
-  const igc = (): IgCtx => ({ main: { msgs: () => (t2()?.msgs ?? []).map((m) => ({ from: m.from, t: m.t, at: m.at, file: m.file })), send: (text, file) => { const th = t2(); if (!th) return; th.msgs.push({ from: me, t: text, at: nowStr(), file }); th.unread[other(th, me)]++; save(); }, unread: () => t2()?.unread.staff ?? 0, read: () => { const th = t2(); if (th) { th.unread.staff = 0; save(); } } }, D: D.ig, drafts: D.drafts, role: isStaff ? "staff" : "client", name: o.session.name, userId: o.session.id, S: S.ig, root, save, audit, notify, toast, render, go: (v) => go(v) });
+  const igc = (): IgCtx => ({ main: { msgs: () => (t2()?.msgs ?? []).map((m) => ({ from: m.from, t: m.t, at: m.at, file: m.file, seen: m.seen })), send: (text, file) => { const th = t2(); if (!th) return; th.msgs.push({ from: me, t: text, at: nowStr(), file, seen: false }); th.unread[other(th, me)]++; save(); }, unread: () => t2()?.unread.staff ?? 0, read: () => { const th = t2(); if (th) { th.unread.staff = 0; th.msgs.forEach((m) => { if (m.from !== "staff") m.seen = true; }); save(); } } }, D: D.ig, drafts: D.drafts, role: isStaff ? "staff" : "client", name: o.session.name, userId: o.session.id, S: S.ig, root, save, audit, notify, toast, render, go: (v) => go(v) });
 
   function onClick(e: Event) {
     const el = (e.target as Element).closest<HTMLElement>("[data-act]");
@@ -689,7 +692,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
     if (a === "attach") {
       const f = (el as HTMLInputElement).files?.[0]; if (!f) return;
       if (f.size > MAX_FILE) { el.value = ""; return toast("حجم فایل بیشتر از ۳ مگابایت است."); }
-      const t = D.threads.find((x) => x.id === el.dataset.id); if (t) { t.msgs.push({ from: me, t: "فایل پیوست شد", at: nowStr(), file: f.name }); t.unread[other(t, me)]++; save(); render(); }
+      const t = D.threads.find((x) => x.id === el.dataset.id); if (t) { t.msgs.push({ from: me, t: "فایل پیوست شد", at: nowStr(), file: f.name, seen: false }); t.unread[other(t, me)]++; save(); render(); }
     }
   }
 
