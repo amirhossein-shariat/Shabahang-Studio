@@ -406,6 +406,6 @@ a.bg-gold:hover::after, button.bg-gold:hover::after { transform: translateX(130%
 }
 
 /* Clearer separation between boxes everywhere (the owner's rule): stronger borders and fills so cards never blur into each other */
-.border-white\/10 { border-color: rgba(255, 255, 255, 0.13); }
-.bg-white\/\[0\.03\] { background-color: rgba(255, 255, 255, 0.04); }
-.bg-white\/\[0\.04\] { background-color: rgba(255, 255, 255, 0.05); }
+.border-white\/10 { border-color: rgba(255, 255, 255, 0.15); }
+.bg-white\/\[0\.03\] { background-color: rgba(255, 255, 255, 0.045); }
+.bg-white\/\[0\.04\] { background-color: rgba(255, 255, 255, 0.058); }

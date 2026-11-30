@@ -161,7 +161,7 @@ const TOUR: { k: string; t: string; d: string }[] = [
   { k: "order", t: "سفارش جدید", d: "پکیج یا خدمت تازه سفارش دهید یا پکیج فعالتان را تمدید کنید." },
 ];
 
-const card = "rounded-2xl border border-white/[0.13] bg-white/[0.05] p-5 shadow-[0_8px_24px_-14px_rgba(0,0,0,0.6)] backdrop-blur-sm";
+const card = "rounded-2xl border border-white/[0.15] bg-[#161b4a]/35 p-5 shadow-[0_10px_28px_-16px_rgba(0,0,0,0.7)] backdrop-blur-sm";
 const btn = "rounded-full border border-gold/50 px-4 py-2 text-xs font-bold text-gold transition hover:bg-gold hover:text-midnight";
 const btnGold = "rounded-full bg-gold px-5 py-2.5 text-xs font-bold text-midnight";
 const input = "w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-text placeholder:text-muted focus:border-gold";
