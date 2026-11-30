@@ -503,20 +503,20 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
   let built = "";
   let navReady = false;
   const navBadge = (k: string) => (k === "ig" || k === "clients" ? igNavBadge(igc(), k) : k === "messages" ? unreadMsgs() : k === "notes" ? unreadNotes() : k === "users" ? D.users.filter((u) => u.st === "pending").length : k === "receipts" ? allUnits().filter(({ u }) => u.st === "pending").length : 0);
-  const navBtn = ([k, t]: [string, string]) => {
-    const on = S.view === k;
-    return `<button data-act="go" data-v="${k}" ${on ? 'aria-current="page"' : ""} class="relative z-[1] flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm ${on ? "font-black text-gold-light" : "text-muted hover:text-text"}">${ic(k, on && S.anim ? "pn-ic-pop" : "")}<span class="flex-1 text-start">${t}</span>${badge(navBadge(k), S.anim)}</button>`;
+  const navBtn = ([k, t]: [string, string], pid = "", active?: boolean, bd?: number) => {
+    const on = active ?? S.view === k;
+    return `<button data-act="go" data-v="${k}" ${pid ? `data-id="${pid}"` : ""} ${on ? 'aria-current="page"' : ""} class="relative z-[1] flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm ${on ? "font-black text-gold-light" : "text-muted hover:text-text"}">${ic(k, on && S.anim ? "pn-ic-pop" : "")}<span class="flex-1 text-start">${t}</span>${badge(bd ?? navBadge(k), S.anim)}</button>`;
   };
   /** Customer menu: the last block is the heading «پروژه‌ها» (not a tab) with the customer's projects under it and «سفارش جدید» always last */
   const projectSubs = (): string => {
     const hasIg = D.ig.clients.some((x) => x.userId === o.session.id);
-    const sub = (k: string, pid: string, text: string, on: boolean, bd: number) => `<button data-act="go" data-v="${k}" ${pid ? `data-id="${pid}"` : ""} ${on ? 'aria-current="page"' : ""} class="relative z-[1] flex w-full items-center gap-3 rounded-xl py-2.5 ps-7 pe-4 text-sm ${on ? "font-black text-gold-light" : "text-muted hover:text-text"}">${ic(k === "projects" ? "projects" : k, on && S.anim ? "pn-ic-pop" : "")}<span class="flex-1 text-start">${text}</span>${badge(bd, S.anim)}</button>`;
+    const sub = (k: string, pid: string, text: string, on: boolean, bd: number) => navBtn([k, text], pid, on, bd);
     const rows = D.projects.map((p) => (hasIg && p.service === "شبکه‌های اجتماعی و محتوا"
       ? sub("ig", "", "پکیج اینستاگرام", S.view === "ig", navBadge("ig"))
       : sub("projects", p.id, esc(p.title), S.view === "projects" && S.pid === p.id, 0))).join("");
-    return `<div data-v="projects" class="relative z-[1] mb-1 mt-6 flex items-center gap-2.5 px-3"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-gold/40 bg-gradient-to-br from-gold/25 to-gold/5 text-gold shadow-[0_0_16px_-6px_rgba(232,198,130,.7)]">${ic("projects")}</span><span class="gold-text text-base font-black">پروژه‌ها</span><i aria-hidden="true" class="h-px flex-1 bg-gradient-to-l from-gold/60 via-gold/20 to-transparent"></i></div>${rows}${sub("order", "", "سفارش جدید", S.view === "order", 0)}`;
+    return `<div data-v="projects" class="relative z-[1] mb-1 mt-6 flex items-center gap-3 px-4"><span class="gold-text text-base font-black">پروژه‌ها</span><i aria-hidden="true" class="h-px flex-1 bg-gradient-to-l from-gold/60 via-gold/20 to-transparent"></i></div>${rows}${sub("order", "", "سفارش جدید", S.view === "order", 0)}`;
   };
-  const navItems = () => nav.map(navBtn).join("") + (!isCeo && !isStaff ? projectSubs() : "");
+  const navItems = () => nav.map((n) => navBtn(n)).join("") + (!isCeo && !isStaff ? projectSubs() : "");
   const brandHtml = (closeBtn: boolean) => `<div class="flex items-start justify-between gap-3"><div><p class="text-lg font-black"><span class="gold-text">شباهنگ</span></p><p class="mt-1 text-xs text-muted">${esc(o.session.name)} · ${ROLE_FA[role]}</p></div>${closeBtn ? `<button data-act="menu" aria-label="بستن منو" class="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-muted">${I_X}</button>` : ""}</div>`;
   /* the gold pill lives outside the re-rendered items, so it can glide from tab to tab */
   const navShell = `<nav aria-label="پنل" class="mt-4 flex-1 overflow-y-auto"><div class="relative"><i data-pill aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-11 rounded-xl border border-gold/50 bg-gradient-to-l from-gold/25 to-gold/5 opacity-0 shadow-[0_0_22px_-8px_rgba(232,198,130,.7)] transition-[top,height,opacity] duration-[450ms] ease-[cubic-bezier(.34,1.3,.64,1)]"><b class="absolute inset-y-2.5 start-0 w-1 rounded-full bg-gold"></b></i><div data-slot="items" class="relative space-y-1"></div></div></nav>`;
