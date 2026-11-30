@@ -8,7 +8,7 @@
 import type { ContentModel } from "@/data/content-model";
 import type { Role, Session } from "./demo";
 import { toJalali, jMonthLen, weekCol, MONTHS, WEEKDAYS } from "./jalali";
-import { igSeed, igSeedStaffNotes, igStaffDash, igClients, igClientView, igAwaitCard, igNavBadge, igClick, igField, type IgData, type IgState, type IgCtx } from "./ig";
+import { igSeed, igSeedStaffNotes, igStaffDash, igClients, igClientView, igAwaitCard, igNavBadge, igClick, igField, igBindTabs, type IgData, type IgState, type IgCtx } from "./ig";
 
 export type ServiceOpt = { id: string; name: string; line: string };
 type Opts = { session: Session; services: ServiceOpt[]; siteHref: string; onLogout: () => void; mountInvoices?: (el: HTMLElement) => () => void; mountPages?: (el: HTMLElement, model: ContentModel, o: { siteHref: (path: string) => string; audit?: (act: string, target: string) => void }) => () => void; cms?: ContentModel; pageHref?: (path: string) => string };
@@ -566,6 +566,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
       main.innerHTML = (VIEWS[S.view] ?? VIEWS.dash)();
       if (S.view === "invoices" && role === "ceo" && o.mountInvoices) { const host = main.querySelector<HTMLElement>("[data-inv-root]"); if (host) stopInv = o.mountInvoices(host); }
       if (S.view === "pages" && role === "ceo" && o.mountPages && o.cms) { const host = main.querySelector<HTMLElement>("[data-pages-root]"); if (host) stopInv = o.mountPages(host, o.cms, { siteHref: (path) => (o.pageHref ? o.pageHref(path) : `${siteBase}${path ? `/${path}` : ""}`), audit }); }
+      igBindTabs(main);
       main.classList.remove("pn-view");
       if (anim) { void main.offsetWidth; main.classList.add("pn-view"); countUp(main); }
     }

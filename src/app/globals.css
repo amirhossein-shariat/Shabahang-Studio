@@ -397,3 +397,10 @@ a.bg-gold:hover::after, button.bg-gold:hover::after { transform: translateX(130%
 @media (max-width: 639px) {
   [data-panel-root] .grid:not([class*=" grid-cols"]):not([class^="grid-cols"]) { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Instagram tab bar on phones: fade the side that still has hidden tabs (RTL: the end is the left edge) */
+@media (max-width: 767px) {
+  [data-igtabs][data-fade-end="1"][data-fade-start="0"] { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 44px); mask-image: linear-gradient(to right, transparent 0, #000 44px); }
+  [data-igtabs][data-fade-end="0"][data-fade-start="1"] { -webkit-mask-image: linear-gradient(to left, transparent 0, #000 44px); mask-image: linear-gradient(to left, transparent 0, #000 44px); }
+  [data-igtabs][data-fade-end="1"][data-fade-start="1"] { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%); }
+}

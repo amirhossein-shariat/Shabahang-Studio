@@ -69,14 +69,14 @@ const PLAN_FA = { bronze: "بسته برنزی", silver: "بسته نقره‌ا
 const ST_FA: Record<IgStatus, string> = { draft: "پیش‌نویس", review: "منتظر تأیید", revision: "اصلاح درخواست‌شده", approved: "تأییدشده", ready: "آماده‌ی انتشار", published: "منتشرشده" };
 const ST_CLIENT: Record<IgStatus, string> = { ...ST_FA, review: "منتظر تأیید شما", revision: "در حال اصلاح" };
 const ST_CLS: Record<IgStatus, string> = {
-  draft: "border-white/25 text-muted", review: "border-gold/70 text-gold", revision: "border-[#b8aeff]/60 text-[#b8aeff]",
-  approved: "border-sky-300/60 text-sky-300", ready: "border-teal-300/60 text-teal-300", published: "border-emerald-400/60 text-emerald-400",
+  draft: "border-white/25 text-muted", review: "border-gold/60 text-gold", revision: "border-[#a89bff]/55 text-[#b8aeff]",
+  approved: "border-[#a89bff]/55 text-[#b8aeff]", ready: "border-[#a89bff]/55 text-[#b8aeff]", published: "border-emerald-400/55 text-emerald-400",
 };
-/** Calendar colours, chosen on purpose: warm gold = waits for a decision, violet = being fixed by us, sky = confirmed, teal = ready to go, green = done. */
-const ST_DOT: Record<IgStatus, string> = { draft: "bg-white/35", review: "bg-gold", revision: "bg-[#b8aeff]", approved: "bg-sky-300", ready: "bg-teal-300", published: "bg-emerald-400" };
+/** Calendar colours (3 on purpose, from the customer's point of view): gold = your turn, violet = in our hands, green = done. */
+const ST_DOT: Record<IgStatus, string> = { draft: "bg-white/35", review: "bg-gold", revision: "bg-[#a89bff]", approved: "bg-[#a89bff]", ready: "bg-[#a89bff]", published: "bg-emerald-400" };
 const ST_CELL: Record<IgStatus, string> = {
-  draft: "border-dashed border-white/20 bg-white/[0.03]", review: "border-gold/60 bg-gold/10", revision: "border-[#b8aeff]/50 bg-[#b8aeff]/10",
-  approved: "border-sky-300/40 bg-sky-300/10", ready: "border-teal-300/45 bg-teal-300/10", published: "border-emerald-400/45 bg-emerald-400/10",
+  draft: "border-dashed border-white/20 bg-white/[0.03]", review: "border-gold/45 bg-gold/[0.09]", revision: "border-[#a89bff]/35 bg-[#a89bff]/[0.08]",
+  approved: "border-[#a89bff]/35 bg-[#a89bff]/[0.08]", ready: "border-[#a89bff]/35 bg-[#a89bff]/[0.08]", published: "border-emerald-400/35 bg-emerald-400/[0.08]",
 };
 const ORDER: IgStatus[] = ["review", "revision", "approved", "ready", "published", "draft"];
 
@@ -210,7 +210,7 @@ function calendar(c: IgCtx, cl: IgClient, staff: boolean): string {
   const addForm = staff && day ? `<div class="mt-3 rounded-xl border border-dashed border-white/20 p-3"><p class="mb-2 text-xs font-bold text-muted">افزودن محتوا به ${dayName(keyOf(cy, cm, day))}</p><div class="grid gap-2 sm:grid-cols-[9rem_1fr_auto]"><select data-ignew="kind" class="w-full rounded-xl border border-white/15 bg-midnight px-3 py-2.5 text-sm text-text">${(Object.keys(KIND) as IgKind[]).map((k) => `<option value="${k}">${KIND[k].fa}</option>`).join("")}</select><input data-ignew="title" placeholder="موضوع یا عنوان" class="${field}"><button data-act="igadd" class="${btnGold}">افزودن</button></div></div>` : "";
   const list = staff ? its.map(staffCard).join("") : its.map((i) => clientAcc(c, cl, i)).join("");
   const detail = day ? `<div class="mt-5 border-t border-white/10 pt-4"><h4 class="text-lg font-black text-gold-light">${dayName(keyOf(cy, cm, day))}</h4><div class="mt-3 grid gap-2">${list || empty("برای این روز محتوایی نیست.")}</div>${addForm}</div>` : `<p class="mt-4 text-center text-sm text-muted">روی یک روز بزنید تا محتواهای آن باز شود.</p>`;
-  const legend = (ORDER.filter((s) => staff || s !== "draft")).map((s) => `<span class="inline-flex items-center gap-1.5"><i class="h-2 w-2 rounded-full ${ST_DOT[s]}"></i>${(staff ? ST_FA : ST_CLIENT)[s]}</span>`).join("");
+  const legend = ([["review", staff ? "منتظر تأیید مشتری" : "نوبت شما (منتظر نظر شما)"], ["approved", "در دست اجرا"], ["published", "منتشرشده"], ...(staff ? [["draft", "پیش‌نویس"]] : [])] as [IgStatus, string][]).map(([s, l]) => `<span class="inline-flex items-center gap-1.5"><i class="h-2 w-2 rounded-full ${ST_DOT[s]}"></i>${l}</span>`).join("");
   return `<div class="${box}"><div class="flex flex-wrap items-center justify-between gap-3"><h3 class="font-black">تقویم محتوایی</h3>${monthNav(c)}</div><div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">${legend}</div><div class="mt-4 grid grid-cols-7 gap-1 text-center text-[11px] text-muted sm:gap-1.5">${WEEKDAYS.map((w) => `<div class="pb-1 font-bold">${w}</div>`).join("")}${cells.join("")}</div>${detail}</div>`;
 }
 const TAB_IC: Record<string, string> = {
@@ -221,7 +221,7 @@ const TAB_IC: Record<string, string> = {
   pack: "m7.5 4.3 9 5.2M21 8v8a2 2 0 0 1-1 1.7l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 16V8a2 2 0 0 1 1-1.7l7-4a2 2 0 0 1 2 0l7 4A2 2 0 0 1 21 8ZM3.3 7 12 12l8.7-5M12 22V12",
 };
 function tabsBar(tabs: [string, string][], cur: string, act: string): string {
-  return `<div class="mb-6 flex overflow-x-auto overflow-y-hidden border-b border-white/10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="بخش‌ها">${tabs.map(([k, tt]) => { const on = k === cur; return `<button aria-pressed="${on}" data-act="${act}" data-id="${k}" class="group relative flex shrink-0 items-center gap-2 whitespace-nowrap px-4 py-3.5 text-sm transition-colors ${on ? "font-black text-gold-light" : "text-muted hover:text-text"}">${TAB_IC[k] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px] ${on ? "text-gold" : ""}" aria-hidden="true"><path d="${TAB_IC[k]}"/></svg>` : ""}${tt}<span aria-hidden="true" class="absolute inset-x-3 bottom-0 h-0.5 rounded-full transition-all duration-300 ${on ? "bg-gradient-to-l from-gold to-amber opacity-100 shadow-[0_0_12px_rgba(232,198,130,.7)]" : "bg-white/0 opacity-0 group-hover:bg-white/20 group-hover:opacity-100"}"></span></button>`; }).join("")}</div>`;
+  return `<div class="mb-6 flex overflow-x-auto overflow-y-hidden border-b border-white/10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-igtabs role="group" aria-label="بخش‌ها">${tabs.map(([k, tt]) => { const on = k === cur; return `<button aria-pressed="${on}" data-act="${act}" data-id="${k}" class="group relative flex shrink-0 items-center gap-2 whitespace-nowrap px-4 py-3.5 text-sm transition-colors ${on ? "font-black text-gold-light" : "text-muted hover:text-text"}">${TAB_IC[k] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px] ${on ? "text-gold" : ""}" aria-hidden="true"><path d="${TAB_IC[k]}"/></svg>` : ""}${tt}<span aria-hidden="true" class="absolute inset-x-3 bottom-0 h-0.5 rounded-full transition-all duration-300 ${on ? "bg-gradient-to-l from-gold to-amber opacity-100 shadow-[0_0_12px_rgba(232,198,130,.7)]" : "bg-white/0 opacity-0 group-hover:bg-white/20 group-hover:opacity-100"}"></span></button>`; }).join("")}</div>`;
 }
 function chatBox(c: IgCtx, msgs: IgMsg[], key: string, mine: (m: IgMsg) => boolean, cap?: string): string {
   const b = msgs.map((m) => `<div class="flex ${mine(m) ? "justify-start" : "justify-end"}"><div class="max-w-[85%] rounded-2xl px-4 py-2 text-sm ${mine(m) ? "border border-gold/30 bg-gold/15" : "border border-white/10 bg-white/[0.06]"}"><p class="mb-0.5 text-[11px] font-bold ${m.from === "staff" ? "text-[#b8aeff]" : "text-text"}">${esc(m.who)}</p><p class="whitespace-pre-wrap">${esc(m.t)}</p>${m.file ? `<p class="mt-1 text-xs text-gold-light">📎 ${esc(m.file)}</p>` : ""}<p class="mt-1 text-[10px] text-muted">${esc(m.at)}</p></div></div>`).join("");
@@ -596,4 +596,18 @@ export function igField(c: IgCtx, el: HTMLInputElement | HTMLTextAreaElement | H
   else if (it && k === "ps") { if (it.pub) (it.pub[b as "s48" | "s7"] as unknown as Record<string, number>)[d] = num(v); }
   c.save();
   return true;
+}
+
+/** Phones: fade the edge of the tab bar that still has hidden tabs, so it is clear the bar can be dragged. */
+export function igBindTabs(scope: HTMLElement): void {
+  scope.querySelectorAll<HTMLElement>("[data-igtabs]").forEach((el) => {
+    const upd = () => { const max = el.scrollWidth - el.clientWidth, x = Math.abs(el.scrollLeft); el.dataset.fadeEnd = max > 2 && x < max - 2 ? "1" : "0"; el.dataset.fadeStart = x > 2 ? "1" : "0"; };
+    el.addEventListener("scroll", upd, { passive: true }); upd();
+    const on = el.querySelector<HTMLElement>("[aria-pressed=true]"); if (on && el.scrollWidth > el.clientWidth) {
+      on.scrollIntoView({ inline: "nearest", block: "nearest" });
+      const max = el.scrollWidth - el.clientWidth;
+      if (Math.abs(el.scrollLeft) < max - 2) el.scrollLeft += (getComputedStyle(el).direction === "rtl" ? -1 : 1) * 56; // let the next tab peek out half-way
+      upd();
+    }
+  });
 }
