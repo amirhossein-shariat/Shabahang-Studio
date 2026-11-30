@@ -195,7 +195,7 @@ function quotaHtml(cl: IgClient, y: number, m: number, clientView: boolean): str
 const chev = (d: "l" | "r") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="${d === "l" ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6"}"/></svg>`;
 function monthNav(c: IgCtx): string {
   const b = "flex h-9 w-9 items-center justify-center rounded-full border border-white/15 transition hover:border-gold hover:text-gold";
-  return `<div class="flex items-center gap-2"><button data-act="igcal" data-d="1" class="${b}" aria-label="ماه بعد">${chev("l")}</button><span class="min-w-28 text-center text-sm font-bold">${MONTHS[c.S.cm - 1]} ${nf.format(c.S.cy).replace(/٬/g, "")}</span><button data-act="igcal" data-d="-1" class="${b}" aria-label="ماه قبل">${chev("r")}</button></div>`;
+  return `<div class="flex items-center gap-2"><button data-act="igcal" data-d="-1" class="${b}" aria-label="ماه قبل">${chev("r")}</button><span class="min-w-28 text-center text-sm font-bold">${MONTHS[c.S.cm - 1]} ${nf.format(c.S.cy).replace(/٬/g, "")}</span><button data-act="igcal" data-d="1" class="${b}" aria-label="ماه بعد">${chev("l")}</button></div>`;
 }
 function calendar(c: IgCtx, cl: IgClient, staff: boolean): string {
   const { cy, cm, day } = c.S; const len = jMonthLen(cy, cm), off = weekCol(cy, cm, 1); const t = toJalali(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate());
