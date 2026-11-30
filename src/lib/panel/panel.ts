@@ -8,6 +8,7 @@
 import type { ContentModel } from "@/data/content-model";
 import type { Role, Session } from "./demo";
 import { toJalali, jMonthLen, weekCol, MONTHS, WEEKDAYS } from "./jalali";
+import { igSeed, igSeedStaffNotes, igStaffDash, igClients, igClientView, igAwaitCard, igNavBadge, igClick, igField, type IgData, type IgState, type IgCtx } from "./ig";
 
 export type ServiceOpt = { id: string; name: string; line: string };
 type Opts = { session: Session; services: ServiceOpt[]; siteHref: string; onLogout: () => void; mountInvoices?: (el: HTMLElement) => () => void; mountPages?: (el: HTMLElement, model: ContentModel, o: { siteHref: (path: string) => string; audit?: (act: string, target: string) => void }) => () => void; cms?: ContentModel; pageHref?: (path: string) => string };
@@ -34,10 +35,10 @@ type Note = { id: string; t: string; d: string; read: boolean };
 type Audit = { at: string; who: string; act: string; target: string };
 type Data = {
   projects: Project[]; invoices: Invoice[]; accounts: Account[]; defaultAccount: string; threads: Thread[]; users: User[];
-  notes: { client: Note[]; ceo: Note[] }; audit: Audit[]; drafts: Record<string, string>;
+  notes: { client: Note[]; ceo: Note[]; staff: Note[] }; audit: Audit[]; drafts: Record<string, string>; ig: IgData;
 };
 
-const DATA_KEY = "sh-demo-data-3";
+const DATA_KEY = "sh-demo-data-4";
 const TOUR_KEY = "sh-demo-tour";
 const MAX_FILE = 3 * 1024 * 1024;
 
@@ -135,14 +136,17 @@ function seed(): Data {
         { id: "n2", t: "ریلز شماره‌ی ۱ برای تأیید شما آماده است.", d: "امروز", read: false },
         { id: "n3", t: "حساب شما فعال شد.", d: "دیروز", read: true },
       ],
+      staff: igSeedStaffNotes(),
       ceo: [{ id: "c1", t: "دو ثبت‌نام جدید منتظر تأیید شماست.", d: "امروز", read: false }],
     },
     audit: [{ at: "—", who: "سیستم", act: "ایجاد داده‌ی نمایشی", target: "—" }],
     drafts: {},
+    ig: igSeed(),
   };
 }
 
-const CLIENT_NAV: [string, string][] = [["dash", "پیشخوان"], ["projects", "پروژه‌ها"], ["messages", "پیام‌ها"], ["files", "فایل‌ها"], ["finance", "امور مالی"], ["order", "سفارش جدید"], ["notes", "اعلان‌ها"], ["account", "حساب کاربری"]];
+const CLIENT_NAV: [string, string][] = [["dash", "پیشخوان"], ["projects", "پروژه‌ها"], ["ig", "اینستاگرام"], ["messages", "پیام‌ها"], ["files", "فایل‌ها"], ["finance", "امور مالی"], ["order", "سفارش جدید"], ["notes", "اعلان‌ها"], ["account", "حساب کاربری"]];
+const STAFF_NAV: [string, string][] = [["dash", "کارتابل"], ["clients", "مشتریان من"], ["messages", "پیام‌ها"], ["notes", "اعلان‌ها"], ["account", "حساب کاربری"]];
 const CEO_NAV: [string, string][] = [["dash", "پیشخوان"], ["users", "کاربران و حساب‌ها"], ["invoices", "فاکتورها"], ["pages", "مدیریت صفحات"], ["receipts", "رسیدها و پرداخت‌ها"], ["accounts", "کارت‌ها و حساب‌های بانکی"], ["projects", "پروژه‌ها"], ["messages", "پیام‌ها"], ["notes", "اعلان‌ها"], ["audit", "لاگ ممیزی"], ["money", "امور مالی"], ["account", "حساب کاربری"]];
 const ROLE_FA: Record<Role, string> = { client: "مشتری", staff: "مجری", admin: "ادمین", ceo: "مدیرعامل" };
 const UNIT_FA = { unpaid: "پرداخت‌نشده", pending: "در انتظار تأیید", paid: "پرداخت‌شده", rejected: "ردشده" };
@@ -181,6 +185,8 @@ const ICONS: Record<string, string> = {
   order: '<circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/>',
   notes: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   account: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  clients: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  ig: '<rect width="18" height="18" x="3" y="3" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
   receipts: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 17.5v-11"/>',
   accounts: '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',
@@ -197,20 +203,22 @@ const sendBtn = (id: string, hasText: boolean) => (hasText ? `<button data-act="
 export function mountPanel(root: HTMLElement, o: Opts): () => void {
   const role = o.session.role;
   const isCeo = role === "ceo" || role === "admin";
-  const me: Party = isCeo ? "ceo" : "client";
-  const nav = isCeo ? CEO_NAV.filter(([k]) => role === "ceo" || (k !== "money" && k !== "invoices" && k !== "pages")) : CLIENT_NAV;
+  const isStaff = role === "staff";
+  const me: Party = isCeo ? "ceo" : isStaff ? "staff" : "client";
+  let nav: [string, string][] = [];
   let stopInv: (() => void) | null = null;
   const siteBase = o.siteHref;
   let D: Data;
   try { const raw = sessionStorage.getItem(DATA_KEY); D = raw ? (JSON.parse(raw) as Data) : seed(); } catch { D = seed(); }
+  nav = isCeo ? CEO_NAV.filter(([k]) => role === "ceo" || (k !== "money" && k !== "invoices" && k !== "pages")) : isStaff ? STAFF_NAV : CLIENT_NAV.filter(([k]) => k !== "ig" || D.ig.clients.some((x) => x.userId === o.session.id));
   const today = toJalali(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate());
-  const S = { anim: false, drawerAnim: false, menu: false, fresh: [] as string[], view: "dash", pid: "", tid: "", mtab: "staff", cy: today.jy, cm: today.jm, day: 0, editFor: "", rejectFor: "", star: 0, tour: -1, payFor: "", payMethod: "", invView: "" };
+  const S = { anim: false, drawerAnim: false, menu: false, fresh: [] as string[], view: "dash", pid: "", tid: "", mtab: "staff", cy: today.jy, cm: today.jm, day: 0, editFor: "", rejectFor: "", star: 0, tour: -1, payFor: "", payMethod: "", invView: "", ig: { cid: "", tab: "sum", item: "", cy: today.jy, cm: today.jm, day: 0, filter: "all", chat: "client", trash: false, reqFor: "", ctab: "sum" } as IgState };
   const save = () => { try { sessionStorage.setItem(DATA_KEY, JSON.stringify(D)); } catch { /* demo keeps working without saving */ } };
   const audit = (act: string, target: string) => { D.audit.unshift({ at: nowStr(), who: o.session.name, act, target }); };
-  const notify = (to: "client" | "ceo", t: string) => { D.notes[to].unshift({ id: "n" + Date.now() + Math.random().toString(36).slice(2, 5), t, d: "هم‌اکنون", read: false }); };
+  const notify = (to: "client" | "ceo" | "staff", t: string) => { D.notes[to].unshift({ id: "n" + Date.now() + Math.random().toString(36).slice(2, 5), t, d: "هم‌اکنون", read: false }); };
   if (role === "client") { try { if (!localStorage.getItem(TOUR_KEY)) S.tour = -2; } catch { /* no tour memory */ } }
 
-  const myNotes = () => (isCeo ? D.notes.ceo : D.notes.client);
+  const myNotes = () => (isCeo ? D.notes.ceo : isStaff ? D.notes.staff : D.notes.client);
   const myThreads = () => D.threads.filter((t) => t.a === me || t.b === me);
   const unreadMsgs = () => myThreads().reduce((n, t) => n + t.unread[me], 0);
   const unreadNotes = () => myNotes().filter((n) => !n.read).length;
@@ -239,7 +247,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
     const noteRows = notes.length ? notes.map((n) => `<button data-act="go" data-v="notes" class="flex w-full items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-start text-sm transition hover:border-gold/50"><span aria-hidden="true" class="mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.read ? "bg-white/20" : "bg-gold shadow-[0_0_8px_rgba(232,198,130,.8)]"}"></span><span class="flex-1 ${n.read ? "text-muted" : "text-text"}">${esc(n.t)}</span><span class="shrink-0 text-xs text-muted">${esc(n.d)}</span></button>`).join("") : empty("اعلان تازه‌ای نیست.");
     const msgRows = threads.length ? threads.map((th) => { const m = lastMsg(th); const u = th.unread[me]; return `<button data-act="dthread" data-id="${th.id}" class="flex w-full items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-start text-sm transition hover:border-gold/50"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-gold/10 text-xs font-black text-gold">${esc((PEOPLE[other(th, me)].title || PEOPLE[other(th, me)].name).charAt(0))}</span><span class="min-w-0 flex-1"><span class="flex items-center justify-between gap-2"><b class="truncate">${person(other(th, me))}</b><span class="shrink-0 text-xs text-muted">${m ? esc(m.at) : ""}</span></span><span class="mt-0.5 block truncate text-muted">${m ? esc(m.file ? "📎 " + m.file : m.t) : "بدون پیام"}</span></span>${u ? `<span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[11px] font-black text-midnight">${nf.format(u)}</span>` : ""}</button>`; }).join("") : empty("گفت‌وگویی وجود ندارد.");
     const more = (v: string, txt: string) => `<button data-act="go" data-v="${v}" class="mt-3 text-xs font-bold text-gold hover:underline">${txt} ‹</button>`;
-    return head(`سلام، ${esc(o.session.name)}`, "خلاصه‌ی وضعیت شما. با کلیک روی هر کارت جزئیاتش را ببینید.") + `
+    return head(`سلام، ${esc(o.session.name)}`, "خلاصه‌ی وضعیت شما. با کلیک روی هر کارت جزئیاتش را ببینید.") + igAwaitCard(igc()) + `
     <div class="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-4 lg:grid-cols-4">
       ${tile("projects", run.length, "پروژه‌ی در حال انجام")}${tile("order", active.length, "پکیج فعال")}${tile("finance", unpaid.length, "پرداخت باز")}${tile("messages", unreadMsgs(), "پیام خوانده‌نشده")}
     </div>
@@ -442,7 +450,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
 
   function account() {
     return head("حساب کاربری") + `<div class="grid gap-4 md:grid-cols-2"><div class="${card} text-sm"><p><span class="text-muted">نام:</span> ${esc(o.session.name)}</p><p class="mt-2"><span class="text-muted">شناسه:</span> <span dir="ltr">${esc(o.session.id)}</span></p><p class="mt-2"><span class="text-muted">نقش:</span> ${ROLE_FA[role]}</p>
-      <p class="mt-4 text-xs text-muted">ورود دومرحله‌ای (TOTP، بدون پیامک) در نسخه‌ی واقعی: ${isCeo ? "اجباری" : "اختیاری"}.</p></div>
+      <p class="mt-4 text-xs text-muted">ورود دومرحله‌ای (TOTP، بدون پیامک) در نسخه‌ی واقعی: ${isCeo || isStaff ? "اجباری" : "اختیاری"}.</p></div>
       <div class="${card}"><h2 class="font-black">آموزش</h2><p class="mt-1 text-sm text-muted">راهنمای ۵ مرحله‌ای با نشان دادن تب‌ها؛ هر زمان می‌توانید دوباره ببینید.</p>${isCeo ? "" : `<button data-act="tour" class="${btnGold} mt-3">شروع آموزش</button>`}
       <button data-act="reset" class="${btn} mt-3 block">بازنشانی داده‌های نمایشی</button></div></div>`;
   }
@@ -463,7 +471,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
   }
 
   const VIEWS: Record<string, () => string> = {
-    dash: () => (isCeo ? dashCeo() : dashClient()), projects, messages, files, finance, order, notes, account, users, receipts, accounts, audit: auditView, money, pages: () => `<div data-pages-root></div>`, invoices: () => `<div data-inv-root></div>`,
+    dash: () => (isStaff ? igStaffDash(igc()) : isCeo ? dashCeo() : dashClient()), clients: () => igClients(igc()), ig: () => igClientView(igc()), projects, messages, files, finance, order, notes, account, users, receipts, accounts, audit: auditView, money, pages: () => `<div data-pages-root></div>`, invoices: () => `<div data-inv-root></div>`,
   };
 
   function tourHtml() {
@@ -494,7 +502,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
   let mobile = isMobile();
   let built = "";
   let navReady = false;
-  const navBadge = (k: string) => (k === "messages" ? unreadMsgs() : k === "notes" ? unreadNotes() : k === "users" ? D.users.filter((u) => u.st === "pending").length : k === "receipts" ? allUnits().filter(({ u }) => u.st === "pending").length : 0);
+  const navBadge = (k: string) => (k === "ig" || k === "clients" ? igNavBadge(igc(), k) : k === "messages" ? unreadMsgs() : k === "notes" ? unreadNotes() : k === "users" ? D.users.filter((u) => u.st === "pending").length : k === "receipts" ? allUnits().filter(({ u }) => u.st === "pending").length : 0);
   const navItems = () => nav.map(([k, t]) => {
     const on = S.view === k;
     return `<button data-act="go" data-v="${k}" ${on ? 'aria-current="page"' : ""} class="relative z-[1] flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm ${on ? "font-black text-gold-light" : "text-muted hover:text-text"}">${ic(k, on && S.anim ? "pn-ic-pop" : "")}<span class="flex-1 text-start">${t}</span>${badge(navBadge(k), S.anim)}</button>`;
@@ -608,12 +616,15 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
     }
   }
 
+  const igc = (): IgCtx => ({ D: D.ig, drafts: D.drafts, role: isStaff ? "staff" : "client", name: o.session.name, userId: o.session.id, S: S.ig, root, save, audit, notify, toast, render, go: (v) => go(v) });
+
   function onClick(e: Event) {
     const el = (e.target as Element).closest<HTMLElement>("[data-act]");
     if (!el || el.tagName === "INPUT" || el.tagName === "SELECT") return;
     const a = el.dataset.act, id = el.dataset.id;
+    if (a?.startsWith("ig") && igClick(igc(), el)) return;
     switch (a) {
-      case "go": if (mobile && S.menu && S.tour < 0) return closeDrawer(() => go(el.dataset.v ?? "dash", id)); return go(el.dataset.v ?? "dash", id);
+      case "go": if (el.dataset.v === "clients") { S.ig.cid = ""; S.ig.item = ""; } if (el.dataset.v === "ig") S.ig.item = ""; if (mobile && S.menu && S.tour < 0) return closeDrawer(() => go(el.dataset.v ?? "dash", id)); return go(el.dataset.v ?? "dash", id);
       case "open": S.view = "projects"; S.pid = id ?? ""; S.anim = true; window.scrollTo(0, 0); return render();
       case "back": S.pid = ""; S.anim = true; return render();
       case "logout": return o.onLogout();
@@ -674,6 +685,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
 
   function onChange(e: Event) {
     const el = e.target as HTMLInputElement | HTMLSelectElement;
+    if (igField(igc(), el, "change")) return;
     if (el.dataset?.acc) { const ac = D.accounts.find((x) => x.id === el.dataset.acc); const k = el.dataset.field as keyof Account; if (ac && k) { (ac as unknown as Record<string, unknown>)[k] = el.value.trim(); audit("ویرایش کارت", ac.label); save(); toast("ذخیره شد."); } return; }
     const a = el.dataset?.act; if (!a) return;
     if (a === "urole") { const u = D.users.find((x) => x.id === el.dataset.id); if (u && role === "ceo") { u.role = el.value as Role; audit(`تغییر نقش به ${ROLE_FA[u.role]}`, u.id); save(); toast("نقش تغییر کرد."); render(); } return; }
@@ -687,6 +699,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
 
   function onInput(e: Event) {
     const el = e.target as HTMLTextAreaElement;
+    if (igField(igc(), el, "input")) return;
     if (el.dataset?.f === "draft" && el.dataset.t) {
       D.drafts[el.dataset.t] = el.value; save();
       const slot = root.querySelector<HTMLElement>("[data-sendslot]"); if (slot) { const has = el.value.trim().length > 0; const cur = slot.querySelector("[data-act]")?.getAttribute("data-act"); if ((has && cur !== "send") || (!has && cur !== "voice")) slot.innerHTML = sendBtn(el.dataset.t, has); }
