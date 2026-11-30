@@ -9,7 +9,7 @@ export type Session = { id: string; role: Role; name: string };
 export const SESSION_KEY = "sh-demo-session";
 
 const ACCOUNTS: { id: string; pw: string; role: Role; name: string }[] = [
-  { id: "2222", pw: "2222", role: "client", name: "مشتری نمونه" },
+  { id: "2222", pw: "2222", role: "client", name: "کارفرما نمونه" },
   { id: "1111", pw: "1111", role: "ceo", name: "مدیرعامل (نمونه)" },
   { id: "3333", pw: "3333", role: "staff", name: "مجری اینستاگرام (نمونه)" },
 ];

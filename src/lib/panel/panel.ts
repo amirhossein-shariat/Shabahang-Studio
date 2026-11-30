@@ -8,7 +8,7 @@
 import type { ContentModel } from "@/data/content-model";
 import type { Role, Session } from "./demo";
 import { toJalali, jMonthLen, weekCol, MONTHS, WEEKDAYS } from "./jalali";
-import { igSeed, igSeedStaffNotes, igStaffDash, igClients, igClientView, igAwaitCard, igNavBadge, igClick, igField, igBindTabs, type IgData, type IgState, type IgCtx } from "./ig";
+import { igSeed, igSeedStaffNotes, igStaffDash, igClients, igClientView, igAwaitCard, igNavBadge, igClick, igField, igBindTabs, igPack, igDashBoxes, type IgData, type IgState, type IgCtx } from "./ig";
 
 export type ServiceOpt = { id: string; name: string; line: string };
 type Opts = { session: Session; services: ServiceOpt[]; siteHref: string; onLogout: () => void; mountInvoices?: (el: HTMLElement) => () => void; mountPages?: (el: HTMLElement, model: ContentModel, o: { siteHref: (path: string) => string; audit?: (act: string, target: string) => void }) => () => void; cms?: ContentModel; pageHref?: (path: string) => string };
@@ -51,7 +51,7 @@ const ek = (jy: number, jm: number, jd: number) => `${jy}-${jm}-${jd}`;
 
 /* ---------- people (names with role, in distinct colours) ---------- */
 const PEOPLE: Record<Party, { name: string; title: string; cls: string }> = {
-  client: { name: "آقا/خانم [نام مشتری]", title: "", cls: "" },
+  client: { name: "آقا/خانم [نام کارفرما]", title: "", cls: "" },
   ceo: { name: "آقا/خانم [نام مدیرعامل]", title: "مدیرعامل", cls: "border-gold/60 text-gold" },
   staff: { name: "آقا/خانم [نام مجری]", title: "طراح گرافیک", cls: "border-violet/60 text-[#b8aeff]" },
 };
@@ -74,7 +74,7 @@ function seed(): Data {
     projects: [
       {
         id: "p1", title: "پکیج نقره‌ای اینستاگرام (۳ ماهه)", service: "شبکه‌های اجتماعی و محتوا", left: 48, total: 90,
-        stages: [{ n: "سناریو", done: true }, { n: "فیلمبرداری", done: true }, { n: "تدوین", done: false }, { n: "تأیید مشتری", done: false }, { n: "انتشار", done: false }],
+        stages: [{ n: "سناریو", done: true }, { n: "فیلمبرداری", done: true }, { n: "تدوین", done: false }, { n: "تأیید کارفرما", done: false }, { n: "انتشار", done: false }],
         reports: [
           { d: "۱۸ آبان", t: "سناریوی ریلز ۱ و ۲ نهایی شد. [متن گزارش واقعی]", vis: true },
           { d: "۱۹ آبان", t: "یادداشت داخلی برای تیم. [فقط داخلی]", vis: false },
@@ -126,7 +126,7 @@ function seed(): Data {
       { id: "t3", a: "ceo", b: "staff", unread: { client: 0, ceo: 1, staff: 0 }, msgs: [{ from: "staff", t: "گزارش امروز ثبت شد.", at: "۱۲:۰۵" }] },
     ],
     users: [
-      { id: "2222", name: "مشتری نمونه", email: "[ایمیل]", role: "client", st: "active", emailOk: true },
+      { id: "2222", name: "کارفرما نمونه", email: "[ایمیل]", role: "client", st: "active", emailOk: true },
       { id: "ali.rezaei", name: "علی رضایی (نمونه)", email: "[ایمیل]", role: "client", st: "pending", emailOk: true },
       { id: "sara.m", name: "سارا م. (نمونه)", email: "[ایمیل]", role: "client", st: "pending", emailOk: true },
     ],
@@ -146,9 +146,9 @@ function seed(): Data {
 }
 
 const CLIENT_NAV: [string, string][] = [["dash", "پیشخوان"], ["messages", "پیام‌ها"], ["finance", "امور مالی"], ["notes", "اعلان‌ها"], ["account", "حساب کاربری"]];
-const STAFF_NAV: [string, string][] = [["dash", "کارتابل"], ["clients", "مشتریان من"], ["messages", "پیام‌ها"], ["notes", "اعلان‌ها"], ["account", "حساب کاربری"]];
+const STAFF_NAV: [string, string][] = [["dash", "کارتابل"], ["clients", "کارفرمایان من"], ["messages", "پیام‌ها"], ["notes", "اعلان‌ها"], ["account", "حساب کاربری"]];
 const CEO_NAV: [string, string][] = [["dash", "پیشخوان"], ["users", "کاربران و حساب‌ها"], ["invoices", "فاکتورها"], ["pages", "مدیریت صفحات"], ["receipts", "رسیدها و پرداخت‌ها"], ["accounts", "کارت‌ها و حساب‌های بانکی"], ["projects", "پروژه‌ها"], ["messages", "پیام‌ها"], ["notes", "اعلان‌ها"], ["audit", "لاگ ممیزی"], ["money", "امور مالی"], ["account", "حساب کاربری"]];
-const ROLE_FA: Record<Role, string> = { client: "مشتری", staff: "مجری", admin: "ادمین", ceo: "مدیرعامل" };
+const ROLE_FA: Record<Role, string> = { client: "کارفرما", staff: "مجری", admin: "ادمین", ceo: "مدیرعامل" };
 const UNIT_FA = { unpaid: "پرداخت‌نشده", pending: "در انتظار تأیید", paid: "پرداخت‌شده", rejected: "ردشده" };
 const UNIT_CLS = { unpaid: "border-amber/50 text-amber", pending: "border-violet/60 text-[#b8aeff]", paid: "border-emerald-400/60 text-emerald-400", rejected: "border-red-400/60 text-red-300" };
 const TERMS_FA: Record<Terms, string> = { cash: "نقدی", inst: "قسطی", cheque: "چکی", credit: "اعتباری" };
@@ -161,7 +161,7 @@ const TOUR: { k: string; t: string; d: string }[] = [
   { k: "order", t: "سفارش جدید", d: "پکیج یا خدمت تازه سفارش دهید یا پکیج فعالتان را تمدید کنید." },
 ];
 
-const card = "rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm";
+const card = "rounded-2xl border border-white/[0.17] bg-[#161b4a]/60 p-5 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.8)] backdrop-blur-sm";
 const btn = "rounded-full border border-gold/50 px-4 py-2 text-xs font-bold text-gold transition hover:bg-gold hover:text-midnight";
 const btnGold = "rounded-full bg-gold px-5 py-2.5 text-xs font-bold text-midnight";
 const input = "w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-text placeholder:text-muted focus:border-gold";
@@ -236,33 +236,17 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
 
   /* ---------- views ---------- */
   function dashClient() {
-    const active = D.projects.filter((p) => p.total > 0);
-    const run = D.projects.filter((p) => p.stages.some((s) => !s.done) || p.deliveries.some((d) => d.st !== "ok"));
+    const ig = igc(); const igp = igPack(ig);
+    const pk = D.projects.filter((p) => p.total > 0).map((p) => { const isIg = !!igp && p.service === "شبکه‌های اجتماعی و محتوا"; return { k: isIg ? "ig" : "projects", pid: isIg ? "" : p.id, title: isIg && igp ? igp.title : p.title, left: isIg && igp ? igp.left : p.left, total: isIg && igp ? igp.total : p.total }; });
+    const section = (t: string) => `<div class="mb-4 mt-9 flex items-center gap-3"><h2 class="text-base font-black text-gold-light">${t}</h2><i aria-hidden="true" class="h-px flex-1 bg-gradient-to-l from-gold/50 to-transparent"></i></div>`;
+    const pkgBox = `<div class="${card} lg:col-span-2"><h2 class="font-black">پکیج‌های فعال</h2><div class="mt-4 grid gap-3 md:grid-cols-2">${pk.length ? pk.map((x) => `<div class="rounded-xl border border-white/10 bg-black/20 p-4"><button data-act="go" data-v="${x.k}" ${x.pid ? `data-id="${x.pid}"` : ""} class="block w-full text-start transition hover:text-gold-light"><span class="flex items-start justify-between gap-3"><span class="font-bold">${esc(x.title)}</span><span class="shrink-0 text-xs text-muted"><b class="text-lg text-gold-light">${nf.format(x.left)}</b> روز مانده</span></span>${bar(((x.total - x.left) / x.total) * 100)}</button><div class="mt-3 flex items-center justify-between gap-2"><span class="text-[11px] text-muted">برای دیدن پروژه بزنید</span><button data-act="renew" class="${btn}">تمدید</button></div></div>`).join("") : empty("پکیج فعالی ندارید.")}</div></div>`;
+    const notes3 = myNotes().slice(0, 3);
+    const noteBox = `<div class="${card}"><div class="flex items-center justify-between gap-2"><h2 class="flex items-center gap-2 font-black"><span class="text-gold">${ic("notes")}</span>اعلان‌ها</h2>${unreadNotes() ? `<span class="rounded-full bg-gold px-2.5 py-0.5 text-[11px] font-black text-midnight">${nf.format(unreadNotes())} جدید</span>` : ""}</div><div class="mt-3 grid gap-1.5">${notes3.length ? notes3.map((n) => `<p class="flex items-start gap-2 rounded-lg bg-black/20 px-3 py-2 text-xs"><i aria-hidden="true" class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${n.read ? "bg-white/25" : "bg-gold"}"></i><span class="flex-1 ${n.read ? "text-muted" : ""}">${esc(n.t)}</span></p>`).join("") : `<p class="text-xs text-muted">اعلان تازه‌ای نیست.</p>`}</div><button data-act="go" data-v="notes" class="mt-3 text-xs font-bold text-gold">همه‌ی اعلان‌ها ‹</button></div>`;
     const unpaid = allUnits().filter(({ u, i }) => (u.st === "unpaid" || u.st === "rejected") && i.terms !== "cheque");
-    const nextPay = unpaid[0];
-    const tile = (v: string, n: number, lbl: string) => `<button data-act="go" data-v="${v}" class="${card} min-w-0 text-start transition hover:border-gold/50"><span class="flex h-10 w-10 items-center justify-center rounded-xl border border-gold/30 bg-gold/10 text-gold">${ic(v)}</span><p data-count="${n}" class="mt-4 text-3xl font-black text-gold-light">${nf.format(n)}</p><p class="mt-1 text-sm text-muted">${lbl}</p></button>`;
-    const notes = myNotes().slice(0, 3);
-    const threads = myThreads().slice(0, 3);
-    const lastMsg = (th: Thread) => th.msgs[th.msgs.length - 1];
-    const noteRows = notes.length ? notes.map((n) => `<button data-act="go" data-v="notes" class="flex w-full items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-start text-sm transition hover:border-gold/50"><span aria-hidden="true" class="mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.read ? "bg-white/20" : "bg-gold shadow-[0_0_8px_rgba(232,198,130,.8)]"}"></span><span class="flex-1 ${n.read ? "text-muted" : "text-text"}">${esc(n.t)}</span><span class="shrink-0 text-xs text-muted">${esc(n.d)}</span></button>`).join("") : empty("اعلان تازه‌ای نیست.");
-    const msgRows = threads.length ? threads.map((th) => { const m = lastMsg(th); const u = th.unread[me]; return `<button data-act="dthread" data-id="${th.id}" class="flex w-full items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-start text-sm transition hover:border-gold/50"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-gold/10 text-xs font-black text-gold">${esc((PEOPLE[other(th, me)].title || PEOPLE[other(th, me)].name).charAt(0))}</span><span class="min-w-0 flex-1"><span class="flex items-center justify-between gap-2"><b class="truncate">${person(other(th, me))}</b><span class="shrink-0 text-xs text-muted">${m ? esc(m.at) : ""}</span></span><span class="mt-0.5 block truncate text-muted">${m ? esc(m.file ? "📎 " + m.file : m.t) : "بدون پیام"}</span></span>${u ? `<span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[11px] font-black text-midnight">${nf.format(u)}</span>` : ""}</button>`; }).join("") : empty("گفت‌وگویی وجود ندارد.");
-    const more = (v: string, txt: string) => `<button data-act="go" data-v="${v}" class="mt-3 text-xs font-bold text-gold hover:underline">${txt} ‹</button>`;
-    return head(`سلام، ${esc(o.session.name)}`, "خلاصه‌ی وضعیت شما. با کلیک روی هر کارت جزئیاتش را ببینید.") + igAwaitCard(igc()) + `
-    <div class="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-4 lg:grid-cols-4">
-      ${tile("projects", run.length, "پروژه‌ی در حال انجام")}${tile("order", active.length, "پکیج فعال")}${tile("finance", unpaid.length, "پرداخت باز")}${tile("messages", unreadMsgs(), "پیام خوانده‌نشده")}
-    </div>
-    <div class="mt-4 grid gap-4 md:grid-cols-2">
-      <div class="${card}"><h2 class="flex items-center gap-2 font-black"><span class="text-gold">${ic("notes")}</span>آخرین اعلان‌ها</h2><div class="mt-3 grid gap-2">${noteRows}</div>${more("notes", "همه‌ی اعلان‌ها")}</div>
-      <div class="${card}"><h2 class="flex items-center gap-2 font-black"><span class="text-gold">${ic("messages")}</span>آخرین پیام‌ها</h2><div class="mt-3 grid gap-2">${msgRows}</div>${more("messages", "همه‌ی پیام‌ها")}</div>
-      <div class="${card}"><h2 class="font-black">پکیج‌های فعال</h2>
-        ${active.length ? active.map((p) => `<div class="mt-4"><div class="flex items-center justify-between text-sm"><span>${esc(p.title)}</span><span class="text-xs text-muted">${nf.format(p.left)} روز مانده</span></div>${bar(((p.total - p.left) / p.total) * 100)}<button data-act="go" data-v="order" class="${btn} mt-3">تمدید</button></div>`).join("") : empty("پکیج فعالی ندارید.")}</div>
-      <div class="${card}"><h2 class="font-black">پروژه‌های در حال انجام</h2>
-        ${run.length ? run.map((p) => { const d = p.stages.filter((s) => s.done).length; return `<button data-act="open" data-id="${p.id}" class="mt-4 block w-full text-start"><div class="flex justify-between text-sm"><span>${esc(p.title)}</span><span class="text-xs text-muted">${nf.format(d)} از ${nf.format(p.stages.length)} مرحله</span></div>${bar((d / p.stages.length) * 100)}</button>`; }).join("") : empty("پروژه‌ی فعالی نیست.")}</div>
-      <div class="${card}"><h2 class="font-black">پرداخت بعدی</h2>
-        ${nextPay ? `<p class="mt-3 text-sm">${esc(nextPay.u.label)} — ${esc(nextPay.i.title)}</p><p class="mt-1 text-2xl font-black text-gold-light">${nf.format(nextPay.u.amount)} <span class="text-sm font-normal text-muted">میلیون تومان</span></p><p class="mt-1 text-xs text-muted">سررسید: ${esc(nextPay.u.due)}</p><button data-act="go" data-v="finance" class="${btn} mt-4">رفتن به امور مالی</button>` : `<div class="mt-3">${empty("پرداخت بازی ندارید.")}</div>`}</div>
-      <div class="${card}"><h2 class="font-black">میانبرها</h2><div class="mt-3 grid grid-cols-2 gap-2 text-sm">
-        ${([["order", "سفارش جدید"], ["notes", "اعلان‌ها"], ["messages", "پیام به مجری"], ["finance", "امور مالی"]] as const).map(([v, l]) => `<button data-act="go" data-v="${v}" class="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-3 text-start transition hover:border-gold/50"><span class="text-gold">${ic(v)}</span>${l}</button>`).join("")}</div></div>
-    </div>`;
+    const sum = unpaid.reduce((n, { u }) => n + u.amount, 0);
+    const payBox = unpaid.length ? `<div class="${card}"><h2 class="font-black">پرداخت</h2><p class="mt-3 text-sm text-muted">${esc(unpaid[0].u.label)} — ${esc(unpaid[0].i.title)}</p><p class="mt-1 text-2xl font-black text-gold-light">${nf.format(unpaid[0].u.amount)} <span class="text-sm font-normal text-muted">میلیون تومان</span></p><p class="mt-1 text-xs text-muted">سررسید: ${esc(unpaid[0].u.due)}${unpaid.length > 1 ? ` · و ${nf.format(unpaid.length - 1)} مورد دیگر (جمع ${nf.format(sum)} میلیون)` : ""}</p><button data-act="go" data-v="finance" class="${btn} mt-4">رفتن به امور مالی</button></div>` : "";
+    const igSec = igp ? section("اینستاگرام") + igDashBoxes(ig) : "";
+    return head(`سلام، ${esc(o.session.name)}`, "خلاصه‌ی وضعیت شما.") + igAwaitCard(ig) + `<div class="grid gap-5 lg:grid-cols-2">${pkgBox}${noteBox}${payBox}</div>${igSec}`;
   }
 
   function dashCeo() {
@@ -270,8 +254,8 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
     const rc = allUnits().filter(({ u }) => u.st === "pending").length;
     const aw = D.projects.reduce((n, p) => n + p.deliveries.filter((d) => d.st === "await").length, 0);
     const tile = (v: string, big: number, t: string) => `<button data-act="go" data-v="${v}" class="${card} text-start transition hover:border-gold/50"><span class="flex h-10 w-10 items-center justify-center rounded-xl border border-gold/30 bg-gold/10 text-gold">${ic(v)}</span><p data-count="${big}" class="mt-4 text-4xl font-black text-gold-light">${nf.format(big)}</p><p class="mt-2 text-sm text-muted">${t}</p></button>`;
-    return head("پیشخوان مدیرعامل", "چیزهایی که به تصمیم شما نیاز دارند.") + `<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      ${tile("users", pend, "حساب منتظر تأیید")}${tile("receipts", rc, "رسید منتظر بررسی")}${tile("projects", aw, "تحویل منتظر تأیید مشتری")}${tile("messages", unreadMsgs(), "پیام خوانده‌نشده")}</div>
+    return head("پیشخوان مدیرعامل", "چیزهایی که به تصمیم شما نیاز دارند.") + `<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      ${tile("users", pend, "حساب منتظر تأیید")}${tile("receipts", rc, "رسید منتظر بررسی")}${tile("projects", aw, "تحویل منتظر تأیید کارفرما")}${tile("messages", unreadMsgs(), "پیام خوانده‌نشده")}</div>
       <div class="${card} mt-4"><h2 class="font-black">آخرین رویدادها</h2><div class="mt-3 grid gap-2 text-sm">${D.audit.slice(0, 5).map((a) => `<p class="flex justify-between gap-3 rounded-xl bg-white/[0.03] px-4 py-2"><span>${esc(a.act)} ${a.target !== "—" ? "· " + esc(a.target) : ""}</span><span class="text-xs text-muted">${esc(a.at)}</span></p>`).join("")}</div></div>`;
   }
 
@@ -328,7 +312,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
       return `<div class="rounded-xl border border-white/10 bg-white/[0.03] p-4"><div class="flex justify-between gap-3 text-sm"><span class="font-bold">${esc(d.title)}</span>${stl}</div>${d.note ? `<p class="mt-2 text-xs text-muted">«${esc(d.note)}»</p>` : ""}${act}${form}</div>`;
     }).join("");
     const rate = !isCeo && allOk ? (p.rating ? `<div class="${card} mt-4"><p class="font-bold">ممنون از امتیاز شما: ${"★".repeat(p.rating.stars)}</p></div>` : `<div class="${card} mt-4"><h3 class="font-black">این پروژه چطور بود؟</h3><div class="mt-2 flex gap-1 text-2xl">${[1, 2, 3, 4, 5].map((n) => `<button data-act="star" data-n="${n}" class="${n <= S.star ? "text-gold" : "text-muted"}">★</button>`).join("")}</div>${S.star ? `<textarea data-f="rate" rows="2" class="${input} mt-3" placeholder="اگر می‌خواهید توضیح بدهید (اختیاری)"></textarea><button data-act="rate" data-id="${p.id}" class="${btn} mt-2">ثبت امتیاز</button>` : ""}</div>`) : "";
-    const cross = !isCeo && allOk ? `<div class="${card} mt-4 border-gold/30"><h3 class="font-black">پیشنهاد برای ادامه</h3><p class="mt-1 text-sm text-muted">بعد از ${esc(p.service)}، معمولاً مشتریان کاتالوگ یا پکیج اینستاگرام سفارش می‌دهند.</p><button data-act="go" data-v="order" class="${btn} mt-3">دیدن خدمات</button></div>` : "";
+    const cross = !isCeo && allOk ? `<div class="${card} mt-4 border-gold/30"><h3 class="font-black">پیشنهاد برای ادامه</h3><p class="mt-1 text-sm text-muted">بعد از ${esc(p.service)}، معمولاً کارفرمایان کاتالوگ یا پکیج اینستاگرام سفارش می‌دهند.</p><button data-act="go" data-v="order" class="${btn} mt-3">دیدن خدمات</button></div>` : "";
     return `<button data-act="back" class="mb-3 text-sm text-gold">‹ بازگشت به پروژه‌ها</button>
       ${head(esc(p.title), `${esc(p.service)} · مجری: ${person("staff")}`)}
       <div class="${card}"><h3 class="font-black">مراحل پروژه</h3>${stepper(p)}</div>
@@ -339,7 +323,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
 
   function projects() {
     if (S.pid) { const p = D.projects.find((x) => x.id === S.pid); if (p) return projectDetail(p); }
-    return head("پروژه‌ها", isCeo ? "همه‌ی پروژه‌ها" : "پروژه‌ها و پکیج‌های شما") + `<div class="grid gap-4 md:grid-cols-2">${D.projects.map((p) => { const d = p.stages.filter((s) => s.done).length; return `<button data-act="open" data-id="${p.id}" class="${card} text-start transition hover:border-gold/50"><h2 class="font-black">${esc(p.title)}</h2><p class="mt-1 text-xs text-muted">${esc(p.service)}</p>${bar((d / p.stages.length) * 100)}<p class="mt-2 text-xs text-muted">${nf.format(d)} از ${nf.format(p.stages.length)} مرحله</p></button>`; }).join("")}</div>`;
+    return head("پروژه‌ها", isCeo ? "همه‌ی پروژه‌ها" : "پروژه‌ها و پکیج‌های شما") + `<div class="grid gap-5 md:grid-cols-2">${D.projects.map((p) => { const d = p.stages.filter((s) => s.done).length; return `<button data-act="open" data-id="${p.id}" class="${card} text-start transition hover:border-gold/50"><h2 class="font-black">${esc(p.title)}</h2><p class="mt-1 text-xs text-muted">${esc(p.service)}</p>${bar((d / p.stages.length) * 100)}<p class="mt-2 text-xs text-muted">${nf.format(d)} از ${nf.format(p.stages.length)} مرحله</p></button>`; }).join("")}</div>`;
   }
 
   /* ----- messages ----- */
@@ -352,8 +336,8 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
     } else ts = myThreads();
     const t = ts.find((x) => x.id === S.tid) ?? ts[0];
     const label = (x: Thread) => (monitor ? `${person("client")} ⟷ ${person("staff")}` : person(other(x, me)));
-    const tabs = isCeo ? `<div class="mb-4 grid gap-1 rounded-2xl border border-white/10 bg-black/20 p-1 sm:grid-cols-3">${([["staff", "گفت‌وگو با مجریان"], ["client", "گفت‌وگو با مشتریان"], ["watch", "نظارت: مجریان و مشتریان"]] as const).map(([k, tt]) => `<button data-act="mtab" data-id="${k}" class="rounded-xl px-3 py-2 text-sm font-bold ${S.mtab === k ? "bg-gold/15 text-gold-light" : "text-muted"}">${tt}</button>`).join("")}</div>` : "";
-    const sub = isCeo ? (S.mtab === "staff" ? "چت‌های شما با مجریان" : S.mtab === "client" ? "پیام‌های شما با مشتریان" : "همه‌ی گفت‌وگوهای بین مجریان و مشتریان (فقط خواندنی)") : "";
+    const tabs = isCeo ? `<div class="mb-4 grid gap-1 rounded-2xl border border-white/10 bg-black/20 p-1 sm:grid-cols-3">${([["staff", "گفت‌وگو با مجریان"], ["client", "گفت‌وگو با کارفرمایان"], ["watch", "نظارت: مجریان و کارفرمایان"]] as const).map(([k, tt]) => `<button data-act="mtab" data-id="${k}" class="rounded-xl px-3 py-2 text-sm font-bold ${S.mtab === k ? "bg-gold/15 text-gold-light" : "text-muted"}">${tt}</button>`).join("")}</div>` : "";
+    const sub = isCeo ? (S.mtab === "staff" ? "چت‌های شما با مجریان" : S.mtab === "client" ? "پیام‌های شما با کارفرمایان" : "همه‌ی گفت‌وگوهای بین مجریان و کارفرمایان (فقط خواندنی)") : "";
     if (!t) return head("پیام‌ها", sub) + tabs + empty("گفت‌وگویی وجود ندارد.");
     const list = ts.map((x) => { const u = x.unread[me]; return `<button data-act="thread" data-id="${x.id}" class="flex w-full items-center justify-between gap-2 rounded-xl border px-4 py-3 text-start text-sm ${x.id === t.id ? "border-gold/60 bg-gold/10" : "border-white/10"}"><span class="flex flex-wrap items-center gap-x-2 gap-y-1">${label(x)}</span>${badge(u)}</button>`; }).join("");
     const bubbles = t.msgs.map((m) => `<div class="flex ${monitor ? (m.from === "client" ? "justify-start" : "justify-end") : m.from === me ? "justify-start" : "justify-end"}"><div class="max-w-[82%] rounded-2xl px-4 py-2 text-sm ${m.from === me && !monitor ? "border border-gold/30 bg-gold/15" : "border border-white/10 bg-white/[0.06]"}"><p class="mb-0.5 text-[11px] font-bold ${nameColor(m.from)}">${tag(m.from)}</p><p class="whitespace-pre-wrap">${esc(m.t)}</p>${m.file ? `<p class="mt-1 text-xs text-gold-light">📎 ${esc(m.file)}</p>` : ""}<p class="mt-1 text-[10px] text-muted">${esc(m.at)}</p></div></div>`).join("");
@@ -363,7 +347,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
         <textarea data-f="draft" data-t="${t.id}" rows="1" class="max-h-32 min-h-10 flex-1 resize-none bg-transparent px-1 py-2.5 text-sm text-text outline-none placeholder:text-muted" placeholder="پیام…">${esc(draft)}</textarea>
         <span data-sendslot>${sendBtn(t.id, draft.trim().length > 0)}</span></div>
         <p class="mt-2 text-[11px] text-muted">پیوست تا ۳ مگابایت · پیام صوتی تا ۲ دقیقه</p>`;
-    return head("پیام‌ها", sub) + tabs + `<div class="grid gap-4 md:grid-cols-[17rem_1fr]">
+    return head("پیام‌ها", sub) + tabs + `<div class="grid gap-5 md:grid-cols-[17rem_1fr]">
       <div class="grid content-start gap-2">${list}</div>
       <div class="${card} flex min-h-[26rem] flex-col"><div class="mb-3 flex flex-wrap items-center gap-2 border-b border-white/10 pb-3 text-sm">${label(t)}</div><div data-msgs class="flex-1 space-y-2 overflow-y-auto">${bubbles}</div>${composer}</div></div>`;
   }
@@ -425,7 +409,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
   function receipts() {
     const boxes = D.invoices.map((i) => `<div class="mb-8 overflow-hidden rounded-3xl border border-white/15 bg-white/[0.05]">
       <div class="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 bg-gradient-to-l from-gold/10 to-transparent p-5"><div><p class="text-xs text-muted">فاکتور <span dir="ltr">${esc(i.no)}</span> · ${esc(i.issued)}</p><h2 class="mt-1 text-lg font-black">${esc(i.title)}</h2></div><p class="text-xl font-black text-gold-light">${nf.format(invTotal(i))} <span class="text-xs font-normal text-muted">میلیون تومان</span></p></div>
-      <div class="grid gap-4 p-5 md:grid-cols-3"><label class="block text-xs text-muted">شرایط پرداخت<select data-act="terms" data-id="${i.id}" class="mt-1 w-full rounded-xl border border-white/15 bg-midnight px-3 py-2 text-sm text-text">${(Object.keys(TERMS_FA) as Terms[]).map((k) => `<option value="${k}" ${i.terms === k ? "selected" : ""}>${TERMS_FA[k]}</option>`).join("")}</select></label>
+      <div class="grid gap-5 p-5 md:grid-cols-3"><label class="block text-xs text-muted">شرایط پرداخت<select data-act="terms" data-id="${i.id}" class="mt-1 w-full rounded-xl border border-white/15 bg-midnight px-3 py-2 text-sm text-text">${(Object.keys(TERMS_FA) as Terms[]).map((k) => `<option value="${k}" ${i.terms === k ? "selected" : ""}>${TERMS_FA[k]}</option>`).join("")}</select></label>
         <label class="block text-xs text-muted">حساب مقصد<select data-act="invacc" data-id="${i.id}" class="mt-1 w-full rounded-xl border border-white/15 bg-midnight px-3 py-2 text-sm text-text">${D.accounts.filter((a) => a.on || a.id === i.accountId).map((a) => `<option value="${a.id}" ${i.accountId === a.id ? "selected" : ""}>${esc(a.label)}</option>`).join("")}</select></label>
         <div class="text-xs text-muted">روش‌های مجاز پرداخت<div class="mt-2 flex flex-wrap gap-2">${ALL_METHODS.map((m) => `<button data-act="method" data-id="${i.id}" data-m="${esc(m)}" class="rounded-full border px-3 py-1 text-xs font-bold ${i.methods.includes(m) ? "border-gold bg-gold/15 text-gold-light" : "border-white/15 text-muted"}">${esc(m)}</button>`).join("")}</div></div></div>
       <div class="grid gap-3 px-5 pb-5">${i.units.map((u) => `<div class="rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm"><div class="flex flex-wrap items-center justify-between gap-3"><span class="font-bold">${esc(u.label)}: ${nf.format(u.amount)} میلیون تومان</span>${chip(u.st)}</div>${u.method || u.track || u.file ? `<p class="mt-1 text-xs text-muted">${esc(u.method ?? "")}${u.track ? ` · شماره پیگیری: <span dir="ltr">${esc(u.track)}</span>` : ""}${u.file ? ` · 📎 ${esc(u.file)}` : ""}</p>` : ""}
@@ -435,12 +419,12 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
   }
   function accounts() {
     const f = (a: Account, k: keyof Account, label: string, ltr = false) => `<label class="block text-xs text-muted">${label}<input data-acc="${a.id}" data-field="${k}" ${ltr ? 'dir="ltr"' : ""} value="${esc(String(a[k]))}" class="${input} mt-1"></label>`;
-    return head("کارت‌ها و حساب‌های بانکی", "چند حساب ثبت کنید و برای هر فاکتور یا هر مشتری هر زمان خواستید تغییر دهید.") + `<div class="grid gap-4">${D.accounts.map((a) => `<div class="${card} ${a.on ? "" : "opacity-60"}"><div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black">${esc(a.label)} ${a.id === D.defaultAccount ? `<span class="me-2 rounded-full border border-gold/50 px-2 py-0.5 text-[10px] text-gold">پیش‌فرض مشتری نمونه</span>` : ""}</h2><div class="flex gap-2">${a.id !== D.defaultAccount ? `<button data-act="accdef" data-id="${a.id}" class="${btn}">پیش‌فرض مشتری</button>` : ""}<button data-act="acctoggle" data-id="${a.id}" class="${btn}">${a.on ? "غیرفعال" : "فعال"}</button></div></div>
+    return head("کارت‌ها و حساب‌های بانکی", "چند حساب ثبت کنید و برای هر فاکتور یا هر کارفرما هر زمان خواستید تغییر دهید.") + `<div class="grid gap-5">${D.accounts.map((a) => `<div class="${card} ${a.on ? "" : "opacity-60"}"><div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black">${esc(a.label)} ${a.id === D.defaultAccount ? `<span class="me-2 rounded-full border border-gold/50 px-2 py-0.5 text-[10px] text-gold">پیش‌فرض کارفرما نمونه</span>` : ""}</h2><div class="flex gap-2">${a.id !== D.defaultAccount ? `<button data-act="accdef" data-id="${a.id}" class="${btn}">پیش‌فرض کارفرما</button>` : ""}<button data-act="acctoggle" data-id="${a.id}" class="${btn}">${a.on ? "غیرفعال" : "فعال"}</button></div></div>
       <div class="mt-3 grid gap-3 sm:grid-cols-2">${f(a, "label", "عنوان")}${f(a, "holder", "نام صاحب حساب")}${f(a, "bank", "بانک")}${f(a, "card", "شماره کارت", true)}${f(a, "sheba", "شماره شبا", true)}</div></div>`).join("")}</div><button data-act="accadd" class="${btnGold} mt-4">افزودن کارت</button>`;
   }
 
   function order() {
-    return head("سفارش جدید", "خدمت یا پکیج تازه سفارش دهید یا پکیج فعالتان را تمدید کنید.") + `<div class="grid gap-4 sm:grid-cols-2">${o.services.map((s) => `<div class="${card}"><h2 class="font-black">${esc(s.name)}</h2><p class="mt-1 text-sm text-muted">${esc(s.line)}</p><div class="mt-3 flex gap-2"><button data-act="order" data-id="${esc(s.name)}" class="${btnGold}">ثبت درخواست</button>${s.id === "growth" ? `<button data-act="renew" class="${btn}">تمدید پکیج</button>` : ""}</div></div>`).join("")}</div>`;
+    return head("سفارش جدید", "خدمت یا پکیج تازه سفارش دهید یا پکیج فعالتان را تمدید کنید.") + `<div class="grid gap-5 sm:grid-cols-2">${o.services.map((s) => `<div class="${card}"><h2 class="font-black">${esc(s.name)}</h2><p class="mt-1 text-sm text-muted">${esc(s.line)}</p><div class="mt-3 flex gap-2"><button data-act="order" data-id="${esc(s.name)}" class="${btnGold}">ثبت درخواست</button>${s.id === "growth" ? `<button data-act="renew" class="${btn}">تمدید پکیج</button>` : ""}</div></div>`).join("")}</div>`;
   }
 
   function notes() {
@@ -449,7 +433,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
   }
 
   function account() {
-    return head("حساب کاربری") + `<div class="grid gap-4 md:grid-cols-2"><div class="${card} text-sm"><p><span class="text-muted">نام:</span> ${esc(o.session.name)}</p><p class="mt-2"><span class="text-muted">شناسه:</span> <span dir="ltr">${esc(o.session.id)}</span></p><p class="mt-2"><span class="text-muted">نقش:</span> ${ROLE_FA[role]}</p>
+    return head("حساب کاربری") + `<div class="grid gap-5 md:grid-cols-2"><div class="${card} text-sm"><p><span class="text-muted">نام:</span> ${esc(o.session.name)}</p><p class="mt-2"><span class="text-muted">شناسه:</span> <span dir="ltr">${esc(o.session.id)}</span></p><p class="mt-2"><span class="text-muted">نقش:</span> ${ROLE_FA[role]}</p>
       <p class="mt-4 text-xs text-muted">ورود دومرحله‌ای (TOTP، بدون پیامک) در نسخه‌ی واقعی: ${isCeo || isStaff ? "اجباری" : "اختیاری"}.</p></div>
       <div class="${card}"><h2 class="font-black">آموزش</h2><p class="mt-1 text-sm text-muted">راهنمای ۵ مرحله‌ای با نشان دادن تب‌ها؛ هر زمان می‌توانید دوباره ببینید.</p>${isCeo ? "" : `<button data-act="tour" class="${btnGold} mt-3">شروع آموزش</button>`}
       <button data-act="reset" class="${btn} mt-3 block">بازنشانی داده‌های نمایشی</button></div></div>`;
@@ -611,15 +595,15 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
     const bubble = box?.lastElementChild?.firstElementChild as HTMLElement | null | undefined;
     if (src && bubble && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && typeof bubble.animate === "function") {
       const to = bubble.getBoundingClientRect();
-      const dx = src.left + src.width / 2 - (to.left + to.width / 2), dy = src.top + src.height / 2 - (to.top + to.height / 2);
+      const dx = src.right - to.right, dy = src.bottom - to.bottom;
       const ghost = bubble.cloneNode(true) as HTMLElement; // a copy flies over everything (the chat box would clip the real bubble)
-      Object.assign(ghost.style, { position: "fixed", left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px`, margin: "0", zIndex: "90", pointerEvents: "none", maxWidth: "none" });
+      Object.assign(ghost.style, { position: "fixed", left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px`, margin: "0", zIndex: "90", pointerEvents: "none", maxWidth: "none", transformOrigin: "100% 100%" });
       document.body.appendChild(ghost); bubble.style.opacity = "0";
       const fly = ghost.animate([
-        { transform: `translate(${dx}px, ${dy}px) scale(0.82)`, opacity: 0.6 },
-        { transform: "translate(0, 0) scale(1.04)", opacity: 1, offset: 0.8 },
+        { transform: `translate(${dx}px, ${dy}px) scale(0.86)`, opacity: 0 },
+        { transform: "translate(0, 0) scale(1.02)", opacity: 1, offset: 0.72 },
         { transform: "translate(0, 0) scale(1)", opacity: 1 },
-      ], { duration: 300, easing: "cubic-bezier(0.2, 0.9, 0.25, 1)" });
+      ], { duration: 440, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
       const done = () => { bubble.style.opacity = ""; ghost.remove(); };
       fly.onfinish = done; fly.oncancel = done;
       const sb = root.querySelector<HTMLElement>("[data-sendslot] button");
@@ -649,7 +633,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
         if (!ev || !t) return toast("نظر خالی است.");
         ev.comments.push({ from: me, t, at: nowStr() }); notify(isCeo ? "client" : "ceo", `نظر جدید روی «${ev.title}»`); save(); toast(isCeo ? "پاسخ ثبت شد." : "نظر شما برای مجری ارسال شد."); return render();
       }
-      case "approve": { const p = proj(el.dataset.p); const d = p?.deliveries.find((x) => x.id === id); if (d && p) { d.st = "ok"; notify("ceo", `${d.title} را مشتری تأیید کرد.`); audit("تأیید تحویل", d.title); save(); toast("تحویل تأیید شد."); render(); } return; }
+      case "approve": { const p = proj(el.dataset.p); const d = p?.deliveries.find((x) => x.id === id); if (d && p) { d.st = "ok"; notify("ceo", `${d.title} را کارفرما تأیید کرد.`); audit("تأیید تحویل", d.title); save(); toast("تحویل تأیید شد."); render(); } return; }
       case "edit": S.editFor = id ?? ""; return render();
       case "sendedit": { const p = proj(el.dataset.p); const d = p?.deliveries.find((x) => x.id === id); const note = fval("[data-f=note]"); if (d) { d.st = "edit"; d.note = note || "بدون توضیح"; notify("ceo", `درخواست ویرایش برای ${d.title}`); S.editFor = ""; save(); toast("درخواست ویرایش ارسال شد."); render(); } return; }
       case "star": S.star = Number(el.dataset.n); return render();
@@ -684,7 +668,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
       case "rsend": { const f = unitById(id); const r = fval("[data-f=reason]"); if (f && r) { f.u.st = "rejected"; f.u.reason = r; audit("رد رسید", f.u.label); notify("client", `پرداخت «${f.u.label}» رد شد: ${r}`); S.rejectFor = ""; save(); render(); } else toast("دلیل رد را بنویسید."); return; }
       case "method": { const i = inv(id); const m = el.dataset.m ?? ""; if (i) { i.methods = i.methods.includes(m) ? i.methods.filter((x) => x !== m) : [...i.methods, m]; if (!i.methods.length) i.methods = [m]; audit("تغییر روش‌های پرداخت", i.title); notify("client", `روش‌های پرداخت «${i.title}» به‌روز شد.`); save(); render(); } return; }
       case "accadd": { const n = D.accounts.length + 1; D.accounts.push({ id: "a" + Date.now(), label: `کارت ${nf.format(n)}`, holder: "[نام صاحب حساب]", bank: "[نام بانک]", card: "[شماره کارت]", sheba: "IR[شماره شبا]", on: true }); audit("افزودن کارت", `کارت ${n}`); save(); return render(); }
-      case "accdef": D.defaultAccount = id ?? D.defaultAccount; audit("تغییر حساب پیش‌فرض مشتری", acc(D.defaultAccount).label); save(); return render();
+      case "accdef": D.defaultAccount = id ?? D.defaultAccount; audit("تغییر حساب پیش‌فرض کارفرما", acc(D.defaultAccount).label); save(); return render();
       case "acctoggle": { const ac = D.accounts.find((x) => x.id === id); if (ac && !(ac.on && D.accounts.filter((x) => x.on).length === 1)) { ac.on = !ac.on; audit(ac.on ? "فعال‌سازی کارت" : "غیرفعال‌سازی کارت", ac.label); save(); render(); } else toast("حداقل یک کارت باید فعال بماند."); return; }
       case "tour": S.tour = 0; S.menu = mobile; S.drawerAnim = mobile; window.scrollTo(0, 0); return render();
       case "tourgo": S.tour = 0; S.menu = mobile; S.drawerAnim = mobile; window.scrollTo(0, 0); try { localStorage.setItem(TOUR_KEY, "1"); } catch { /* ignore */ } return render();

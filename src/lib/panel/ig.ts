@@ -50,7 +50,7 @@ export type IgCtx = {
 /* ---------- constants ---------- */
 const nf = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 2 });
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
-const box = "rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-sm";
+const box = "rounded-2xl border border-white/[0.17] bg-[#161b4a]/60 p-5 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.8)] backdrop-blur-sm";
 const btn = "rounded-full border border-gold/50 px-4 py-2 text-xs font-bold text-gold transition hover:bg-gold hover:text-midnight";
 const btnGold = "rounded-full bg-gold px-5 py-2.5 text-xs font-bold text-midnight transition hover:bg-gold-light";
 const mini = "rounded-full border border-white/15 px-3 py-1 text-xs text-muted transition hover:border-gold hover:text-gold";
@@ -129,35 +129,35 @@ export function igSeed(): IgData {
     return it;
   };
   const items: IgItem[] = [
-    mk("reel", "ریلز ۱ — معرفی [کسب‌وکار]", -8, "published", "final", { files: [{ name: "reel-1-final.mp4", final: true }], pub: { url: "https://instagram.com/[لینک-پست]", at: "هفته‌ی قبل", s48: { views: 1200, saves: 34, shares: 18, follows: 9 }, s7: { views: 3100, saves: 72, shares: 40, follows: 21 } }, hist: [{ at: "هفته‌ی قبل", who: "مجری", act: "ارسال سناریو برای تأیید", vis: true }, { at: "هفته‌ی قبل", who: "مشتری", act: "تأیید سناریو", vis: true }, { at: "هفته‌ی قبل", who: "مجری", act: "منتشر شد", vis: true }] }),
+    mk("reel", "ریلز ۱ — معرفی [کسب‌وکار]", -8, "published", "final", { files: [{ name: "reel-1-final.mp4", final: true }], pub: { url: "https://instagram.com/[لینک-پست]", at: "هفته‌ی قبل", s48: { views: 1200, saves: 34, shares: 18, follows: 9 }, s7: { views: 3100, saves: 72, shares: 40, follows: 21 } }, hist: [{ at: "هفته‌ی قبل", who: "مجری", act: "ارسال سناریو برای تأیید", vis: true }, { at: "هفته‌ی قبل", who: "کارفرما", act: "تأیید سناریو", vis: true }, { at: "هفته‌ی قبل", who: "مجری", act: "منتشر شد", vis: true }] }),
     mk("post", "پست ثابت ۱ — معرفی خدمات", -5, "published", "final", { files: [{ name: "post-1.png", final: true }], pub: { url: "https://instagram.com/[لینک-پست]", at: "چند روز قبل", s48: { views: 640, saves: 12, shares: 5, follows: 3 }, s7: stats0() }, hist: [{ at: "چند روز قبل", who: "مجری", act: "منتشر شد", vis: true }] }),
-    mk("reel", "ریلز ۲ — پشت صحنه", 1, "ready", "final", { files: [{ name: "reel-2-final.mp4", final: true }], hist: [{ at: "دیروز", who: "مشتری", act: "تأیید نسخه‌ی نهایی", vis: true }, { at: "دیروز", who: "مجری", act: "آماده‌ی انتشار", vis: true }], rev: { script: 0, final: 1 } }),
+    mk("reel", "ریلز ۲ — پشت صحنه", 1, "ready", "final", { files: [{ name: "reel-2-final.mp4", final: true }], hist: [{ at: "دیروز", who: "کارفرما", act: "تأیید نسخه‌ی نهایی", vis: true }, { at: "دیروز", who: "مجری", act: "آماده‌ی انتشار", vis: true }], rev: { script: 0, final: 1 } }),
     mk("reel", "ریلز ۳ — [موضوع]", 2, "review", "final", { files: [{ name: "reel-3-v2.mp4", final: true }], rev: { script: 0, final: 0 }, hist: [{ at: "امروز", who: "مجری", act: "ارسال نسخه‌ی نهایی برای تأیید", vis: true }] }),
     mk("carousel", "کروسل ۱ — [۵ نکته‌ی تخصصی]", 3, "review", "script", { tags: ["special"], hist: [{ at: "امروز", who: "مجری", act: "ارسال سناریو برای تأیید", vis: true }] }),
-    mk("story", "ست استوری ۱ — [موضوع]", 4, "revision", "script", { rev: { script: 1, final: 0 }, reqNote: "[متن درخواست اصلاح مشتری]", thread: [{ from: "client", who: "مشتری", t: "[متن درخواست اصلاح مشتری]", at: "امروز" }], hist: [{ at: "امروز", who: "مشتری", act: "درخواست اصلاح سناریو (نوبت ۱)", vis: true }] }),
-    mk("motion", "استوری موشن ۱", 6, "approved", "script", { hist: [{ at: "دیروز", who: "مشتری", act: "تأیید سناریو", vis: true }] }),
+    mk("story", "ست استوری ۱ — [موضوع]", 4, "revision", "script", { rev: { script: 1, final: 0 }, reqNote: "[متن درخواست اصلاح کارفرما]", thread: [{ from: "client", who: "کارفرما", t: "[متن درخواست اصلاح کارفرما]", at: "امروز" }], hist: [{ at: "امروز", who: "کارفرما", act: "درخواست اصلاح سناریو (نوبت ۱)", vis: true }] }),
+    mk("motion", "استوری موشن ۱", 6, "approved", "script", { hist: [{ at: "دیروز", who: "کارفرما", act: "تأیید سناریو", vis: true }] }),
     mk("reel", "ریلز ۴ — [پیشنهاد ویژه]", 9, "draft", "script", { tags: ["offer"] }),
     mk("post", "پست ثابت ۲ — [موضوع]", 11, "draft", "script"),
   ];
   const client: IgClient = {
-    id: "c1", userId: "2222", name: "مشتری نمونه", plan: "silver", months: 3, startDate: at(-12),
+    id: "c1", userId: "2222", name: "کارفرما نمونه", plan: "silver", months: 3, startDate: at(-12),
     ob: {
       startedAt: Date.now() - 3 * 86400000, done: false, enabled: true,
-      answers: PREP_Q.map((q, i) => ({ q, a: i < 4 ? "[پاسخ مشتری]" : "" })),
+      answers: PREP_Q.map((q, i) => ({ q, a: i < 4 ? "[پاسخ کارفرما]" : "" })),
       check: CHECK.map((tt, i) => ({ id: `k${i}`, t: tt, done: i < 3 })),
       replies: [{ q: "[سؤال پرتکرار ۱]", a: "[پاسخ آماده ۱]" }, { q: "[سؤال پرتکرار ۲]", a: "[پاسخ آماده ۲]" }], repliesFinal: false,
     },
     strat: { pillars: "[ستون‌های محتوایی]", audience: "[مخاطب هدف]", tone: "[لحن پیج]", goals: "[اهداف ۳ ماهه]", sent: { at: "هفته‌ی قبل", pillars: "[ستون‌های محتوایی]", audience: "[مخاطب هدف]", tone: "[لحن پیج]", goals: "[اهداف ۳ ماهه]" } },
     items,
-    shoots: [{ id: "s1", date: at(5), time: "۱۰:۰۰", place: "[محل کسب‌وکار مشتری]", prep: "[آمادگی لازم: لباس، فضا، افراد]", shots: "[فهرست شات‌ها]", shown: true, done: false }],
+    shoots: [{ id: "s1", date: at(5), time: "۱۰:۰۰", place: "[محل کسب‌وکار کارفرما]", prep: "[آمادگی لازم: لباس، فضا، افراد]", shots: "[فهرست شات‌ها]", shown: true, done: false }],
     reports: [{ id: "r1", date: "هفته‌ی قبل", period: `${MONTHS[(t.jm + 10) % 12]} ${t.jm === 1 ? t.jy - 1 : t.jy}`, views: 4300, saves: 106, shares: 58, follows: 30, note: "[توضیح گزارش]", sent: true }],
-    notes: [{ id: "n1", t: "[یادداشت داخلی روی مشتری]", at: "هفته‌ی قبل", who: "مجری" }],
+    notes: [{ id: "n1", t: "[یادداشت داخلی روی کارفرما]", at: "هفته‌ی قبل", who: "مجری" }],
     internal: [{ from: "staff", who: "مجری دوم (فیلم‌بردار)", t: "[یادداشت داخلی بین مجری‌ها: هماهنگی جلسه‌ی فیلم‌برداری]", at: "دیروز" }],
   };
   items[2].thread.push({ from: "staff", who: "مجری", t: "نسخه‌ی نهایی آماده‌ی انتشار است.", at: "دیروز" });
   return { clients: [client] };
 }
-export const igSeedStaffNotes = () => [{ id: "sn1", t: "«ریلز ۳» برای تأیید مشتری ارسال شد؛ منتظر پاسخ.", d: "امروز", read: false }, { id: "sn2", t: "مشتری برای «ست استوری ۱» اصلاح خواست.", d: "امروز", read: false }];
+export const igSeedStaffNotes = () => [{ id: "sn1", t: "«ریلز ۳» برای تأیید کارفرما ارسال شد؛ منتظر پاسخ.", d: "امروز", read: false }, { id: "sn2", t: "کارفرما برای «ست استوری ۱» اصلاح خواست.", d: "امروز", read: false }];
 
 /* ---------- queries ---------- */
 const live = (cl: IgClient) => cl.items.filter((i) => !i.removed);
@@ -210,7 +210,7 @@ function calendar(c: IgCtx, cl: IgClient, staff: boolean): string {
   const addForm = staff && day ? `<div class="mt-3 rounded-xl border border-dashed border-white/20 p-3"><p class="mb-2 text-xs font-bold text-muted">افزودن محتوا به ${dayName(keyOf(cy, cm, day))}</p><div class="grid gap-2 sm:grid-cols-[9rem_1fr_auto]"><select data-ignew="kind" class="w-full rounded-xl border border-white/15 bg-midnight px-3 py-2.5 text-sm text-text">${(Object.keys(KIND) as IgKind[]).map((k) => `<option value="${k}">${KIND[k].fa}</option>`).join("")}</select><input data-ignew="title" placeholder="موضوع یا عنوان" class="${field}"><button data-act="igadd" class="${btnGold}">افزودن</button></div></div>` : "";
   const list = staff ? its.map(staffCard).join("") : its.map((i) => clientAcc(c, cl, i)).join("");
   const detail = day ? `<div class="mt-5 border-t border-white/10 pt-4"><h4 class="text-lg font-black text-gold-light">${dayName(keyOf(cy, cm, day))}</h4><div class="mt-3 grid gap-2">${list || empty("برای این روز محتوایی نیست.")}</div>${addForm}</div>` : `<p class="mt-4 text-center text-sm text-muted">روی یک روز بزنید تا محتواهای آن باز شود.</p>`;
-  const legend = ([["review", staff ? "منتظر تأیید مشتری" : "نوبت شما (منتظر نظر شما)"], ["approved", "در دست اجرا"], ["published", "منتشرشده"], ...(staff ? [["draft", "پیش‌نویس"]] : [])] as [IgStatus, string][]).map(([s, l]) => `<span class="inline-flex items-center gap-1.5"><i class="h-2 w-2 rounded-full ${ST_DOT[s]}"></i>${l}</span>`).join("");
+  const legend = ([["review", staff ? "منتظر تأیید کارفرما" : "نوبت شما (منتظر نظر شما)"], ["approved", "در دست اجرا"], ["published", "منتشرشده"], ...(staff ? [["draft", "پیش‌نویس"]] : [])] as [IgStatus, string][]).map(([s, l]) => `<span class="inline-flex items-center gap-1.5"><i class="h-2 w-2 rounded-full ${ST_DOT[s]}"></i>${l}</span>`).join("");
   return `<div class="${box}"><div class="flex flex-wrap items-center justify-between gap-3"><h3 class="font-black">تقویم محتوایی</h3>${monthNav(c)}</div><div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">${legend}</div><div class="mt-4 grid grid-cols-7 gap-1 text-center text-[11px] text-muted sm:gap-1.5">${WEEKDAYS.map((w) => `<div class="pb-1 font-bold">${w}</div>`).join("")}${cells.join("")}</div>${detail}</div>`;
 }
 const TAB_IC: Record<string, string> = {
@@ -252,8 +252,8 @@ export function igStaffDash(c: IgCtx): string {
     for (const s of cl.shoots.filter((x) => !x.removed && !x.done)) shoots.push(`<button data-act="igopen" data-cid="${cl.id}" data-tab="shoot" class="flex w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-start text-sm transition hover:border-gold/50"><span><b>${esc(cl.name)}</b><span class="block text-xs text-muted">${dayName(s.date)} · ${esc(s.time)}</span></span><span class="text-gold">‹</span></button>`);
   }
   const tile = (n: number, l: string, tab = "") => `<button data-act="igopen" ${tab ? `data-tab="${tab}"` : ""} data-first="1" class="${box} min-w-0 text-start transition hover:border-gold/50"><p data-count="${n}" class="text-3xl font-black text-gold-light">${nf.format(n)}</p><p class="mt-1 text-sm text-muted">${l}</p></button>`;
-  return head("کارتابل", "کارهای امروز شما در یک نگاه.") + `<div class="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-4 lg:grid-cols-4">${tile(rev, "اصلاح درخواست‌شده", "list")}${tile(wait, "منتظر تأیید مشتری", "list")}${tile(ready, "آماده‌ی انتشار", "list")}${tile(msgs, "پیام خوانده‌نشده‌ی مشتری", "chat")}</div>
-  <div class="mt-4 grid gap-4 md:grid-cols-2"><div class="${box}"><h2 class="font-black">نیاز به اقدام شما</h2><div class="mt-3 grid gap-2">${rows.length ? rows.join("") : empty("همه‌چیز مرتب است.")}</div></div>
+  return head("کارتابل", "کارهای امروز شما در یک نگاه.") + `<div class="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-5 lg:grid-cols-4">${tile(rev, "اصلاح درخواست‌شده", "list")}${tile(wait, "منتظر تأیید کارفرما", "list")}${tile(ready, "آماده‌ی انتشار", "list")}${tile(msgs, "پیام خوانده‌نشده‌ی کارفرما", "chat")}</div>
+  <div class="mt-4 grid gap-5 md:grid-cols-2"><div class="${box}"><h2 class="font-black">نیاز به اقدام شما</h2><div class="mt-3 grid gap-2">${rows.length ? rows.join("") : empty("همه‌چیز مرتب است.")}</div></div>
   <div class="${box}"><h2 class="font-black">فیلم‌برداری‌های پیش رو</h2><div class="mt-3 grid gap-2">${shoots.length ? shoots.join("") : empty("جلسه‌ای برنامه‌ریزی نشده است.")}</div></div></div>`;
 }
 
@@ -263,16 +263,16 @@ export function igClients(c: IgCtx): string {
     const cards = c.D.clients.map((x) => {
       const w = awaiting(x).length, r = live(x).filter((i) => i.st === "revision").length, left = workdaysLeft(x.ob), done = x.ob.check.filter((k) => k.done).length;
       return `<button data-act="igopen" data-cid="${x.id}" class="${box} flex flex-col gap-3 text-start transition hover:-translate-y-0.5 hover:border-gold/50"><div class="flex items-center justify-between gap-3"><h2 class="text-lg font-black">${esc(x.name)}</h2><span class="rounded-full border border-gold/50 px-3 py-1 text-[11px] font-bold text-gold">${PLAN_FA[x.plan]}</span></div>
-        <div class="flex flex-wrap gap-2 text-xs"><span class="rounded-full bg-white/[0.06] px-3 py-1">${nf.format(w)} منتظر تأیید مشتری</span><span class="rounded-full bg-white/[0.06] px-3 py-1 ${r ? "text-amber" : ""}">${nf.format(r)} اصلاح</span>${c.main.unread() ? `<span class="rounded-full bg-gold px-3 py-1 font-bold text-midnight">${nf.format(c.main.unread())} پیام جدید</span>` : ""}</div>
+        <div class="flex flex-wrap gap-2 text-xs"><span class="rounded-full bg-white/[0.06] px-3 py-1">${nf.format(w)} منتظر تأیید کارفرما</span><span class="rounded-full bg-white/[0.06] px-3 py-1 ${r ? "text-amber" : ""}">${nf.format(r)} اصلاح</span>${c.main.unread() ? `<span class="rounded-full bg-gold px-3 py-1 font-bold text-midnight">${nf.format(c.main.unread())} پیام جدید</span>` : ""}</div>
         ${x.ob.done ? "" : `<div><p class="text-xs text-muted">راه‌اندازی: ${nf.format(done)} از ${nf.format(x.ob.check.length)} · ${nf.format(left)} روز کاری مانده</p>${bar((done / x.ob.check.length) * 100)}</div>`}</button>`;
     }).join("");
-    return head("مشتریان من", "مشتری را انتخاب کنید تا میز کارش باز شود.") + `<div class="grid gap-4 md:grid-cols-2">${cards || empty("مشتری‌ای به شما واگذار نشده است.")}</div>`;
+    return head("کارفرمایان من", "کارفرما را انتخاب کنید تا میز کارش باز شود.") + `<div class="grid gap-5 md:grid-cols-2">${cards || empty("کارفرما‌ای به شما واگذار نشده است.")}</div>`;
   }
   const it = c.S.item ? itemOf(cl, c.S.item) : undefined;
   if (it) return igItemStaff(c, cl, it);
   const tabs: [string, string][] = [["sum", "خلاصه"], ["setup", "راه‌اندازی"], ["strategy", "استراتژی"], ["cal", "تقویم محتوایی"], ["list", "همه‌ی محتواها"], ["shoot", "فیلم‌برداری"], ["report", "گزارش"], ["chat", "چت"], ["notes", "یادداشت‌ها"]];
   const body = ({ sum: wsSummary, setup: wsSetup, strategy: wsStrategy, cal: (cc: IgCtx, x: IgClient) => calendar(cc, x, true), list: wsList, shoot: wsShoot, report: wsReport, chat: wsChat, notes: wsNotes } as Record<string, (cc: IgCtx, x: IgClient) => string>)[c.S.tab] ?? wsSummary;
-  return back("igback", "مشتریان من") + head(esc(cl.name), `${PLAN_FA[cl.plan]} · ${nf.format(cl.months)} ماهه`) + tabsBar(tabs, c.S.tab, "igtab") + body(c, cl);
+  return back("igback", "کارفرمایان من") + head(esc(cl.name), `${PLAN_FA[cl.plan]} · ${nf.format(cl.months)} ماهه`) + tabsBar(tabs, c.S.tab, "igtab") + body(c, cl);
 }
 
 function wsSummary(c: IgCtx, cl: IgClient): string {
@@ -280,9 +280,9 @@ function wsSummary(c: IgCtx, cl: IgClient): string {
   const need = its.filter((i) => i.st === "revision"), wait = its.filter((i) => i.st === "review"), ready = its.filter((i) => i.st === "ready");
   const list = (a: IgItem[], why: string) => a.length ? a.map((i) => `<button data-act="igitem" data-id="${i.id}" class="flex w-full items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-start text-sm transition hover:border-gold/50"><span class="truncate"><span class="text-[11px] text-gold" dir="ltr">${esc(i.code)}</span> ${esc(i.title)}</span><span class="shrink-0 text-xs text-muted">${why}</span></button>`).join("") : empty("موردی نیست.");
   const sh = cl.shoots.filter((s) => !s.removed && !s.done)[0];
-  return `<div class="grid gap-4 md:grid-cols-2">${quotaHtml(cl, cy, cm, false)}
+  return `<div class="grid gap-5 md:grid-cols-2">${quotaHtml(cl, cy, cm, false)}
     <div class="${box}"><h2 class="font-black">نیاز به اقدام شما</h2><div class="mt-3 grid gap-2">${list(need, "اصلاح")}</div></div>
-    <div class="${box}"><h2 class="font-black">منتظر تأیید مشتری</h2><div class="mt-3 grid gap-2">${list(wait, STAGE_FA.script)}</div></div>
+    <div class="${box}"><h2 class="font-black">منتظر تأیید کارفرما</h2><div class="mt-3 grid gap-2">${list(wait, STAGE_FA.script)}</div></div>
     <div class="${box}"><h2 class="font-black">آماده‌ی انتشار</h2><div class="mt-3 grid gap-2">${list(ready, "")}</div></div>
     <div class="${box} md:col-span-2"><h2 class="font-black">فیلم‌برداری بعدی</h2>${sh ? `<p class="mt-2 text-sm">${dayName(sh.date)} · ${esc(sh.time)} · ${esc(sh.place)}</p>` : `<p class="mt-2 text-sm text-muted">جلسه‌ای برنامه‌ریزی نشده است.</p>`}</div></div>`;
 }
@@ -293,14 +293,14 @@ function wsSetup(c: IgCtx, cl: IgClient): string {
   const chk = cl.ob.check.map((k) => `<label class="flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm transition ${k.done ? "border-emerald-400/40 bg-emerald-400/5" : "border-white/10 bg-white/[0.03]"}"><input type="checkbox" data-igp="ck:${k.id}" ${k.done ? "checked" : ""} class="h-5 w-5 accent-[#e8c682]"><span class="${k.done ? "text-text" : "text-muted"}">${esc(k.t)}</span></label>`).join("");
   const reps = cl.ob.replies.map((r, i) => r.removed ? "" : `<div class="rounded-xl border border-white/10 bg-white/[0.03] p-3"><div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-muted">پاسخ آماده ${nf.format(i + 1)}</span><button data-act="igrepdel" data-id="${i}" class="${mini}">حذف</button></div><input data-igp="rp:${i}:q" value="${esc(r.q)}" placeholder="سؤال پرتکرار" class="${field} mt-2"><textarea data-igp="rp:${i}:a" rows="2" placeholder="پاسخ" class="${field} mt-2 resize-none">${esc(r.a)}</textarea></div>`).join("");
   const cap = cl.plan === "bronze" ? "پکیج برنزی پاسخ آماده ندارد." : cl.plan === "silver" ? "نقره‌ای: تا ۱۵ پاسخ (یک‌بار در شروع)." : "طلایی: تا ۲۵ پاسخ + به‌روزرسانی ماهانه.";
-  return `<div class="grid gap-4 md:grid-cols-2"><div class="${box}"><div class="flex items-center justify-between gap-3"><h2 class="font-black">چک‌لیست راه‌اندازی</h2><label class="flex cursor-pointer items-center gap-2 text-xs"><input type="checkbox" data-igp="obon" ${cl.ob.enabled ? "checked" : ""} class="h-4 w-4 accent-[#e8c682]">نمایش راه‌اندازی به مشتری</label><span class="text-xs text-muted">${cl.ob.done ? "تمام شد ✓" : `${nf.format(workdaysLeft(cl.ob))} روز کاری مانده`}</span></div><p class="mt-1 text-xs text-muted">${nf.format(done)} از ${nf.format(cl.ob.check.length)} انجام شد. مشتری این پیشرفت را می‌بیند.</p>${bar((done / cl.ob.check.length) * 100)}<div class="mt-4 grid gap-2">${chk}</div></div>
-    <div class="${box}"><h2 class="font-black">پاسخ‌های پرسشنامه</h2><p class="mt-1 text-xs text-muted">فقط برای مجری‌ها؛ مشتری این بخش را نمی‌بیند.</p><div class="mt-3 grid gap-3">${ans}</div></div>
-    <div class="${box} md:col-span-2"><div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black">پاسخ‌های آماده (سؤالات پرتکرار)</h2>${cl.plan === "bronze" ? "" : `<label class="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" data-igp="repfinal" ${cl.ob.repliesFinal ? "checked" : ""} class="h-5 w-5 accent-[#e8c682]">نهایی است و به مشتری نشان داده شود</label>`}</div><p class="mt-1 text-xs text-muted">${cap}</p>${cl.plan === "bronze" ? "" : `<div class="mt-3 grid gap-3 md:grid-cols-2">${reps}</div><button data-act="igrepadd" class="${btn} mt-3">+ پاسخ جدید</button>`}</div></div>`;
+  return `<div class="grid gap-5 md:grid-cols-2"><div class="${box}"><div class="flex items-center justify-between gap-3"><h2 class="font-black">چک‌لیست راه‌اندازی</h2><label class="flex cursor-pointer items-center gap-2 text-xs"><input type="checkbox" data-igp="obon" ${cl.ob.enabled ? "checked" : ""} class="h-4 w-4 accent-[#e8c682]">نمایش راه‌اندازی به کارفرما</label><span class="text-xs text-muted">${cl.ob.done ? "تمام شد ✓" : `${nf.format(workdaysLeft(cl.ob))} روز کاری مانده`}</span></div><p class="mt-1 text-xs text-muted">${nf.format(done)} از ${nf.format(cl.ob.check.length)} انجام شد. کارفرما این پیشرفت را می‌بیند.</p>${bar((done / cl.ob.check.length) * 100)}<div class="mt-4 grid gap-2">${chk}</div></div>
+    <div class="${box}"><h2 class="font-black">پاسخ‌های پرسشنامه</h2><p class="mt-1 text-xs text-muted">فقط برای مجری‌ها؛ کارفرما این بخش را نمی‌بیند.</p><div class="mt-3 grid gap-3">${ans}</div></div>
+    <div class="${box} md:col-span-2"><div class="flex flex-wrap items-center justify-between gap-3"><h2 class="font-black">پاسخ‌های آماده (سؤالات پرتکرار)</h2>${cl.plan === "bronze" ? "" : `<label class="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" data-igp="repfinal" ${cl.ob.repliesFinal ? "checked" : ""} class="h-5 w-5 accent-[#e8c682]">نهایی است و به کارفرما نشان داده شود</label>`}</div><p class="mt-1 text-xs text-muted">${cap}</p>${cl.plan === "bronze" ? "" : `<div class="mt-3 grid gap-3 md:grid-cols-2">${reps}</div><button data-act="igrepadd" class="${btn} mt-3">+ پاسخ جدید</button>`}</div></div>`;
 }
 
 function wsStrategy(c: IgCtx, cl: IgClient): string {
   void c; const s = cl.strat; const f = (k: string, l: string, v: string) => `<label class="block"><span class="mb-1 block text-xs font-bold text-muted">${l}</span><textarea data-igp="st:${k}" rows="3" class="${field} resize-none">${esc(v)}</textarea></label>`;
-  return `<div class="${box}"><div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-black">استراتژی محتوایی</h2><p class="mt-1 text-xs text-muted">${s.sent ? `نسخه‌ی مشتری: ارسال‌شده در ${esc(s.sent.at)}` : "هنوز برای مشتری ارسال نشده است."} · پیش‌نویس خودکار ذخیره می‌شود.</p></div><button data-act="igstratsend" class="${btnGold}">${s.sent ? "به‌روزرسانی نسخه‌ی مشتری" : "ارسال برای مشتری"}</button></div>
+  return `<div class="${box}"><div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-black">استراتژی محتوایی</h2><p class="mt-1 text-xs text-muted">${s.sent ? `نسخه‌ی کارفرما: ارسال‌شده در ${esc(s.sent.at)}` : "هنوز برای کارفرما ارسال نشده است."} · پیش‌نویس خودکار ذخیره می‌شود.</p></div><button data-act="igstratsend" class="${btnGold}">${s.sent ? "به‌روزرسانی نسخه‌ی کارفرما" : "ارسال برای کارفرما"}</button></div>
     <div class="mt-4 grid gap-3 md:grid-cols-2">${f("pillars", "ستون‌های محتوایی", s.pillars)}${f("audience", "مخاطب", s.audience)}${f("tone", "لحن", s.tone)}${f("goals", "اهداف ۳ ماهه", s.goals)}</div></div>`;
 }
 
@@ -315,31 +315,31 @@ function wsList(c: IgCtx, cl: IgClient): string {
 
 function wsShoot(c: IgCtx, cl: IgClient): string {
   void c;
-  const cards = cl.shoots.filter((s) => !s.removed).map((s) => `<div class="${box}"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-black">${dayName(s.date)} · ${esc(s.time)}</h3><span class="flex gap-2"><label class="flex cursor-pointer items-center gap-2 text-xs"><input type="checkbox" data-igp="sh:${s.id}:shown" ${s.shown ? "checked" : ""} class="h-4 w-4 accent-[#e8c682]">نمایش به مشتری</label><label class="flex cursor-pointer items-center gap-2 text-xs"><input type="checkbox" data-igp="sh:${s.id}:done" ${s.done ? "checked" : ""} class="h-4 w-4 accent-[#e8c682]">انجام شد</label><button data-act="igshdel" data-id="${s.id}" class="${mini}">حذف</button></span></div>
+  const cards = cl.shoots.filter((s) => !s.removed).map((s) => `<div class="${box}"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-black">${dayName(s.date)} · ${esc(s.time)}</h3><span class="flex gap-2"><label class="flex cursor-pointer items-center gap-2 text-xs"><input type="checkbox" data-igp="sh:${s.id}:shown" ${s.shown ? "checked" : ""} class="h-4 w-4 accent-[#e8c682]">نمایش به کارفرما</label><label class="flex cursor-pointer items-center gap-2 text-xs"><input type="checkbox" data-igp="sh:${s.id}:done" ${s.done ? "checked" : ""} class="h-4 w-4 accent-[#e8c682]">انجام شد</label><button data-act="igshdel" data-id="${s.id}" class="${mini}">حذف</button></span></div>
     <div class="mt-3 grid gap-3 sm:grid-cols-3"><label class="block text-xs font-bold text-muted">تاریخ (شمسی)<input data-igp="sh:${s.id}:date" value="${showDate(s.date)}" dir="ltr" class="${field} mt-1 text-end"></label><label class="block text-xs font-bold text-muted">ساعت<input data-igp="sh:${s.id}:time" value="${esc(s.time)}" class="${field} mt-1"></label><label class="block text-xs font-bold text-muted">مکان (فقط برای مجری‌ها)<input data-igp="sh:${s.id}:place" value="${esc(s.place)}" class="${field} mt-1"></label></div>
-    <label class="mt-3 block text-xs font-bold text-muted">آمادگی لازم (مشتری می‌بیند)<textarea data-igp="sh:${s.id}:prep" rows="2" class="${field} mt-1 resize-none">${esc(s.prep)}</textarea></label>
+    <label class="mt-3 block text-xs font-bold text-muted">آمادگی لازم (کارفرما می‌بیند)<textarea data-igp="sh:${s.id}:prep" rows="2" class="${field} mt-1 resize-none">${esc(s.prep)}</textarea></label>
     <label class="mt-3 block text-xs font-bold text-muted">فهرست شات‌ها (فقط مجری‌ها)<textarea data-igp="sh:${s.id}:shots" rows="3" class="${field} mt-1 resize-none">${esc(s.shots)}</textarea></label></div>`).join("");
-  return `<div class="grid gap-4">${cards || empty("جلسه‌ای ثبت نشده است.")}<button data-act="igshadd" class="${btn} w-fit">+ جلسه‌ی فیلم‌برداری جدید</button></div>`;
+  return `<div class="grid gap-5">${cards || empty("جلسه‌ای ثبت نشده است.")}<button data-act="igshadd" class="${btn} w-fit">+ جلسه‌ی فیلم‌برداری جدید</button></div>`;
 }
 
 function wsReport(c: IgCtx, cl: IgClient): string {
   void c;
-  const cards = cl.reports.filter((r) => !r.removed).map((r) => `<div class="${box}"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap gap-2"><input data-igp="rpt:${r.id}:period" value="${esc(r.period)}" aria-label="عنوان گزارش" class="${field} max-w-[14rem] font-bold"><input data-igp="rpt:${r.id}:date" value="${esc(r.date)}" aria-label="تاریخ گزارش" class="${field} max-w-[10rem]"></div><span class="flex items-center gap-2"><span class="text-xs ${r.sent ? "text-emerald-400" : "text-muted"}">${r.sent ? "برای مشتری ارسال شده" : "پیش‌نویس"}</span><button data-act="igrptsend" data-id="${r.id}" class="${btnGold}">${r.sent ? "پس‌گرفتن" : "ارسال برای مشتری"}</button><button data-act="igrptdel" data-id="${r.id}" class="${mini}">حذف</button></span></div>
+  const cards = cl.reports.filter((r) => !r.removed).map((r) => `<div class="${box}"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap gap-2"><input data-igp="rpt:${r.id}:period" value="${esc(r.period)}" aria-label="عنوان گزارش" class="${field} max-w-[14rem] font-bold"><input data-igp="rpt:${r.id}:date" value="${esc(r.date)}" aria-label="تاریخ گزارش" class="${field} max-w-[10rem]"></div><span class="flex items-center gap-2"><span class="text-xs ${r.sent ? "text-emerald-400" : "text-muted"}">${r.sent ? "برای کارفرما ارسال شده" : "پیش‌نویس"}</span><button data-act="igrptsend" data-id="${r.id}" class="${btnGold}">${r.sent ? "پس‌گرفتن" : "ارسال برای کارفرما"}</button><button data-act="igrptdel" data-id="${r.id}" class="${mini}">حذف</button></span></div>
     <div class="mt-3 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:grid-cols-4">${(["views", "saves", "shares", "follows"] as const).map((k) => `<label class="block text-xs font-bold text-muted">${({ views: "بازدید", saves: "ذخیره", shares: "ارسال", follows: "فالو" })[k]}<input data-igp="rpt:${r.id}:${k}" inputmode="numeric" value="${r[k]}" dir="ltr" class="${field} mt-1 text-end"></label>`).join("")}</div>
-    <label class="mt-3 block text-xs font-bold text-muted">متن گزارش (مشتری می‌بیند)<textarea data-igp="rpt:${r.id}:note" rows="3" class="${field} mt-1 resize-none">${esc(r.note)}</textarea></label></div>`).join("");
-  return `<div class="grid gap-4"><p class="text-xs text-muted">${cl.plan === "gold" ? "طلایی: گزارش هر ۲ هفته + جلسه‌ی ماهانه." : cl.plan === "silver" ? "نقره‌ای: گزارش ماهانه + جلسه‌ی ۳۰ دقیقه‌ای." : "برنزی: گزارش ماهانه (مکتوب)."} معیارها را دستی وارد کنید.</p>${cards || empty("گزارشی نیست.")}<button data-act="igrptadd" class="${btn} w-fit">+ گزارش جدید</button></div>`;
+    <label class="mt-3 block text-xs font-bold text-muted">متن گزارش (کارفرما می‌بیند)<textarea data-igp="rpt:${r.id}:note" rows="3" class="${field} mt-1 resize-none">${esc(r.note)}</textarea></label></div>`).join("");
+  return `<div class="grid gap-5"><p class="text-xs text-muted">${cl.plan === "gold" ? "طلایی: گزارش هر ۲ هفته + جلسه‌ی ماهانه." : cl.plan === "silver" ? "نقره‌ای: گزارش ماهانه + جلسه‌ی ۳۰ دقیقه‌ای." : "برنزی: گزارش ماهانه (مکتوب)."} معیارها را دستی وارد کنید.</p>${cards || empty("گزارشی نیست.")}<button data-act="igrptadd" class="${btn} w-fit">+ گزارش جدید</button></div>`;
 }
 
 function wsChat(c: IgCtx, cl: IgClient): string {
-  const tabs = tabsBar([["client", "گفت‌وگو با مشتری"], ["internal", "گفت‌وگوی داخلی (فقط مجری‌ها)"]], c.S.chat, "igchattab");
+  const tabs = tabsBar([["client", "گفت‌وگو با کارفرما"], ["internal", "گفت‌وگوی داخلی (فقط مجری‌ها)"]], c.S.chat, "igchattab");
   const internal = c.S.chat === "internal";
-  return `${tabs}<div class="${box}">${internal ? `<p class="mb-3 rounded-lg border border-violet/40 bg-violet/10 px-3 py-2 text-xs text-[#d5cfff]">🔒 این گفت‌وگو را مشتری هرگز نمی‌بیند.</p>` : ""}${chatBox(c, internal ? cl.internal : c.main.msgs().map((m): IgMsg => ({ from: m.from === "client" ? "client" : "staff", who: m.from === "client" ? "مشتری" : "مجری", t: m.t, at: m.at, file: m.file })), `${internal ? "int" : "cli"}:${cl.id}`, (m) => m.from === "staff", "هنوز پیامی نیست.")}</div>`;
+  return `${tabs}<div class="${box}">${internal ? `<p class="mb-3 rounded-lg border border-violet/40 bg-violet/10 px-3 py-2 text-xs text-[#d5cfff]">🔒 این گفت‌وگو را کارفرما هرگز نمی‌بیند.</p>` : ""}${chatBox(c, internal ? cl.internal : c.main.msgs().map((m): IgMsg => ({ from: m.from === "client" ? "client" : "staff", who: m.from === "client" ? "کارفرما" : "مجری", t: m.t, at: m.at, file: m.file })), `${internal ? "int" : "cli"}:${cl.id}`, (m) => m.from === "staff", "هنوز پیامی نیست.")}</div>`;
 }
 
 function wsNotes(c: IgCtx, cl: IgClient): string {
   void c;
   const ns = cl.notes.filter((n) => !n.removed).map((n) => `<div class="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm"><div><p class="whitespace-pre-wrap">${esc(n.t)}</p><p class="mt-1 text-[11px] text-muted">${esc(n.who)} · ${esc(n.at)}</p></div><button data-act="igcnotedel" data-id="${n.id}" class="${mini}">حذف</button></div>`).join("");
-  return `<div class="${box}"><p class="mb-3 rounded-lg border border-violet/40 bg-violet/10 px-3 py-2 text-xs text-[#d5cfff]">🔒 یادداشت‌های داخلی را مشتری هرگز نمی‌بیند.</p><div class="grid gap-2">${ns || empty("یادداشتی نیست.")}</div><div class="mt-3 flex gap-2"><textarea data-ignote="client" rows="2" class="${field} resize-none" placeholder="یادداشت جدید روی مشتری…"></textarea><button data-act="igcnoteadd" class="${btnGold} self-start">افزودن</button></div></div>`;
+  return `<div class="${box}"><p class="mb-3 rounded-lg border border-violet/40 bg-violet/10 px-3 py-2 text-xs text-[#d5cfff]">🔒 یادداشت‌های داخلی را کارفرما هرگز نمی‌بیند.</p><div class="grid gap-2">${ns || empty("یادداشتی نیست.")}</div><div class="mt-3 flex gap-2"><textarea data-ignote="client" rows="2" class="${field} resize-none" placeholder="یادداشت جدید روی کارفرما…"></textarea><button data-act="igcnoteadd" class="${btnGold} self-start">افزودن</button></div></div>`;
 }
 
 /* ---------- staff: single content ---------- */
@@ -350,22 +350,22 @@ function igItemStaff(c: IgCtx, cl: IgClient, it: IgItem): string {
   const flow: string[] = [];
   if (it.st === "draft" || it.st === "revision") flow.push(`<button data-act="igsendreview" data-id="${it.id}" class="${btnGold}">${it.st === "revision" ? "ارسال دوباره" : "ارسال"} ${STAGE_FA[it.stage]} برای تأیید</button>`);
   if (it.st === "approved" && it.stage === "script") flow.push(`<button data-act="igsendfinal" data-id="${it.id}" class="${btnGold}">ارسال نسخه‌ی نهایی برای تأیید</button>`);
-  if (it.st === "review") flow.push(`<button data-act="igwithdraw" data-id="${it.id}" class="${btn}">پس‌گرفتن از مشتری</button>`);
-  if ((it.st === "draft" || it.st === "approved") && canReady(it)) flow.push(`<button data-act="igready" data-id="${it.id}" class="${btn}">آماده‌ی انتشار${it.tags.length ? "" : " (بدون تأیید مشتری)"}</button>`);
-  const gate = it.tags.length && !canReady(it) && it.st !== "ready" && it.st !== "published" ? `<p class="mt-2 text-xs text-red-300">این محتوا برچسب «${it.tags.map((t) => TAG_FA[t]).join("، ")}» دارد و بدون تأیید مشتری روی نسخه‌ی نهایی به «آماده‌ی انتشار» نمی‌رود.</p>` : "";
+  if (it.st === "review") flow.push(`<button data-act="igwithdraw" data-id="${it.id}" class="${btn}">پس‌گرفتن از کارفرما</button>`);
+  if ((it.st === "draft" || it.st === "approved") && canReady(it)) flow.push(`<button data-act="igready" data-id="${it.id}" class="${btn}">آماده‌ی انتشار${it.tags.length ? "" : " (بدون تأیید کارفرما)"}</button>`);
+  const gate = it.tags.length && !canReady(it) && it.st !== "ready" && it.st !== "published" ? `<p class="mt-2 text-xs text-red-300">این محتوا برچسب «${it.tags.map((t) => TAG_FA[t]).join("، ")}» دارد و بدون تأیید کارفرما روی نسخه‌ی نهایی به «آماده‌ی انتشار» نمی‌رود.</p>` : "";
   const pub = it.st === "ready" ? `<div class="mt-3 flex flex-wrap gap-2"><input data-ignew="url" dir="ltr" placeholder="لینک پست منتشرشده" class="${field} max-w-md"><button data-act="igpublish" data-id="${it.id}" class="${btnGold}">علامت «منتشر شد»</button></div>` : "";
   const st48 = (k: "s48" | "s7", l: string) => it.pub ? `<div class="mt-3"><p class="text-xs font-bold text-muted">${l}</p><div class="mt-1 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-2 sm:grid-cols-4">${(["views", "saves", "shares", "follows"] as const).map((m) => `<label class="block text-[11px] text-muted">${({ views: "بازدید", saves: "ذخیره", shares: "ارسال", follows: "فالو" })[m]}<input data-igp="ps:${it.id}:${k}:${m}" inputmode="numeric" dir="ltr" value="${it.pub![k][m]}" class="${field} mt-1 text-end"></label>`).join("")}</div></div>` : "";
   const notes = it.notes.filter((n) => !n.removed).map((n) => `<div class="flex items-start justify-between gap-3 rounded-lg bg-black/25 px-3 py-2 text-sm"><div><p class="whitespace-pre-wrap">${esc(n.t)}</p><p class="text-[11px] text-muted">${esc(n.who)} · ${esc(n.at)}</p></div><button data-act="ignotedel" data-id="${it.id}" data-nid="${n.id}" class="${mini}">حذف</button></div>`).join("");
   const sec = (t: string, b: string, extra = "") => `<section class="${box} ${extra}"><h3 class="mb-3 font-black">${t}</h3>${b}</section>`;
   return back("igitemback", "بازگشت") + `<div class="mb-5 flex flex-wrap items-start justify-between gap-3"><div><p class="text-sm text-gold" dir="ltr">${esc(it.code)} · ${KIND[it.kind].fa}</p><h1 class="mt-1 text-2xl font-black md:text-3xl">${esc(it.title)}</h1><p class="mt-1 text-xs text-muted">${esc(cl.name)} · مرحله‌ی تأیید: ${STAGE_FA[it.stage]} · اصلاح‌ها: سناریو ${nf.format(it.rev.script)} از ${nf.format(FREE_REV)} · نهایی ${nf.format(it.rev.final)} از ${nf.format(FREE_REV)}${it.extra ? " · خارج از سقف سهمیه‌ی پکیج" : ""}</p></div><div class="flex flex-wrap items-center gap-2">${tagChips(it)}${chip(it.st, false)}<button data-act="igitemdel" data-id="${it.id}" class="${mini} hover:!border-red-400/60 hover:!text-red-300">حذف</button></div></div>
-  ${it.st === "revision" ? `<p class="mb-4 rounded-xl border border-amber/40 bg-amber/10 px-4 py-3 text-sm">درخواست اصلاح مشتری: ${esc(it.reqNote)}${it.over ? `<b class="mt-1 block text-red-300">خارج از سقف پکیج؛ مدیر اکانت هماهنگ می‌کند.</b>` : ""}</p>` : ""}
-  <div class="grid gap-4 lg:grid-cols-2">
+  ${it.st === "revision" ? `<p class="mb-4 rounded-xl border border-amber/40 bg-amber/10 px-4 py-3 text-sm">درخواست اصلاح کارفرما: ${esc(it.reqNote)}${it.over ? `<b class="mt-1 block text-red-300">خارج از سقف پکیج؛ مدیر اکانت هماهنگ می‌کند.</b>` : ""}</p>` : ""}
+  <div class="grid gap-5 lg:grid-cols-2">
   ${sec("اطلاعات", `<div class="grid gap-3 sm:grid-cols-2"><label class="block text-xs font-bold text-muted">عنوان<input data-igp="it:${it.id}:title" value="${esc(it.title)}" class="${field} mt-1"></label><label class="block text-xs font-bold text-muted">تاریخ انتشار (شمسی)<input data-igp="date:${it.id}" value="${showDate(it.date)}" dir="ltr" class="${field} mt-1 text-end"></label></div><div class="mt-3 flex flex-wrap items-center gap-2"><span class="text-xs text-muted">برچسب:</span>${T("special")}${T("offer")}</div>`)}
-  ${sec("گردش‌کار", `<div class="flex flex-wrap gap-2">${flow.join("") || `<span class="text-sm text-muted">${it.st === "review" ? "منتظر پاسخ مشتری." : it.st === "ready" ? "آماده است؛ بعد از انتشار لینک را ثبت کنید." : it.st === "published" ? "منتشر شده است." : "—"}</span>`}</div>${gate}${pub}`)}
+  ${sec("گردش‌کار", `<div class="flex flex-wrap gap-2">${flow.join("") || `<span class="text-sm text-muted">${it.st === "review" ? "منتظر پاسخ کارفرما." : it.st === "ready" ? "آماده است؛ بعد از انتشار لینک را ثبت کنید." : it.st === "published" ? "منتشر شده است." : "—"}</span>`}</div>${gate}${pub}`)}
   ${sec("محتوا", `<label class="block text-xs font-bold text-muted">سناریو<textarea data-igp="it:${it.id}:script" rows="6" class="${field} mt-1 resize-none">${esc(it.script)}</textarea></label><p class="mb-1 mt-3 text-xs font-bold text-muted">شات‌لیست</p><div class="grid gap-2">${shots}</div><button data-act="igshotadd" data-id="${it.id}" class="${mini} mt-2">+ شات</button><label class="mt-3 block text-xs font-bold text-muted">متن روی تصویر<textarea data-igp="it:${it.id}:overlay" rows="2" class="${field} mt-1 resize-none">${esc(it.overlay)}</textarea></label><label class="mt-3 block text-xs font-bold text-muted">کپشن<textarea data-igp="it:${it.id}:caption" rows="4" class="${field} mt-1 resize-none">${esc(it.caption)}</textarea></label><label class="mt-3 block text-xs font-bold text-muted">هشتگ‌ها<textarea data-igp="it:${it.id}:hashtags" rows="2" dir="ltr" class="${field} mt-1 resize-none">${esc(it.hashtags)}</textarea></label>`, "lg:row-span-2")}
   ${sec("فایل‌ها و نسخه‌های کاری", `<div class="grid gap-2">${files || empty("فایلی نیست.")}</div><label class="${mini} mt-3 inline-block cursor-pointer">+ افزودن فایل (تا ۳ مگابایت)<input data-igfile="${it.id}" type="file" class="hidden"></label><p class="mb-1 mt-4 text-xs font-bold text-muted">نسخه‌های کاری (تدوین و طراحی)</p><div class="grid gap-1 text-xs">${it.versions.map((v) => `<p class="rounded-lg bg-black/20 px-3 py-1.5">نسخه ${nf.format(v.n)} · ${esc(v.at)} · ${esc(v.note)}</p>`).join("")}</div><div class="mt-2 flex gap-2"><input data-ignew="ver" placeholder="توضیح نسخه‌ی جدید" class="${field}"><button data-act="igveradd" data-id="${it.id}" class="${btn}">ثبت</button></div>`)}
   ${it.st === "ready" || it.st === "published" ? sec("انتشار و آمار", `${it.pub ? `<label class="block text-xs font-bold text-muted">لینک پست<input data-igp="pu:${it.id}" dir="ltr" value="${esc(it.pub.url)}" class="${field} mt-1"></label>${st48("s48", "آمار ۴۸ ساعت (ورود دستی)")}${st48("s7", "آمار ۷ روز (ورود دستی)")}` : `<p class="text-sm text-muted">بعد از انتشار، لینک و آمار اینجا ثبت می‌شود.</p>`}`) : ""}
-  ${sec("یادداشت داخلی 🔒", `<div class="grid gap-2">${notes || empty("یادداشتی نیست.")}</div><div class="mt-3 flex gap-2"><textarea data-ignote="${it.id}" rows="2" class="${field} resize-none" placeholder="یادداشت داخلی (مشتری هرگز نمی‌بیند)"></textarea><button data-act="ignoteadd" data-id="${it.id}" class="${btnGold} self-start">افزودن</button></div>`)}
+  ${sec("یادداشت داخلی 🔒", `<div class="grid gap-2">${notes || empty("یادداشتی نیست.")}</div><div class="mt-3 flex gap-2"><textarea data-ignote="${it.id}" rows="2" class="${field} resize-none" placeholder="یادداشت داخلی (کارفرما هرگز نمی‌بیند)"></textarea><button data-act="ignoteadd" data-id="${it.id}" class="${btnGold} self-start">افزودن</button></div>`)}
   ${sec("تاریخچه", histHtml(it, false))}
   </div>`;
 }
@@ -382,7 +382,7 @@ export function igNavBadge(c: IgCtx, k: string): number {
 }
 
 const accBtn = (id: string, open: boolean, inner: string) => `<button data-act="igacc" data-id="${esc(id)}" aria-expanded="${open}" aria-controls="acc-${esc(id)}" class="flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-start text-sm">${inner}<span aria-hidden="true" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gold/40 text-gold transition-transform duration-300 ${open ? "rotate-45" : ""}">+</span></button>`;
-const accPanel = (id: string, open: boolean, body: string) => `<div id="acc-${esc(id)}" class="acc-panel" ${open ? "data-open" : "inert"}><div><div class="grid gap-4 border-t border-white/10 p-4">${body}</div></div></div>`;
+const accPanel = (id: string, open: boolean, body: string) => `<div id="acc-${esc(id)}" class="acc-panel" ${open ? "data-open" : "inert"}><div><div class="grid gap-5 border-t border-white/10 p-4">${body}</div></div></div>`;
 
 /** One content as a shutter (accordion) row in the customer's calendar */
 function clientAcc(c: IgCtx, cl: IgClient, it: IgItem): string {
@@ -399,7 +399,7 @@ function itemBodyClient(c: IgCtx, cl: IgClient, it: IgItem): string {
   const decide = it.st === "review" ? `<div class="rounded-xl border border-gold/40 bg-gold/5 p-4"><h3 class="font-black">نظر شما درباره‌ی ${STAGE_FA[s.stage]}</h3><div class="mt-3 flex flex-wrap items-center gap-2"><button data-act="igapprove" data-id="${it.id}" class="${btnGold}">تأیید</button><button data-act="igreq" data-id="${it.id}" class="${btn}">درخواست اصلاح</button><span class="text-xs ${left ? "text-muted" : "text-red-300"}">${left ? `${nf.format(left)} نوبت اصلاح باقی مانده` : "نوبت‌های رایگان اصلاح تمام شده؛ اصلاح بعدی خارج از سقف پکیج است."}</span></div>${ask}${it.tags.length ? `<p class="mt-3 text-xs text-muted">این محتوا بدون تأیید شما منتشر نمی‌شود.</p>` : ""}</div>` : "";
   const rev = it.st === "revision" ? `<p class="rounded-xl border border-[#b8aeff]/40 bg-[#b8aeff]/10 px-4 py-3 text-sm">درخواست اصلاح شما ثبت شده و مجری در حال اصلاح است.${it.over ? ` <b class="text-red-300">خارج از سقف پکیج؛ مدیر اکانت هماهنگ می‌کند.</b>` : ""}</p>` : "";
   const pub = it.pub ? `<div class="rounded-xl bg-emerald-400/5 p-4"><h3 class="font-black text-emerald-400">منتشر شد</h3><p class="mt-2 break-all text-sm"><a class="text-gold underline" href="${esc(it.pub.url)}" target="_blank" rel="noopener noreferrer" dir="ltr">${esc(it.pub.url)}</a></p><div class="mt-3 grid grid-cols-2 gap-2 text-center text-sm"><div class="rounded-lg bg-black/25 p-2"><p class="text-[11px] text-muted">۴۸ ساعت</p><p>${nf.format(it.pub.s48.views)} بازدید · ${nf.format(it.pub.s48.saves)} ذخیره</p></div><div class="rounded-lg bg-black/25 p-2"><p class="text-[11px] text-muted">۷ روز</p><p>${nf.format(it.pub.s7.views)} بازدید · ${nf.format(it.pub.s7.saves)} ذخیره</p></div></div></div>` : "";
-  return `${rev}${decide}<div class="grid gap-4"><p class="text-xs font-bold text-gold">${STAGE_FA[s.stage]} (نسخه‌ی ارسال‌شده)</p>${line("سناریو", s.script)}${line("متن روی تصویر", s.overlay)}${line("کپشن", s.caption)}${line("هشتگ‌ها", s.hashtags)}${files.length ? `<div><p class="text-xs font-bold text-muted">فایل‌ها</p><div class="mt-1 grid gap-1">${files.map((f) => `<p class="rounded-lg bg-black/25 px-3 py-2 text-sm">📄 ${esc(f.name)}${f.final ? ' <span class="text-[11px] text-gold">نهایی</span>' : ""}</p>`).join("")}</div></div>` : ""}</div>${pub}<div><p class="mb-2 text-xs font-bold text-muted">روند این محتوا</p>${histHtml(it, true)}</div>`;
+  return `${rev}${decide}<div class="grid gap-5"><p class="text-xs font-bold text-gold">${STAGE_FA[s.stage]} (نسخه‌ی ارسال‌شده)</p>${line("سناریو", s.script)}${line("متن روی تصویر", s.overlay)}${line("کپشن", s.caption)}${line("هشتگ‌ها", s.hashtags)}${files.length ? `<div><p class="text-xs font-bold text-muted">فایل‌ها</p><div class="mt-1 grid gap-1">${files.map((f) => `<p class="rounded-lg bg-black/25 px-3 py-2 text-sm">📄 ${esc(f.name)}${f.final ? ' <span class="text-[11px] text-gold">نهایی</span>' : ""}</p>`).join("")}</div></div>` : ""}</div>${pub}<div><p class="mb-2 text-xs font-bold text-muted">روند این محتوا</p>${histHtml(it, true)}</div>`;
 }
 
 const PLAN_INFO: Record<IgClient["plan"], [string, string][]> = {
@@ -408,12 +408,20 @@ const PLAN_INFO: Record<IgClient["plan"], [string, string][]> = {
   gold: [["استراتژی و تقویم محتوایی", "ماهانه + تحلیل رقبا و ترند هفتگی"], ["فیلم‌برداری", "۲ جلسه (هر کدام تا ۴ ساعت) در محل کسب‌وکار شما"], ["هایلایت و کاور", "۸ هایلایت (به‌روزرسانی ماهانه)"], ["پاسخ‌های آماده", "تا ۲۵ پاسخ + به‌روزرسانی ماهانه"], ["گزارش", "هر ۲ هفته + جلسه‌ی ماهانه"]],
 };
 /** «جزئیات پکیج»: contract period, monthly quota and the rules that matter (revisions, extras, renewal) */
-function packTab(c: IgCtx, cl: IgClient): string {
-  const { cy, cm } = c.S; const s = parseKey(cl.startDate);
+function packTime(cl: IgClient) {
+  const s = parseKey(cl.startDate);
   let em = s.m + cl.months, ey = s.y; while (em > 12) { em -= 12; ey++; }
   const ed = Math.min(s.d, jMonthLen(ey, em)); const g1 = toGregorian(s.y, s.m, s.d), g2 = toGregorian(ey, em, ed);
-  const t0 = new Date(g1.gy, g1.gm - 1, g1.gd).getTime(), t1 = new Date(g2.gy, g2.gm - 1, g2.gd).getTime(), now = Date.now();
-  const total = Math.max(1, Math.round((t1 - t0) / 86400000)), left = Math.max(0, Math.ceil((t1 - now) / 86400000)), pct = Math.min(100, Math.max(0, ((total - left) / total) * 100));
+  const t0 = new Date(g1.gy, g1.gm - 1, g1.gd).getTime(), t1 = new Date(g2.gy, g2.gm - 1, g2.gd).getTime();
+  const total = Math.max(1, Math.round((t1 - t0) / 86400000)), left = Math.max(0, Math.ceil((t1 - Date.now()) / 86400000));
+  return { em, ey, ed, total, left, pct: Math.min(100, Math.max(0, ((total - left) / total) * 100)) };
+}
+/** For the dashboard: remaining time of the Instagram package */
+export function igPack(c: IgCtx): { title: string; left: number; total: number } | null {
+  const cl = clientOf(c); if (!cl) return null; const x = packTime(cl); return { title: `${PLAN_FA[cl.plan]} اینستاگرام (${nf.format(cl.months)} ماهه)`, left: x.left, total: x.total };
+}
+function packTab(c: IgCtx, cl: IgClient): string {
+  const { cy, cm } = c.S; const { em, ey, ed, total, left, pct } = packTime(cl); void total;
   const rows = (Object.keys(QUOTA_FA) as (keyof typeof QUOTA_FA)[]).filter((k) => PLAN_Q[cl.plan][k] > 0).map((k) => {
     const cap = PLAN_Q[cl.plan][k], u = used(cl, k, cy, cm, true), p = Math.min(100, (u / cap) * 100);
     return `<div class="rounded-xl border border-white/10 bg-white/[0.03] p-4"><div class="flex items-baseline justify-between gap-2"><span class="text-sm font-bold">${QUOTA_FA[k]}</span><span class="text-xs ${u > cap ? "text-red-300" : "text-muted"}"><b class="text-lg text-gold-light">${nf.format(u)}</b> از ${nf.format(cap)}</span></div>${bar(p)}<p class="mt-2 text-[11px] text-muted">${u >= cap ? (u > cap ? "از سقف گذشته؛ مورد اضافه جداگانه محاسبه می‌شود." : "سهمیه‌ی این ماه کامل شد.") : `${nf.format(cap - u)} مورد باقی مانده`}</p></div>`;
@@ -423,7 +431,7 @@ function packTab(c: IgCtx, cl: IgClient): string {
   const mine = visible(cl); const used1 = mine.reduce((n, i) => n + i.rev.script + i.rev.final, 0), over = mine.filter((i) => i.over).length;
   const info = PLAN_INFO[cl.plan].map(([k, v]) => `<div class="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm"><span class="mt-0.5 text-emerald-400">✓</span><span><b class="block text-xs text-muted">${k}</b>${v}</span></div>`).join("");
   const rule = (ic: string, tt: string, tx: string) => `<div class="flex gap-3 rounded-xl bg-black/20 p-4 text-sm"><span class="text-lg">${ic}</span><span><b class="block">${tt}</b><span class="text-muted">${tx}</span></span></div>`;
-  return `<div class="grid gap-4">
+  return `<div class="grid gap-5">
     <div class="${box} bg-gradient-to-l from-gold/10 to-transparent"><div class="flex flex-wrap items-start justify-between gap-3"><div><p class="text-xs font-bold tracking-normal text-gold">پکیج شما</p><h2 class="mt-1 text-2xl font-black">${PLAN_FA[cl.plan]} <span class="text-base font-normal text-muted">· ${nf.format(cl.months)} ماهه</span></h2></div><div class="text-end"><p class="text-3xl font-black text-gold-light">${nf.format(left)}</p><p class="text-xs text-muted">روز تا پایان قرارداد</p></div></div>${bar(pct)}<div class="mt-2 flex justify-between text-[11px] text-muted"><span>شروع: ${dayName(cl.startDate)}</span><span>پایان: ${nf.format(ed)} ${MONTHS[em - 1]} ${nf.format(ey).replace(/٬/g, "")}</span></div></div>
     <div class="${box}"><h3 class="font-black">سهمیه‌ی ${MONTHS[cm - 1]}</h3><p class="mt-1 text-xs text-muted">هر عدد یعنی چند مورد از سهمیه‌ی این ماه برایتان ثبت شده است.</p><div class="mt-4 grid gap-3 sm:grid-cols-2">${rows}</div></div>
     ${shoot}
@@ -435,20 +443,22 @@ function packTab(c: IgCtx, cl: IgClient): string {
 export function igClientView(c: IgCtx): string {
   const cl = clientOf(c);
   if (!cl) return head("اینستاگرام") + empty("پکیج اینستاگرام فعال ندارید.") + `<button data-act="order" data-id="پکیج اینستاگرام" class="${btn} mt-4">سفارش پکیج اینستاگرام</button>`;
-  const tabs: [string, string][] = [...(cl.ob.enabled ? [["setup", "راه‌اندازی"] as [string, string]] : []), ["strategy", "استراتژی"], ["cal", "تقویم محتوایی"], ["rep", "گزارش‌ها"], ["pack", "جزئیات پکیج"]];
+  const tabs: [string, string][] = [...(cl.ob.enabled ? [["setup", "راه‌اندازی"] as [string, string]] : []), ["strategy", "استراتژی"], ["cal", "تقویم محتوایی"], ["rep", "گزارش‌ها"], ["reply", "پاسخ‌های آماده"], ["pack", "جزئیات پکیج"]];
   const cur = tabs.some(([k]) => k === c.S.ctab) ? c.S.ctab : tabs[0][0];
   let body = "";
   if (cur === "setup") {
-    const reps = cl.ob.repliesFinal && cl.plan !== "bronze" ? cl.ob.replies.filter((r) => !r.removed).map((r) => `<details class="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm"><summary class="cursor-pointer font-bold">${esc(r.q)}</summary><p class="mt-2 text-muted">${esc(r.a)}</p></details>`).join("") : "";
     const done = cl.ob.check.filter((k) => k.done).length;
-    body = `<div class="grid gap-4 md:grid-cols-2"><div class="${box}"><div class="flex items-center justify-between gap-2"><h2 class="font-black">چک‌لیست راه‌اندازی</h2><span class="text-xs text-muted">${nf.format(done)} از ${nf.format(cl.ob.check.length)} · ${nf.format(workdaysLeft(cl.ob))} روز کاری مانده</span></div>${bar((done / cl.ob.check.length) * 100)}<div class="mt-3 grid gap-2">${cl.ob.check.map((k) => `<p class="flex items-center gap-3 rounded-xl border px-4 py-3 text-sm ${k.done ? "border-emerald-400/40 bg-emerald-400/5" : "border-white/10"}"><span class="${k.done ? "text-emerald-400" : "text-muted"}">${k.done ? "✓" : "○"}</span>${esc(k.t)}</p>`).join("")}</div></div>
-      <div class="${box}"><h2 class="font-black">پاسخ‌های آماده</h2>${reps ? `<div class="mt-3 grid gap-2">${reps}</div>` : `<p class="mt-2 text-sm text-muted">${cl.plan === "bronze" ? "پکیج برنزی پاسخ آماده ندارد." : "بعد از نهایی شدن اینجا نمایش داده می‌شود."}</p>`}</div></div>`;
+    body = `<div class="grid gap-5 "><div class="${box}"><div class="flex items-center justify-between gap-2"><h2 class="font-black">چک‌لیست راه‌اندازی</h2><span class="text-xs text-muted">${nf.format(done)} از ${nf.format(cl.ob.check.length)} · ${nf.format(workdaysLeft(cl.ob))} روز کاری مانده</span></div>${bar((done / cl.ob.check.length) * 100)}<div class="mt-3 grid gap-2">${cl.ob.check.map((k) => `<p class="flex items-center gap-3 rounded-xl border px-4 py-3 text-sm ${k.done ? "border-emerald-400/40 bg-emerald-400/5" : "border-white/10"}"><span class="${k.done ? "text-emerald-400" : "text-muted"}">${k.done ? "✓" : "○"}</span>${esc(k.t)}</p>`).join("")}</div></div>
+    `;
   } else if (cur === "strategy") {
     const s = cl.strat.sent;
-    const card = (n: number, t: string, v: string) => `<div class="${box} flex gap-4"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-gold/10 text-sm font-black text-gold">${nf.format(n)}</span><div><h3 class="font-black text-gold-light">${t}</h3><p class="mt-2 whitespace-pre-wrap text-sm leading-7 text-text/85">${esc(v)}</p></div></div>`;
-    body = s ? `<p class="mb-3 text-xs text-muted">آخرین به‌روزرسانی: ${esc(s.at)}</p><div class="grid gap-4 md:grid-cols-2">${card(1, "ستون‌های محتوایی", s.pillars)}${card(2, "مخاطب", s.audience)}${card(3, "لحن پیج", s.tone)}${card(4, "اهداف ۳ ماهه", s.goals)}</div>` : empty("استراتژی محتوایی شما در حال تدوین است؛ بعد از آماده شدن همین‌جا می‌آید.");
+    const card = (n: number, t: string, v: string) => `<div class="${box} flex gap-5"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-gold/10 text-sm font-black text-gold">${nf.format(n)}</span><div><h3 class="font-black text-gold-light">${t}</h3><p class="mt-2 whitespace-pre-wrap text-sm leading-7 text-text/85">${esc(v)}</p></div></div>`;
+    body = s ? `<p class="mb-3 text-xs text-muted">آخرین به‌روزرسانی: ${esc(s.at)}</p><div class="grid gap-5 md:grid-cols-2">${card(1, "ستون‌های محتوایی", s.pillars)}${card(2, "مخاطب", s.audience)}${card(3, "لحن پیج", s.tone)}${card(4, "اهداف ۳ ماهه", s.goals)}</div>` : empty("استراتژی محتوایی شما در حال تدوین است؛ بعد از آماده شدن همین‌جا می‌آید.");
   } else if (cur === "cal") {
     body = `${calendar(c, cl, false)}`;
+  } else if (cur === "reply") {
+    const reps = cl.ob.repliesFinal ? cl.ob.replies.filter((x) => !x.removed && x.q.trim()).map((x) => `<details class="rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm"><summary class="cursor-pointer font-bold">${esc(x.q)}</summary><p class="mt-2 leading-7 text-muted">${esc(x.a)}</p></details>`).join("") : "";
+    body = cl.plan === "bronze" ? `<div class="${box} text-center"><p class="text-3xl">🚫</p><h2 class="mt-2 font-black">پاسخ‌های آماده در پکیج برنزی شامل نمی‌شود</h2><p class="mt-1 text-sm text-muted">این امکان در پکیج‌های نقره‌ای (تا ۱۵ پاسخ) و طلایی (تا ۲۵ پاسخ + به‌روزرسانی ماهانه) هست.</p></div>` : `<div class="${box}"><h2 class="font-black">پاسخ‌های آماده‌ی پیج شما</h2><p class="mt-1 text-xs text-muted">پاسخ سؤالات پرتکرار؛ برای پاسخ سریع و یکدست به کامنت و دایرکت استفاده کنید (پاسخ‌گویی با خود کسب‌وکار است).</p><div class="mt-4 grid gap-2">${reps || empty("پاسخ‌های آماده در حال تهیه است؛ بعد از نهایی شدن همین‌جا می‌آید.")}</div></div>`;
   } else if (cur === "pack") body = packTab(c, cl);
   else {
     const reps = cl.reports.filter((r) => !r.removed && r.sent);
@@ -458,10 +468,10 @@ export function igClientView(c: IgCtx): string {
 }
 
 /* ============================ ACTIONS ============================ */
-function addHist(c: IgCtx, it: IgItem, act: string, vis = true) { it.hist.push({ at: stamp(), who: c.role === "staff" ? "مجری" : "مشتری", act, vis }); c.audit(act, it.code); }
+function addHist(c: IgCtx, it: IgItem, act: string, vis = true) { it.hist.push({ at: stamp(), who: c.role === "staff" ? "مجری" : "کارفرما", act, vis }); c.audit(act, it.code); }
 function sendMsg(c: IgCtx, cl: IgClient, key: string, text: string, file?: string) {
   const [kind, cid, iid] = key.split(":"); void cid;
-  const m: IgMsg = { from: c.role, who: c.role === "staff" ? c.name : "مشتری", t: text, at: nowT(), file };
+  const m: IgMsg = { from: c.role, who: c.role === "staff" ? c.name : "کارفرما", t: text, at: nowT(), file };
   if (kind === "int") { cl.internal.push({ ...m, from: "staff" }); c.audit("پیام داخلی مجری‌ها", cl.name); }
   else if (kind === "cli") { c.main.send(text, file); c.notify(c.role === "staff" ? "client" : "staff", c.role === "staff" ? "پیام جدید از مجری" : `پیام جدید از ${cl.name}`); }
   else if (kind === "it") { const it = cl.items.find((x) => x.id === iid); if (!it) return; it.thread.push(m); c.notify(c.role === "staff" ? "client" : "staff", `پیام جدید روی «${it.code}»`); }
@@ -471,11 +481,11 @@ function fly(c: IgCtx, src: DOMRect | undefined) {
   const boxEl = c.root.querySelector<HTMLElement>("[data-igmsgs]"); if (boxEl) boxEl.scrollTop = boxEl.scrollHeight;
   const bubble = boxEl?.lastElementChild?.firstElementChild as HTMLElement | null | undefined;
   if (!src || !bubble || window.matchMedia("(prefers-reduced-motion: reduce)").matches || typeof bubble.animate !== "function") return;
-  const to = bubble.getBoundingClientRect(); const dx = src.left + src.width / 2 - (to.left + to.width / 2), dy = src.top + src.height / 2 - (to.top + to.height / 2);
+  const to = bubble.getBoundingClientRect(); const dx = src.right - to.right, dy = src.bottom - to.bottom;
   const g = bubble.cloneNode(true) as HTMLElement;
-  Object.assign(g.style, { position: "fixed", left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px`, margin: "0", zIndex: "90", pointerEvents: "none", maxWidth: "none" });
+  Object.assign(g.style, { position: "fixed", left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px`, margin: "0", zIndex: "90", pointerEvents: "none", maxWidth: "none", transformOrigin: "100% 100%" });
   document.body.appendChild(g); bubble.style.opacity = "0";
-  const a = g.animate([{ transform: `translate(${dx}px, ${dy}px) scale(0.82)`, opacity: 0.6 }, { transform: "translate(0,0) scale(1.04)", opacity: 1, offset: 0.8 }, { transform: "translate(0,0) scale(1)", opacity: 1 }], { duration: 300, easing: "cubic-bezier(0.2, 0.9, 0.25, 1)" });
+  const a = g.animate([{ transform: `translate(${dx}px, ${dy}px) scale(0.86)`, opacity: 0 }, { transform: "translate(0,0) scale(1.02)", opacity: 1, offset: 0.72 }, { transform: "translate(0,0) scale(1)", opacity: 1 }], { duration: 440, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
   const done = () => { bubble.style.opacity = ""; g.remove(); }; a.onfinish = done; a.oncancel = done;
 }
 const val = (c: IgCtx, sel: string) => (c.root.querySelector(sel) as HTMLInputElement | HTMLTextAreaElement | null)?.value.trim() ?? "";
@@ -502,6 +512,10 @@ export function igClick(c: IgCtx, el: HTMLElement): boolean {
       const open = S.item !== id; S.item = open ? id : ""; if (!open) S.reqFor = "";
       c.root.querySelectorAll<HTMLElement>("[data-act=igacc]").forEach((b) => { const on = open && b.dataset.id === id; b.setAttribute("aria-expanded", String(on)); const pn = c.root.querySelector<HTMLElement>(`#acc-${CSS.escape(b.dataset.id ?? "")}`); pn?.toggleAttribute("data-open", on); pn?.toggleAttribute("inert", !on); b.lastElementChild?.classList.toggle("rotate-45", on); b.parentElement?.classList.toggle("border-gold/50", on); b.parentElement?.classList.toggle("border-white/10", !on); });
       return true; }
+    case "igjump": { // dashboard → a tab of the Instagram section
+      S.ctab = el.dataset.tab ?? "strategy"; S.item = "";
+      if (S.ctab === "cal") { const n = new Date(), j = toJalali(n.getFullYear(), n.getMonth() + 1, n.getDate()); S.cy = j.jy; S.cm = j.jm; S.day = j.jd; }
+      c.go("ig"); return true; }
     case "igitemback": S.item = ""; S.reqFor = ""; done(false); return true;
     case "igfilter": S.filter = id; done(false); return true;
     case "igtrash": S.trash = !S.trash; done(false); return true;
@@ -519,9 +533,9 @@ export function igClick(c: IgCtx, el: HTMLElement): boolean {
       case "igsendreview": case "igsendfinal": {
         if (!it) return true; const stage: IgStage = a === "igsendfinal" ? "final" : it.stage;
         it.stage = stage; it.st = "review"; it.sent = { stage, at: stamp(), script: it.script, overlay: it.overlay, caption: it.caption, hashtags: it.hashtags, files: cl.items.find((x) => x.id === it.id)!.files.filter((f) => !f.removed).map((f) => ({ ...f })) };
-        addHist(c, it, `ارسال ${STAGE_FA[stage]} برای تأیید`); c.notify("client", `«${it.code}» برای تأیید شما آماده است (${STAGE_FA[stage]}).`); c.toast("برای مشتری ارسال شد."); done(); return true; }
-      case "igwithdraw": if (it) { it.st = "draft"; addHist(c, it, "پس‌گرفتن از مشتری", false); done(); } return true;
-      case "igready": if (it) { if (!canReady(it)) { c.toast("این محتوا برچسب دارد و باید نسخه‌ی نهایی‌اش را مشتری تأیید کند."); return true; } it.st = "ready"; addHist(c, it, "آماده‌ی انتشار"); done(); } return true;
+        addHist(c, it, `ارسال ${STAGE_FA[stage]} برای تأیید`); c.notify("client", `«${it.code}» برای تأیید شما آماده است (${STAGE_FA[stage]}).`); c.toast("برای کارفرما ارسال شد."); done(); return true; }
+      case "igwithdraw": if (it) { it.st = "draft"; addHist(c, it, "پس‌گرفتن از کارفرما", false); done(); } return true;
+      case "igready": if (it) { if (!canReady(it)) { c.toast("این محتوا برچسب دارد و باید نسخه‌ی نهایی‌اش را کارفرما تأیید کند."); return true; } it.st = "ready"; addHist(c, it, "آماده‌ی انتشار"); done(); } return true;
       case "igpublish": if (it) { it.st = "published"; it.pub = { url: val(c, "[data-ignew=url]") || "[لینک پست]", at: stamp(), s48: stats0(), s7: stats0() }; addHist(c, it, "منتشر شد"); c.notify("client", `«${it.code}» منتشر شد.`); done(); } return true;
       case "igtag": if (it) { const k = el.dataset.k as "special" | "offer"; it.tags = it.tags.includes(k) ? it.tags.filter((t) => t !== k) : [...it.tags, k]; addHist(c, it, `برچسب «${TAG_FA[k]}» ${it.tags.includes(k) ? "افزوده شد" : "برداشته شد"}`, false); done(); } return true;
       case "igshotadd": if (it) { it.shots.push(""); done(); } return true;
@@ -532,26 +546,26 @@ export function igClick(c: IgCtx, el: HTMLElement): boolean {
       case "igrestore": { const x = cl.items.find((i) => i.id === id); if (x) { x.removed = false; addHist(c, x, "بازگردانی محتوا", false); done(); } return true; }
       case "ignoteadd": if (it) { const t = val(c, `[data-ignote="${it.id}"]`); if (!t) return true; it.notes.push({ id: uid("n"), t, at: stamp(), who: c.name }); c.audit("یادداشت داخلی روی محتوا", it.code); done(); } return true;
       case "ignotedel": if (it) { const n = it.notes.find((x) => x.id === el.dataset.nid); if (n) { n.removed = true; done(); } } return true;
-      case "igcnoteadd": { const t = val(c, "[data-ignote=client]"); if (!t) return true; cl.notes.push({ id: uid("n"), t, at: stamp(), who: c.name }); c.audit("یادداشت داخلی روی مشتری", cl.name); done(); return true; }
+      case "igcnoteadd": { const t = val(c, "[data-ignote=client]"); if (!t) return true; cl.notes.push({ id: uid("n"), t, at: stamp(), who: c.name }); c.audit("یادداشت داخلی روی کارفرما", cl.name); done(); return true; }
       case "igcnotedel": { const n = cl.notes.find((x) => x.id === id); if (n) { n.removed = true; done(); } return true; }
       case "igrepadd": cl.ob.replies.push({ q: "", a: "" }); done(); return true;
       case "igrepdel": { const r = cl.ob.replies[Number(id)]; if (r) { r.removed = true; c.audit("حذف نرم پاسخ آماده", cl.name); done(); } return true; }
-      case "igstratsend": cl.strat.sent = { at: stamp(), pillars: cl.strat.pillars, audience: cl.strat.audience, tone: cl.strat.tone, goals: cl.strat.goals }; c.audit("ارسال استراتژی برای مشتری", cl.name); c.notify("client", "استراتژی محتوایی شما به‌روز شد."); c.toast("برای مشتری ارسال شد."); done(); return true;
+      case "igstratsend": cl.strat.sent = { at: stamp(), pillars: cl.strat.pillars, audience: cl.strat.audience, tone: cl.strat.tone, goals: cl.strat.goals }; c.audit("ارسال استراتژی برای کارفرما", cl.name); c.notify("client", "استراتژی محتوایی شما به‌روز شد."); c.toast("برای کارفرما ارسال شد."); done(); return true;
       case "igshadd": { const t = new Date(); const j = toJalali(t.getFullYear(), t.getMonth() + 1, t.getDate()); cl.shoots.push({ id: uid("s"), date: keyOf(j.jy, j.jm, j.jd), time: "۱۰:۰۰", place: "[محل]", prep: "", shots: "", shown: false, done: false }); c.audit("افزودن جلسه‌ی فیلم‌برداری", cl.name); done(); return true; }
       case "igshdel": { const s = cl.shoots.find((x) => x.id === id); if (s) { s.removed = true; c.audit("حذف نرم جلسه‌ی فیلم‌برداری", cl.name); done(); } return true; }
       case "igrptadd": { const t = toJalali(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate()); cl.reports.push({ id: uid("r"), date: stamp(), period: `${MONTHS[t.jm - 1]} ${nf.format(t.jy).replace(/٬/g, "")}`, views: 0, saves: 0, shares: 0, follows: 0, note: "", sent: false }); done(); return true; }
-      case "igrptsend": { const r = cl.reports.find((x) => x.id === id); if (r) { r.sent = !r.sent; c.audit(r.sent ? "ارسال گزارش برای مشتری" : "پس‌گرفتن گزارش", r.period); if (r.sent) c.notify("client", `گزارش «${r.period}» آماده است.`); done(); } return true; }
+      case "igrptsend": { const r = cl.reports.find((x) => x.id === id); if (r) { r.sent = !r.sent; c.audit(r.sent ? "ارسال گزارش برای کارفرما" : "پس‌گرفتن گزارش", r.period); if (r.sent) c.notify("client", `گزارش «${r.period}» آماده است.`); done(); } return true; }
       case "igrptdel": { const r = cl.reports.find((x) => x.id === id); if (r) { r.removed = true; c.audit("حذف نرم گزارش", r.period); done(); } return true; }
     }
   } else {
     switch (a) {
-      case "igapprove": if (it && it.st === "review" && it.sent) { it.st = "approved"; it.stage = it.sent.stage; addHist(c, it, `تأیید ${STAGE_FA[it.stage]}`); c.notify("staff", `مشتری «${it.code}» را تأیید کرد (${STAGE_FA[it.stage]}).`); c.toast("تأیید شد."); done(); } return true;
+      case "igapprove": if (it && it.st === "review" && it.sent) { it.st = "approved"; it.stage = it.sent.stage; addHist(c, it, `تأیید ${STAGE_FA[it.stage]}`); c.notify("staff", `کارفرما «${it.code}» را تأیید کرد (${STAGE_FA[it.stage]}).`); c.toast("تأیید شد."); done(); } return true;
       case "igreq": S.reqFor = id; done(false); return true;
       case "igreqcancel": S.reqFor = ""; done(false); return true;
       case "igreqsend": {
         if (!it || !it.sent) return true; const note = val(c, "[data-igreq]"); if (!note) { c.toast("توضیح اصلاح را بنویسید."); return true; }
         const stage = it.sent.stage; it.rev[stage]++; it.over = it.rev[stage] > FREE_REV; it.st = "revision"; it.reqNote = note; S.reqFor = "";
-        it.thread.push({ from: "client", who: "مشتری", t: `درخواست اصلاح (${STAGE_FA[stage]}، نوبت ${nf.format(it.rev[stage])}): ${note}`, at: nowT() });
+        it.thread.push({ from: "client", who: "کارفرما", t: `درخواست اصلاح (${STAGE_FA[stage]}، نوبت ${nf.format(it.rev[stage])}): ${note}`, at: nowT() });
         if (it.over) it.thread.push({ from: "staff", who: "سیستم", t: "این اصلاح خارج از سقف پکیج است؛ مدیر اکانت هماهنگ می‌کند.", at: nowT() });
         addHist(c, it, `درخواست اصلاح ${STAGE_FA[stage]} (نوبت ${nf.format(it.rev[stage])})${it.over ? " · خارج از سقف پکیج" : ""}`);
         c.notify("staff", `درخواست اصلاح برای «${it.code}»${it.over ? " (خارج از سقف پکیج)" : ""}`); if (it.over) c.notify("ceo", `اصلاح خارج از سقف پکیج: «${it.code}»`);
@@ -584,10 +598,10 @@ export function igField(c: IgCtx, el: HTMLInputElement | HTMLTextAreaElement | H
   if (k === "oa") cl.ob.answers[Number(a)].a = v;
   else if (k === "ck") { const x = cl.ob.check.find((y) => y.id === a); if (x && ev === "change") { x.done = chk; c.audit(`چک‌لیست راه‌اندازی: «${x.t}» ${chk ? "انجام شد" : "برگشت"}`, cl.name); const all = cl.ob.check.every((y) => y.done); if (all && !cl.ob.done) { cl.ob.done = true; c.notify("client", "راه‌اندازی پیج شما تمام شد."); } else if (!all) cl.ob.done = false; c.save(); c.render(); return true; } }
   else if (k === "rp") { const r = cl.ob.replies[Number(a)]; if (r) { if (b === "q") r.q = v; else r.a = v; } }
-  else if (k === "obon") { if (ev === "change") { cl.ob.enabled = chk; c.audit(chk ? "فعال‌سازی تب راه‌اندازی برای مشتری" : "پنهان کردن تب راه‌اندازی از مشتری", cl.name); c.save(); c.render(); return true; } }
+  else if (k === "obon") { if (ev === "change") { cl.ob.enabled = chk; c.audit(chk ? "فعال‌سازی تب راه‌اندازی برای کارفرما" : "پنهان کردن تب راه‌اندازی از کارفرما", cl.name); c.save(); c.render(); return true; } }
   else if (k === "repfinal") { if (ev === "change") { cl.ob.repliesFinal = chk; c.audit(chk ? "نهایی‌سازی پاسخ‌های آماده" : "برگرداندن پاسخ‌های آماده به پیش‌نویس", cl.name); } }
   else if (k === "st") (cl.strat as unknown as Record<string, unknown>)[a] = v;
-  else if (k === "sh") { const s = cl.shoots.find((x) => x.id === a); if (s) { if (b === "shown" || b === "done") { if (ev === "change") { (s as unknown as Record<string, unknown>)[b] = chk; c.audit(`جلسه‌ی فیلم‌برداری: ${b === "shown" ? "نمایش به مشتری" : "انجام شد"}`, cl.name); if (b === "shown" && chk) c.notify("client", "جلسه‌ی فیلم‌برداری برنامه‌ریزی شد."); c.save(); c.render(); return true; } } else if (b === "date") { if (ev === "change") { const dk = parseDate(v); if (dk) { s.date = dk; c.save(); c.render(); } else c.toast("تاریخ را مثل ۱۴۰۵/۰۹/۱۵ بنویسید."); return true; } } else (s as unknown as Record<string, unknown>)[b] = v; } }
+  else if (k === "sh") { const s = cl.shoots.find((x) => x.id === a); if (s) { if (b === "shown" || b === "done") { if (ev === "change") { (s as unknown as Record<string, unknown>)[b] = chk; c.audit(`جلسه‌ی فیلم‌برداری: ${b === "shown" ? "نمایش به کارفرما" : "انجام شد"}`, cl.name); if (b === "shown" && chk) c.notify("client", "جلسه‌ی فیلم‌برداری برنامه‌ریزی شد."); c.save(); c.render(); return true; } } else if (b === "date") { if (ev === "change") { const dk = parseDate(v); if (dk) { s.date = dk; c.save(); c.render(); } else c.toast("تاریخ را مثل ۱۴۰۵/۰۹/۱۵ بنویسید."); return true; } } else (s as unknown as Record<string, unknown>)[b] = v; } }
   else if (k === "rpt") { const r = cl.reports.find((x) => x.id === a); if (r) { if (["views", "saves", "shares", "follows"].includes(b)) (r as unknown as Record<string, unknown>)[b] = num(v); else (r as unknown as Record<string, unknown>)[b] = v; } }
   else if (it && k === "it") (it as unknown as Record<string, unknown>)[b] = v;
   else if (it && k === "shot") it.shots[Number(b)] = v;
@@ -611,4 +625,18 @@ export function igBindTabs(scope: HTMLElement): void {
       upd();
     }
   });
+}
+
+/** Dashboard boxes that exist only while an Instagram package is active: today in the calendar, last report, link to the package details */
+export function igDashBoxes(c: IgCtx): string {
+  const cl = clientOf(c); if (!cl) return "";
+  const n = new Date(), j = toJalali(n.getFullYear(), n.getMonth() + 1, n.getDate()), today = keyOf(j.jy, j.jm, j.jd);
+  const vis = visible(cl); const now = vis.filter((i) => i.date === today);
+  const nextUp = vis.slice().sort((a, b) => { const x = parseKey(a.date), y = parseKey(b.date); return x.y - y.y || x.m - y.m || x.d - y.d; }).filter((i) => { const x = parseKey(i.date); return x.y > j.jy || x.m > j.jm || (x.m === j.jm && x.d > j.jd); })[0];
+  const row = (i: IgItem) => `<p class="flex items-center justify-between gap-3 rounded-xl bg-black/20 px-3 py-2.5 text-sm"><span class="flex min-w-0 items-center gap-2"><i class="h-2 w-2 shrink-0 rounded-full ${ST_DOT[i.st]}"></i><span class="truncate"><b>${KIND[i.kind].fa}</b> · ${esc(topic(i))}</span></span>${chip(i.st, true)}</p>`;
+  const todayBox = `<button data-act="igjump" data-tab="cal" class="${box} block w-full text-start transition hover:border-gold/50"><div class="flex items-center justify-between gap-2"><h3 class="font-black">امروز در تقویم محتوایی</h3><span class="text-xs text-muted">${dayName(today)}</span></div><div class="mt-3 grid gap-2">${now.length ? now.slice(0, 3).map(row).join("") : `<p class="rounded-xl bg-black/20 px-3 py-3 text-sm text-muted">برای امروز محتوایی برنامه‌ریزی نشده است.</p>`}</div>${!now.length && nextUp ? `<p class="mt-3 text-xs text-muted">محتوای بعدی: <b class="text-text">${KIND[nextUp.kind].fa} · ${esc(topic(nextUp))}</b> (${dayName(nextUp.date)})</p>` : ""}<p class="mt-3 text-xs font-bold text-gold">باز کردن تقویم ‹</p></button>`;
+  const rep = cl.reports.filter((r) => !r.removed && r.sent).slice(-1)[0];
+  const repBox = `<button data-act="igjump" data-tab="rep" class="${box} block w-full text-start transition hover:border-gold/50"><div class="flex items-center justify-between gap-2"><h3 class="font-black">آخرین گزارش</h3>${rep ? `<span class="text-xs text-muted">${esc(rep.date)}</span>` : ""}</div>${rep ? `<p class="mt-2 text-sm font-bold">${esc(rep.period)}</p><div class="mt-3 grid grid-cols-[repeat(4,minmax(0,1fr))] gap-2 text-center">${(["views", "saves", "shares", "follows"] as const).map((k) => `<span class="rounded-lg bg-black/20 p-2"><b class="block text-base text-gold-light">${nf.format(rep[k])}</b><span class="text-[10px] text-muted">${({ views: "بازدید", saves: "ذخیره", shares: "ارسال", follows: "فالو" })[k]}</span></span>`).join("")}</div>` : `<p class="mt-3 rounded-xl bg-black/20 px-3 py-3 text-sm text-muted">هنوز گزارشی برای شما ارسال نشده است.</p>`}<p class="mt-3 text-xs font-bold text-gold">همه‌ی گزارش‌ها ‹</p></button>`;
+  const more = `<button data-act="igjump" data-tab="pack" class="flex w-full items-center justify-between gap-5 rounded-2xl border border-gold/40 bg-gradient-to-l from-gold/15 to-transparent px-5 py-4 text-start transition hover:border-gold hover:from-gold/25"><span><b class="block text-gold-light">جزئیات بیشتر پکیج</b><span class="text-xs text-muted">سهمیه‌ی ماه، اصلاحات، فیلم‌برداری بعدی و قوانین پکیج را ببینید</span></span><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/50 text-gold">${chev("l")}</span></button>`;
+  return `<div class="grid gap-5 md:grid-cols-2">${todayBox}${repBox}</div><div class="mt-5">${more}</div>`;
 }
