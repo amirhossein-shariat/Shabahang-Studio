@@ -8,7 +8,7 @@
 import type { ContentModel } from "@/data/content-model";
 import type { Role, Session } from "./demo";
 import { toJalali, jMonthLen, weekCol, MONTHS, WEEKDAYS } from "./jalali";
-import { igSeed, igMigrate, igPopup, igLink, igSeedStaffNotes, igStaffDash, igClients, igClientView, igAwaitCard, igNavBadge, igClick, igField, igBindTabs, igPack, igDashBoxes, type IgData, type IgState, type IgCtx } from "./ig";
+import { igSeed, igMigrate, igPopup, igLink, igPending, igSeedStaffNotes, igStaffDash, igClients, igClientView, igAwaitCard, igNavBadge, igClick, igField, igBindTabs, igPack, igDashBoxes, type IgData, type IgState, type IgCtx } from "./ig";
 
 export type ServiceOpt = { id: string; name: string; line: string };
 type Opts = { session: Session; services: ServiceOpt[]; siteHref: string; onLogout: () => void; mountInvoices?: (el: HTMLElement) => () => void; mountPages?: (el: HTMLElement, model: ContentModel, o: { siteHref: (path: string) => string; audit?: (act: string, target: string) => void }) => () => void; cms?: ContentModel; pageHref?: (path: string) => string };
@@ -31,7 +31,7 @@ type Account = { id: string; label: string; holder: string; bank: string; card: 
 type Msg = { from: Party; t: string; at: string; file?: string; seen?: boolean };
 type Thread = { id: string; a: Party; b: Party; msgs: Msg[]; unread: Record<Party, number> };
 type User = { id: string; name: string; email: string; role: Role; st: "pending" | "active" | "disabled"; emailOk: boolean };
-type Note = { id: string; t: string; d: string; read: boolean; link?: string };
+type Note = { id: string; t: string; d: string; read: boolean; link?: string; sticky?: boolean };
 type Audit = { at: string; who: string; act: string; target: string };
 type Data = {
   projects: Project[]; invoices: Invoice[]; accounts: Account[]; defaultAccount: string; threads: Thread[]; users: User[];
@@ -218,13 +218,14 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
   const S = { anim: false, drawerAnim: false, menu: false, fresh: [] as string[], view: "dash", pid: "", tid: "", mtab: "staff", cy: today.jy, cm: today.jm, day: 0, editFor: "", rejectFor: "", star: 0, tour: -1, payFor: "", payMethod: "", invView: "", ig: { cid: "", tab: "sum", item: "", cy: today.jy, cm: today.jm, day: 0, filter: "all", chat: "client", trash: false, reqFor: "", ctab: "sum", ed: false, pop: null as null | { t: string; link: string } } as IgState };
   const save = () => { try { sessionStorage.setItem(DATA_KEY, JSON.stringify(D)); } catch { /* demo keeps working without saving */ } };
   const audit = (act: string, target: string) => { D.audit.unshift({ at: nowStr(), who: o.session.name, act, target }); };
-  const notify = (to: "client" | "ceo" | "staff", t: string, link?: string) => { D.notes[to].unshift({ id: "n" + Date.now() + Math.random().toString(36).slice(2, 5), t, d: "هم‌اکنون", read: false, link }); };
+  const notify = (to: "client" | "ceo" | "staff", t: string, link?: string, sticky?: boolean) => { D.notes[to].unshift({ id: "n" + Date.now() + Math.random().toString(36).slice(2, 5), t, d: "هم‌اکنون", read: false, link, sticky }); };
   if (role === "client") { try { if (!localStorage.getItem(TOUR_KEY)) S.tour = -2; } catch { /* no tour memory */ } }
 
   const myNotes = () => (isCeo ? D.notes.ceo : isStaff ? D.notes.staff : D.notes.client);
   const myThreads = () => D.threads.filter((t) => t.a === me || t.b === me);
   const unreadMsgs = () => myThreads().reduce((n, t) => n + t.unread[me], 0);
-  const unreadNotes = () => myNotes().filter((n) => !n.read).length;
+  const pendingNote = (n: Note) => !!n.sticky && !!n.link && role === "client" && igPending(igc(), n.link);
+  const unreadNotes = () => myNotes().filter((n) => !n.read || pendingNote(n)).length;
   const allUnits = () => D.invoices.flatMap((i) => i.units.map((u) => ({ u, i })));
   const acc = (id: string) => D.accounts.find((a) => a.id === id) ?? D.accounts[0];
   const invTotal = (i: Invoice) => i.lines.reduce((n, l) => n + l.amt, 0);
@@ -433,7 +434,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
 
   function notes() {
     const ns = myNotes();
-    return head("اعلان‌ها") + `<div class="grid gap-2">${ns.length ? ns.map((n) => `<button data-act="read" data-id="${n.id}" class="${card} flex items-center justify-between gap-3 text-start text-sm ${S.fresh.includes(n.id) ? "border-gold/40" : "opacity-60"}"><span>${esc(n.t)}</span><span class="shrink-0 text-xs text-muted">${esc(n.d)}</span></button>`).join("") : empty("اعلانی نیست.")}</div>`;
+    return head("اعلان‌ها") + `<div class="grid gap-2">${ns.length ? ns.map((n) => `<button data-act="read" data-id="${n.id}" class="${card} flex items-center justify-between gap-3 text-start text-sm ${S.fresh.includes(n.id) || pendingNote(n) ? "border-gold/40" : "opacity-60"}"><span>${esc(n.t)}${pendingNote(n) ? `<b class="mt-1 block text-[11px] text-gold">منتظر تعیین تکلیف شما</b>` : ""}</span><span class="shrink-0 text-xs text-muted">${esc(n.d)}</span></button>`).join("") : empty("اعلانی نیست.")}</div>`;
   }
 
   function account() {
