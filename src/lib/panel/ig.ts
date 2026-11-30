@@ -7,7 +7,7 @@
  * as «خارج از سقف پکیج». Special («تخصصی») and offer («قیمت/پیشنهاد») content can never become ready without the customer's
  * approval of the final version. Everything is soft-deleted and logged (history of the content + the panel audit log).
  */
-import { toJalali, jMonthLen, weekCol, MONTHS, WEEKDAYS } from "./jalali";
+import { toJalali, toGregorian, jMonthLen, weekCol, MONTHS, WEEKDAYS } from "./jalali";
 
 /* ---------- types ---------- */
 export type IgStatus = "draft" | "review" | "revision" | "approved" | "ready" | "published";
@@ -109,8 +109,7 @@ const empty = (t: string) => `<p class="rounded-xl border border-dashed border-w
 const bar = (pct: number) => `<div class="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"><div class="pn-grow h-full rounded-full bg-gradient-to-l from-gold to-amber" style="width:${Math.min(100, Math.round(pct))}%"></div></div>`;
 const back = (act: string, label: string) => `<button data-act="${act}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted transition hover:text-gold">‹ ${label}</button>`;
 const topic = (it: IgItem) => { const m = it.title.split(/\s[—–-]\s/); const s = (m.length > 1 ? m.slice(1).join(" — ") : it.title).trim(); return s; };
-/** Short, meaningful name for the calendar: «ریلز: پشت صحنه» (never a bare code) */
-const shortTitle = (it: IgItem) => { const k = KIND[it.kind].fa; const s = topic(it); return s.startsWith(k) ? s : `${k}: ${s}`; };
+const KIND_SHORT: Record<IgKind, string> = { reel: "ریلز", post: "پست", carousel: "کروسل", story: "استوری", motion: "موشن" };
 const stats0 = (): Stats => ({ views: 0, saves: 0, shares: 0, follows: 0 });
 
 /* ---------- demo data ---------- */
@@ -187,8 +186,10 @@ function quotaHtml(cl: IgClient, y: number, m: number, clientView: boolean): str
   }).join("");
   return `<div class="${box}"><h2 class="font-black">سهمیه‌ی ${MONTHS[m - 1]}</h2><p class="mt-1 text-xs text-muted">${PLAN_FA[cl.plan]} · ${clientView ? "هر عدد یعنی چند مورد از سهمیه‌ی این ماه ثبت شده است" : "شامل پیش‌نویس‌ها"}</p><div class="mt-4 grid gap-3">${rows}</div></div>`;
 }
+const chev = (d: "l" | "r") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="${d === "l" ? "m15 18-6-6 6-6" : "m9 18 6-6-6-6"}"/></svg>`;
 function monthNav(c: IgCtx): string {
-  return `<div class="flex items-center gap-2"><button data-act="igcal" data-d="1" class="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 transition hover:border-gold hover:text-gold" aria-label="ماه بعد">›</button><span class="min-w-28 text-center text-sm font-bold">${MONTHS[c.S.cm - 1]} ${nf.format(c.S.cy).replace(/٬/g, "")}</span><button data-act="igcal" data-d="-1" class="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 transition hover:border-gold hover:text-gold" aria-label="ماه قبل">‹</button></div>`;
+  const b = "flex h-9 w-9 items-center justify-center rounded-full border border-white/15 transition hover:border-gold hover:text-gold";
+  return `<div class="flex items-center gap-2"><button data-act="igcal" data-d="1" class="${b}" aria-label="ماه بعد">${chev("l")}</button><span class="min-w-28 text-center text-sm font-bold">${MONTHS[c.S.cm - 1]} ${nf.format(c.S.cy).replace(/٬/g, "")}</span><button data-act="igcal" data-d="-1" class="${b}" aria-label="ماه قبل">${chev("r")}</button></div>`;
 }
 function calendar(c: IgCtx, cl: IgClient, staff: boolean): string {
   const { cy, cm, day } = c.S; const len = jMonthLen(cy, cm), off = weekCol(cy, cm, 1); const t = toJalali(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate());
@@ -199,10 +200,10 @@ function calendar(c: IgCtx, cl: IgClient, staff: boolean): string {
     const sel = day === d, isT = t.jy === cy && t.jm === cm && t.jd === d;
     const dom = ORDER.find((s) => its.some((i) => i.st === s));
     const dots = its.slice(0, 5).map((i) => `<i class="h-1.5 w-1.5 rounded-full ${ST_DOT[i.st]} ${i.st === "review" && !staff ? "motion-safe:animate-pulse" : ""}"></i>`).join("");
-    const names = its.slice(0, 2).map((i) => `<span class="hidden w-full items-center gap-1 truncate text-start text-[10px] leading-4 text-text/80 sm:flex"><i class="h-1.5 w-1.5 shrink-0 rounded-full ${ST_DOT[i.st]}"></i><span class="truncate">${esc(shortTitle(i))}</span></span>`).join("");
-    const more = its.length > 2 ? `<span class="hidden text-[10px] text-muted sm:block">+${nf.format(its.length - 2)} مورد دیگر</span>` : "";
+    const names = its.slice(0, 2).map((i) => `<span class="hidden w-full items-center gap-1 text-start text-[11px] leading-4 text-text/85 sm:flex"><i class="h-1.5 w-1.5 shrink-0 rounded-full ${ST_DOT[i.st]}"></i>${KIND_SHORT[i.kind]}</span>`).join("");
+    const more = its.length > 2 ? `<span class="hidden text-[10px] text-muted sm:block">+${nf.format(its.length - 2)} دیگر</span>` : "";
     const cls = dom ? ST_CELL[dom] : "border-white/5 bg-white/[0.02] hover:border-white/20";
-    cells.push(`<button data-act="igday" data-d="${d}" aria-pressed="${sel}" class="relative flex min-h-14 flex-col items-center gap-1 overflow-hidden rounded-xl border p-1 text-xs transition duration-200 hover:scale-[1.03] sm:min-h-24 sm:items-start sm:p-2 ${cls} ${sel ? "ring-2 ring-gold" : ""}"><span class="flex w-full items-center justify-between"><span class="${isT ? "flex h-6 w-6 items-center justify-center rounded-full bg-gold font-black text-midnight" : "font-bold"}">${nf.format(d)}</span>${dom === "published" ? `<span class="hidden text-[11px] text-emerald-400 sm:block" aria-label="منتشر شد">✓</span>` : its.length ? `<span class="hidden rounded-full bg-black/30 px-1.5 text-[10px] text-muted sm:block">${nf.format(its.length)}</span>` : ""}</span><span class="flex flex-wrap justify-center gap-0.5 sm:hidden">${dots}</span>${names}${more}</button>`);
+    cells.push(`<button data-act="igday" data-d="${d}" aria-pressed="${sel}" class="relative flex min-h-14 flex-col items-center gap-1 overflow-hidden rounded-xl border p-1 text-xs transition duration-200 hover:scale-[1.03] sm:min-h-24 sm:items-start sm:p-2 ${cls} ${sel ? "ring-2 ring-gold" : ""}"><span class="flex w-full items-center justify-between"><span class="${isT ? "flex h-6 w-6 items-center justify-center rounded-full bg-gold font-black text-midnight" : "font-bold"}">${nf.format(d)}</span>${dom === "published" ? `<span class="hidden text-[11px] text-emerald-400 sm:block" aria-label="منتشر شد">✓</span>` : its.length ? `<span class="hidden rounded-full bg-black/30 px-1.5 text-[10px] text-muted sm:block">${nf.format(its.length)}</span>` : ""}</span><span class="mt-auto flex w-full flex-wrap items-end justify-center gap-0.5 pb-0.5 sm:hidden">${dots}</span>${names}${more}</button>`);
   }
   const its = day ? src.filter((i) => i.date === keyOf(cy, cm, day)) : [];
   const staffCard = (i: IgItem) => `<button data-act="igitem" data-id="${i.id}" class="flex w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-start text-sm transition hover:scale-[1.01] hover:border-gold/50"><span class="min-w-0"><span class="block text-[11px] text-gold" dir="ltr">${esc(i.code)} · ${KIND[i.kind].fa}</span><span class="block truncate font-bold">${esc(i.title)}</span></span><span class="flex shrink-0 flex-wrap items-center gap-1.5">${tagChips(i)}${chip(i.st, false)}</span></button>`;
@@ -212,8 +213,15 @@ function calendar(c: IgCtx, cl: IgClient, staff: boolean): string {
   const legend = (ORDER.filter((s) => staff || s !== "draft")).map((s) => `<span class="inline-flex items-center gap-1.5"><i class="h-2 w-2 rounded-full ${ST_DOT[s]}"></i>${(staff ? ST_FA : ST_CLIENT)[s]}</span>`).join("");
   return `<div class="${box}"><div class="flex flex-wrap items-center justify-between gap-3"><h3 class="font-black">تقویم محتوایی</h3>${monthNav(c)}</div><div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">${legend}</div><div class="mt-4 grid grid-cols-7 gap-1 text-center text-[11px] text-muted sm:gap-1.5">${WEEKDAYS.map((w) => `<div class="pb-1 font-bold">${w}</div>`).join("")}${cells.join("")}</div>${detail}</div>`;
 }
+const TAB_IC: Record<string, string> = {
+  setup: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z",
+  strategy: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12ZM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
+  cal: "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z",
+  rep: "M3 3v18h18M7 14l4-4 3 3 5-6",
+  pack: "m7.5 4.3 9 5.2M21 8v8a2 2 0 0 1-1 1.7l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 16V8a2 2 0 0 1 1-1.7l7-4a2 2 0 0 1 2 0l7 4A2 2 0 0 1 21 8ZM3.3 7 12 12l8.7-5M12 22V12",
+};
 function tabsBar(tabs: [string, string][], cur: string, act: string): string {
-  return `<div class="chip-row mb-5 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="بخش‌ها">${tabs.map(([k, t]) => `<button aria-pressed="${k === cur}" data-act="${act}" data-id="${k}" class="shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm transition ${k === cur ? "border-gold bg-gold/15 font-bold text-gold-light" : "border-white/15 text-muted hover:border-gold/50 hover:text-text"}">${t}</button>`).join("")}</div>`;
+  return `<div class="mb-6 flex overflow-x-auto border-b border-white/10" role="group" aria-label="بخش‌ها">${tabs.map(([k, tt]) => { const on = k === cur; return `<button aria-pressed="${on}" data-act="${act}" data-id="${k}" class="group relative flex shrink-0 items-center gap-2 whitespace-nowrap px-4 py-3.5 text-sm transition-colors ${on ? "font-black text-gold-light" : "text-muted hover:text-text"}">${TAB_IC[k] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px] ${on ? "text-gold" : ""}" aria-hidden="true"><path d="${TAB_IC[k]}"/></svg>` : ""}${tt}<span aria-hidden="true" class="absolute inset-x-3 bottom-[-1px] h-0.5 rounded-full transition-all duration-300 ${on ? "bg-gradient-to-l from-gold to-amber opacity-100 shadow-[0_0_12px_rgba(232,198,130,.7)]" : "bg-white/0 opacity-0 group-hover:bg-white/20 group-hover:opacity-100"}"></span></button>`; }).join("")}</div>`;
 }
 function chatBox(c: IgCtx, msgs: IgMsg[], key: string, mine: (m: IgMsg) => boolean, cap?: string): string {
   const b = msgs.map((m) => `<div class="flex ${mine(m) ? "justify-start" : "justify-end"}"><div class="max-w-[85%] rounded-2xl px-4 py-2 text-sm ${mine(m) ? "border border-gold/30 bg-gold/15" : "border border-white/10 bg-white/[0.06]"}"><p class="mb-0.5 text-[11px] font-bold ${m.from === "staff" ? "text-[#b8aeff]" : "text-text"}">${esc(m.who)}</p><p class="whitespace-pre-wrap">${esc(m.t)}</p>${m.file ? `<p class="mt-1 text-xs text-gold-light">📎 ${esc(m.file)}</p>` : ""}<p class="mt-1 text-[10px] text-muted">${esc(m.at)}</p></div></div>`).join("");
@@ -394,10 +402,37 @@ function itemBodyClient(c: IgCtx, cl: IgClient, it: IgItem): string {
   return `${rev}${decide}<div class="grid gap-4"><p class="text-xs font-bold text-gold">${STAGE_FA[s.stage]} (نسخه‌ی ارسال‌شده)</p>${line("سناریو", s.script)}${line("متن روی تصویر", s.overlay)}${line("کپشن", s.caption)}${line("هشتگ‌ها", s.hashtags)}${files.length ? `<div><p class="text-xs font-bold text-muted">فایل‌ها</p><div class="mt-1 grid gap-1">${files.map((f) => `<p class="rounded-lg bg-black/25 px-3 py-2 text-sm">📄 ${esc(f.name)}${f.final ? ' <span class="text-[11px] text-gold">نهایی</span>' : ""}</p>`).join("")}</div></div>` : ""}</div>${pub}<div><p class="mb-2 text-xs font-bold text-muted">روند این محتوا</p>${histHtml(it, true)}</div>`;
 }
 
+const PLAN_INFO: Record<IgClient["plan"], [string, string][]> = {
+  bronze: [["استراتژی و تقویم محتوایی", "تقویم ماهانه"], ["فیلم‌برداری", "ندارد (راهنمای فیلم‌برداری با موبایل)"], ["هایلایت و کاور", "۵ هایلایت (یک‌بار در شروع)"], ["پاسخ‌های آماده", "ندارد"], ["گزارش", "ماهانه (مکتوب)"]],
+  silver: [["استراتژی و تقویم محتوایی", "ماهانه + بازبینی هفتگی"], ["فیلم‌برداری", "۱ جلسه (تا ۴ ساعت) در محل کسب‌وکار شما"], ["هایلایت و کاور", "۵ هایلایت (بازبینی ماهانه)"], ["پاسخ‌های آماده", "تا ۱۵ پاسخ (یک‌بار در شروع)"], ["گزارش", "ماهانه + جلسه‌ی ۳۰ دقیقه‌ای"]],
+  gold: [["استراتژی و تقویم محتوایی", "ماهانه + تحلیل رقبا و ترند هفتگی"], ["فیلم‌برداری", "۲ جلسه (هر کدام تا ۴ ساعت) در محل کسب‌وکار شما"], ["هایلایت و کاور", "۸ هایلایت (به‌روزرسانی ماهانه)"], ["پاسخ‌های آماده", "تا ۲۵ پاسخ + به‌روزرسانی ماهانه"], ["گزارش", "هر ۲ هفته + جلسه‌ی ماهانه"]],
+};
+/** «جزئیات پکیج»: contract period, monthly quota and the rules that matter (revisions, extras, renewal) */
+function packTab(c: IgCtx, cl: IgClient): string {
+  const { cy, cm } = c.S; const s = parseKey(cl.startDate);
+  let em = s.m + cl.months, ey = s.y; while (em > 12) { em -= 12; ey++; }
+  const ed = Math.min(s.d, jMonthLen(ey, em)); const g1 = toGregorian(s.y, s.m, s.d), g2 = toGregorian(ey, em, ed);
+  const t0 = new Date(g1.gy, g1.gm - 1, g1.gd).getTime(), t1 = new Date(g2.gy, g2.gm - 1, g2.gd).getTime(), now = Date.now();
+  const total = Math.max(1, Math.round((t1 - t0) / 86400000)), left = Math.max(0, Math.ceil((t1 - now) / 86400000)), pct = Math.min(100, Math.max(0, ((total - left) / total) * 100));
+  const rows = (Object.keys(QUOTA_FA) as (keyof typeof QUOTA_FA)[]).filter((k) => PLAN_Q[cl.plan][k] > 0).map((k) => {
+    const cap = PLAN_Q[cl.plan][k], u = used(cl, k, cy, cm, true), p = Math.min(100, (u / cap) * 100);
+    return `<div class="rounded-xl border border-white/10 bg-white/[0.03] p-4"><div class="flex items-baseline justify-between gap-2"><span class="text-sm font-bold">${QUOTA_FA[k]}</span><span class="text-xs ${u > cap ? "text-red-300" : "text-muted"}"><b class="text-lg text-gold-light">${nf.format(u)}</b> از ${nf.format(cap)}</span></div>${bar(p)}<p class="mt-2 text-[11px] text-muted">${u >= cap ? (u > cap ? "از سقف گذشته؛ مورد اضافه جداگانه محاسبه می‌شود." : "سهمیه‌ی این ماه کامل شد.") : `${nf.format(cap - u)} مورد باقی مانده`}</p></div>`;
+  }).join("");
+  const mine = visible(cl); const used1 = mine.reduce((n, i) => n + i.rev.script + i.rev.final, 0), over = mine.filter((i) => i.over).length;
+  const info = PLAN_INFO[cl.plan].map(([k, v]) => `<div class="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm"><span class="mt-0.5 text-emerald-400">✓</span><span><b class="block text-xs text-muted">${k}</b>${v}</span></div>`).join("");
+  const rule = (ic: string, tt: string, tx: string) => `<div class="flex gap-3 rounded-xl bg-black/20 p-4 text-sm"><span class="text-lg">${ic}</span><span><b class="block">${tt}</b><span class="text-muted">${tx}</span></span></div>`;
+  return `<div class="grid gap-4">
+    <div class="${box} bg-gradient-to-l from-gold/10 to-transparent"><div class="flex flex-wrap items-start justify-between gap-3"><div><p class="text-xs font-bold tracking-normal text-gold">پکیج شما</p><h2 class="mt-1 text-2xl font-black">${PLAN_FA[cl.plan]} <span class="text-base font-normal text-muted">· ${nf.format(cl.months)} ماهه</span></h2></div><div class="text-end"><p class="text-3xl font-black text-gold-light">${nf.format(left)}</p><p class="text-xs text-muted">روز تا پایان قرارداد</p></div></div>${bar(pct)}<div class="mt-2 flex justify-between text-[11px] text-muted"><span>شروع: ${dayName(cl.startDate)}</span><span>پایان: ${nf.format(ed)} ${MONTHS[em - 1]} ${nf.format(ey).replace(/٬/g, "")}</span></div></div>
+    <div class="${box}"><h3 class="font-black">سهمیه‌ی ${MONTHS[cm - 1]}</h3><p class="mt-1 text-xs text-muted">هر عدد یعنی چند مورد از سهمیه‌ی این ماه برایتان ثبت شده است.</p><div class="mt-4 grid gap-3 sm:grid-cols-2">${rows}</div></div>
+    <div class="${box}"><h3 class="font-black">اصلاحات</h3><div class="mt-3 grid gap-3 sm:grid-cols-3"><div class="rounded-xl bg-black/20 p-4 text-center"><b class="text-2xl text-gold-light">${nf.format(FREE_REV)}</b><p class="mt-1 text-xs text-muted">نوبت رایگان برای هر مرحله (سناریو و نسخه‌ی نهایی)</p></div><div class="rounded-xl bg-black/20 p-4 text-center"><b class="text-2xl text-gold-light">${nf.format(used1)}</b><p class="mt-1 text-xs text-muted">نوبت اصلاحی که تاکنون خواسته‌اید</p></div><div class="rounded-xl bg-black/20 p-4 text-center"><b class="text-2xl ${over ? "text-red-300" : "text-gold-light"}">${nf.format(over)}</b><p class="mt-1 text-xs text-muted">محتوا با اصلاح خارج از سقف</p></div></div></div>
+    <div class="${box}"><h3 class="font-black">امکانات پکیج</h3><div class="mt-3 grid gap-2 sm:grid-cols-2">${info}</div></div>
+    <div class="${box}"><h3 class="font-black">نکته‌های مهم</h3><div class="mt-3 grid gap-2">${rule("🔁", "اصلاح محتوا", "برای هر محتوا و هر مرحله ۲ نوبت اصلاح رایگان است؛ نوبت سوم «خارج از سقف پکیج» ثبت می‌شود و مدیر اکانت هماهنگ می‌کند.")}${rule("➕", "محتوای بیشتر از سقف", "محتوای بیش از سقف پکیج، بودجه‌ی تبلیغات و فیلم‌برداری خارج از شهر جداگانه محاسبه می‌شود. هر کروسل ۳ تا ۶ اسلاید یک پست حساب می‌شود.")}${rule("💬", "کامنت و دایرکت", "پاسخ‌گویی به کامنت و دایرکت با خود کسب‌وکار است و جزو پکیج‌ها نیست؛ در نقره‌ای و طلایی پاسخ‌های آماده برای سؤالات پرتکرار تهیه می‌شود.")}${rule("✅", "محتوای حساس", "محتوای تخصصی یا دارای قیمت و پیشنهاد، بدون تأیید شما منتشر نمی‌شود.")}${rule("📅", "تمدید و لغو", "تمدید خودکار نیست؛ ۷ روز قبل از پایان دوره شرایط تمدید اعلام می‌شود. در قراردادهای ۳ و ۶ ماهه لغو با اطلاع کتبی ۳۰ روزه ممکن است.")}${rule("🏷️", "اعتبار قیمت", "قیمت‌ها تا پایان سال ۱۴۰۵ معتبر است.")}</div></div></div>`;
+}
+
 export function igClientView(c: IgCtx): string {
   const cl = clientOf(c);
   if (!cl) return head("اینستاگرام") + empty("پکیج اینستاگرام فعال ندارید.") + `<button data-act="order" data-id="پکیج اینستاگرام" class="${btn} mt-4">سفارش پکیج اینستاگرام</button>`;
-  const tabs: [string, string][] = [...(cl.ob.enabled ? [["setup", "راه‌اندازی"] as [string, string]] : []), ["strategy", "استراتژی"], ["cal", "تقویم محتوایی"], ["rep", "گزارش‌ها"]];
+  const tabs: [string, string][] = [...(cl.ob.enabled ? [["setup", "راه‌اندازی"] as [string, string]] : []), ["strategy", "استراتژی"], ["cal", "تقویم محتوایی"], ["rep", "گزارش‌ها"], ["pack", "جزئیات پکیج"]];
   const cur = tabs.some(([k]) => k === c.S.ctab) ? c.S.ctab : tabs[0][0];
   const { cy, cm } = c.S; let body = "";
   if (cur === "setup") {
@@ -413,7 +448,8 @@ export function igClientView(c: IgCtx): string {
     const sh = cl.shoots.filter((x) => !x.removed && x.shown && !x.done)[0];
     const q = (Object.keys(QUOTA_FA) as (keyof typeof QUOTA_FA)[]).filter((k) => PLAN_Q[cl.plan][k] > 0).map((k) => { const u = used(cl, k, cy, cm, true), cap = PLAN_Q[cl.plan][k]; return `<span class="rounded-full border px-3 py-1 text-xs ${u > cap ? "border-red-300/50 text-red-300" : "border-white/15 text-muted"}">${QUOTA_FA[k]} <b class="text-text">${nf.format(u)}</b> از ${nf.format(cap)}</span>`; }).join("");
     body = `<div class="mb-4 flex flex-wrap items-center gap-2"><span class="text-xs font-bold text-muted">سهمیه‌ی ${MONTHS[cm - 1]}:</span>${q}</div>${sh ? `<div class="mb-4 rounded-xl border border-gold/30 bg-gold/5 px-4 py-3 text-sm"><b class="text-gold-light">فیلم‌برداری بعدی:</b> ${dayName(sh.date)} · ساعت ${esc(sh.time)}<span class="block text-xs text-muted">آمادگی لازم: ${esc(sh.prep)}</span></div>` : ""}${calendar(c, cl, false)}`;
-  } else {
+  } else if (cur === "pack") body = packTab(c, cl);
+  else {
     const reps = cl.reports.filter((r) => !r.removed && r.sent);
     body = `<div class="grid gap-3">${reps.length ? reps.map((r) => { const open = c.S.item === `r:${r.id}`; return `<div class="rounded-2xl border bg-white/[0.04] transition-colors duration-300 ${open ? "border-gold/50" : "border-white/10 hover:border-gold/30"}">${accBtn(`r:${r.id}`, open, `<span><span class="block font-bold">${esc(r.period)}</span><span class="block text-[11px] text-muted">تاریخ گزارش: ${esc(r.date)}</span></span>`)}${accPanel(`r:${r.id}`, open, `<div class="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-2 text-center sm:grid-cols-4">${(["views", "saves", "shares", "follows"] as const).map((k) => `<span class="rounded-lg bg-black/25 p-2"><b class="block text-lg text-gold-light">${nf.format(r[k])}</b><span class="text-[11px] text-muted">${({ views: "بازدید", saves: "ذخیره", shares: "ارسال", follows: "فالو" })[k]}</span></span>`).join("")}</div>${r.note ? `<p class="whitespace-pre-wrap text-sm leading-7">${esc(r.note)}</p>` : ""}`)}</div>`; }).join("") : empty("هنوز گزارشی برای شما ارسال نشده است.")}</div>`;
   }
