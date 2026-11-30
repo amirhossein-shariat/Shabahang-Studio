@@ -8,7 +8,7 @@
 import type { ContentModel } from "@/data/content-model";
 import type { Role, Session } from "./demo";
 import { toJalali, jMonthLen, weekCol, MONTHS, WEEKDAYS } from "./jalali";
-import { igSeed, igSeedStaffNotes, igStaffDash, igClients, igClientView, igAwaitCard, igNavBadge, igClick, igField, igBindTabs, igPack, igDashBoxes, type IgData, type IgState, type IgCtx } from "./ig";
+import { igSeed, igMigrate, igSeedStaffNotes, igStaffDash, igClients, igClientView, igAwaitCard, igNavBadge, igClick, igField, igBindTabs, igPack, igDashBoxes, type IgData, type IgState, type IgCtx } from "./ig";
 
 export type ServiceOpt = { id: string; name: string; line: string };
 type Opts = { session: Session; services: ServiceOpt[]; siteHref: string; onLogout: () => void; mountInvoices?: (el: HTMLElement) => () => void; mountPages?: (el: HTMLElement, model: ContentModel, o: { siteHref: (path: string) => string; audit?: (act: string, target: string) => void }) => () => void; cms?: ContentModel; pageHref?: (path: string) => string };
@@ -212,6 +212,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
   const siteBase = o.siteHref;
   let D: Data;
   try { const raw = sessionStorage.getItem(DATA_KEY); D = raw ? (JSON.parse(raw) as Data) : seed(); } catch { D = seed(); }
+  igMigrate(D.ig);
   nav = isCeo ? CEO_NAV.filter(([k]) => role === "ceo" || (k !== "money" && k !== "invoices" && k !== "pages")) : isStaff ? STAFF_NAV : CLIENT_NAV;
   const today = toJalali(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate());
   const S = { anim: false, drawerAnim: false, menu: false, fresh: [] as string[], view: "dash", pid: "", tid: "", mtab: "staff", cy: today.jy, cm: today.jm, day: 0, editFor: "", rejectFor: "", star: 0, tour: -1, payFor: "", payMethod: "", invView: "", ig: { cid: "", tab: "sum", item: "", cy: today.jy, cm: today.jm, day: 0, filter: "all", chat: "client", trash: false, reqFor: "", ctab: "sum" } as IgState };
@@ -338,7 +339,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
     } else ts = myThreads();
     const t = ts.find((x) => x.id === S.tid) ?? ts[0];
     if (t && !monitor && (t.unread[me] || t.msgs.some((m) => m.from !== me && !m.seen))) { t.unread[me] = 0; t.msgs.forEach((m) => { if (m.from !== me) m.seen = true; }); save(); }
-    const label = (x: Thread) => (monitor ? `${person("client")} ⟷ ${person("staff")}` : person(other(x, me)));
+    const label = (x: Thread) => (monitor ? `${person("client")} ⟷ ${person("staff")}` : isStaff && other(x, me) === "client" ? esc(D.ig.clients[0]?.name ?? person("client")) : person(other(x, me)));
     const tabs = isCeo ? `<div class="mb-4 grid gap-1 rounded-2xl border border-white/10 bg-black/20 p-1 sm:grid-cols-3">${([["staff", "گفت‌وگو با مجریان"], ["client", "گفت‌وگو با کارفرمایان"], ["watch", "نظارت: مجریان و کارفرمایان"]] as const).map(([k, tt]) => `<button data-act="mtab" data-id="${k}" class="rounded-xl px-3 py-2 text-sm font-bold ${S.mtab === k ? "bg-gold/15 text-gold-light" : "text-muted"}">${tt}</button>`).join("")}</div>` : "";
     const sub = isCeo ? (S.mtab === "staff" ? "چت‌های شما با مجریان" : S.mtab === "client" ? "پیام‌های شما با کارفرمایان" : "همه‌ی گفت‌وگوهای بین مجریان و کارفرمایان (فقط خواندنی)") : "";
     if (!t) return head("پیام‌ها", sub) + tabs + empty("گفت‌وگویی وجود ندارد.");
