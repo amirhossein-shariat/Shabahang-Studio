@@ -145,7 +145,7 @@ function seed(): Data {
   };
 }
 
-const CLIENT_NAV: [string, string][] = [["dash", "پیشخوان"], ["projects", "پروژه‌ها"], ["ig", "اینستاگرام"], ["messages", "پیام‌ها"], ["files", "فایل‌ها"], ["finance", "امور مالی"], ["order", "سفارش جدید"], ["notes", "اعلان‌ها"], ["account", "حساب کاربری"]];
+const CLIENT_NAV: [string, string][] = [["dash", "پیشخوان"], ["messages", "پیام‌ها"], ["finance", "امور مالی"], ["notes", "اعلان‌ها"], ["account", "حساب کاربری"]];
 const STAFF_NAV: [string, string][] = [["dash", "کارتابل"], ["clients", "مشتریان من"], ["messages", "پیام‌ها"], ["notes", "اعلان‌ها"], ["account", "حساب کاربری"]];
 const CEO_NAV: [string, string][] = [["dash", "پیشخوان"], ["users", "کاربران و حساب‌ها"], ["invoices", "فاکتورها"], ["pages", "مدیریت صفحات"], ["receipts", "رسیدها و پرداخت‌ها"], ["accounts", "کارت‌ها و حساب‌های بانکی"], ["projects", "پروژه‌ها"], ["messages", "پیام‌ها"], ["notes", "اعلان‌ها"], ["audit", "لاگ ممیزی"], ["money", "امور مالی"], ["account", "حساب کاربری"]];
 const ROLE_FA: Record<Role, string> = { client: "مشتری", staff: "مجری", admin: "ادمین", ceo: "مدیرعامل" };
@@ -210,7 +210,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
   const siteBase = o.siteHref;
   let D: Data;
   try { const raw = sessionStorage.getItem(DATA_KEY); D = raw ? (JSON.parse(raw) as Data) : seed(); } catch { D = seed(); }
-  nav = isCeo ? CEO_NAV.filter(([k]) => role === "ceo" || (k !== "money" && k !== "invoices" && k !== "pages")) : isStaff ? STAFF_NAV : CLIENT_NAV.filter(([k]) => k !== "ig" || D.ig.clients.some((x) => x.userId === o.session.id));
+  nav = isCeo ? CEO_NAV.filter(([k]) => role === "ceo" || (k !== "money" && k !== "invoices" && k !== "pages")) : isStaff ? STAFF_NAV : CLIENT_NAV;
   const today = toJalali(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate());
   const S = { anim: false, drawerAnim: false, menu: false, fresh: [] as string[], view: "dash", pid: "", tid: "", mtab: "staff", cy: today.jy, cm: today.jm, day: 0, editFor: "", rejectFor: "", star: 0, tour: -1, payFor: "", payMethod: "", invView: "", ig: { cid: "", tab: "sum", item: "", cy: today.jy, cm: today.jm, day: 0, filter: "all", chat: "client", trash: false, reqFor: "", ctab: "sum" } as IgState };
   const save = () => { try { sessionStorage.setItem(DATA_KEY, JSON.stringify(D)); } catch { /* demo keeps working without saving */ } };
@@ -261,7 +261,7 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
       <div class="${card}"><h2 class="font-black">پرداخت بعدی</h2>
         ${nextPay ? `<p class="mt-3 text-sm">${esc(nextPay.u.label)} — ${esc(nextPay.i.title)}</p><p class="mt-1 text-2xl font-black text-gold-light">${nf.format(nextPay.u.amount)} <span class="text-sm font-normal text-muted">میلیون تومان</span></p><p class="mt-1 text-xs text-muted">سررسید: ${esc(nextPay.u.due)}</p><button data-act="go" data-v="finance" class="${btn} mt-4">رفتن به امور مالی</button>` : `<div class="mt-3">${empty("پرداخت بازی ندارید.")}</div>`}</div>
       <div class="${card}"><h2 class="font-black">میانبرها</h2><div class="mt-3 grid grid-cols-2 gap-2 text-sm">
-        ${([["order", "سفارش جدید"], ["files", "فایل‌ها"], ["messages", "پیام به مجری"], ["finance", "امور مالی"]] as const).map(([v, l]) => `<button data-act="go" data-v="${v}" class="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-3 text-start transition hover:border-gold/50"><span class="text-gold">${ic(v)}</span>${l}</button>`).join("")}</div></div>
+        ${([["order", "سفارش جدید"], ["notes", "اعلان‌ها"], ["messages", "پیام به مجری"], ["finance", "امور مالی"]] as const).map(([v, l]) => `<button data-act="go" data-v="${v}" class="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-3 text-start transition hover:border-gold/50"><span class="text-gold">${ic(v)}</span>${l}</button>`).join("")}</div></div>
     </div>`;
   }
 
@@ -503,10 +503,20 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
   let built = "";
   let navReady = false;
   const navBadge = (k: string) => (k === "ig" || k === "clients" ? igNavBadge(igc(), k) : k === "messages" ? unreadMsgs() : k === "notes" ? unreadNotes() : k === "users" ? D.users.filter((u) => u.st === "pending").length : k === "receipts" ? allUnits().filter(({ u }) => u.st === "pending").length : 0);
-  const navItems = () => nav.map(([k, t]) => {
+  const navBtn = ([k, t]: [string, string]) => {
     const on = S.view === k;
     return `<button data-act="go" data-v="${k}" ${on ? 'aria-current="page"' : ""} class="relative z-[1] flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm ${on ? "font-black text-gold-light" : "text-muted hover:text-text"}">${ic(k, on && S.anim ? "pn-ic-pop" : "")}<span class="flex-1 text-start">${t}</span>${badge(navBadge(k), S.anim)}</button>`;
-  }).join("");
+  };
+  /** Customer menu: the last block is the heading «پروژه‌ها» (not a tab) with the customer's projects under it and «سفارش جدید» always last */
+  const projectSubs = (): string => {
+    const hasIg = D.ig.clients.some((x) => x.userId === o.session.id);
+    const sub = (k: string, pid: string, text: string, on: boolean, bd: number) => `<button data-act="go" data-v="${k}" ${pid ? `data-id="${pid}"` : ""} ${on ? 'aria-current="page"' : ""} class="relative z-[1] flex w-full items-center gap-3 rounded-xl py-2.5 ps-9 pe-4 text-[13px] ${on ? "font-black text-gold-light" : "text-muted hover:text-text"}"><i aria-hidden="true" class="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-60"></i><span class="flex-1 text-start">${text}</span>${badge(bd, S.anim)}</button>`;
+    const rows = D.projects.map((p) => (hasIg && p.service === "شبکه‌های اجتماعی و محتوا"
+      ? sub("ig", "", "پکیج اینستاگرام", S.view === "ig", navBadge("ig"))
+      : sub("projects", p.id, esc(p.title), S.view === "projects" && S.pid === p.id, 0))).join("");
+    return `<p data-v="projects" class="relative z-[1] px-4 pb-1 pt-5 text-[11px] font-black text-muted">پروژه‌ها</p>${rows}${sub("order", "", "سفارش جدید", S.view === "order", 0)}`;
+  };
+  const navItems = () => nav.map(navBtn).join("") + (!isCeo && !isStaff ? projectSubs() : "");
   const brandHtml = (closeBtn: boolean) => `<div class="flex items-start justify-between gap-3"><div><p class="text-lg font-black"><span class="gold-text">شباهنگ</span></p><p class="mt-1 text-xs text-muted">${esc(o.session.name)} · ${ROLE_FA[role]}</p></div>${closeBtn ? `<button data-act="menu" aria-label="بستن منو" class="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-muted">${I_X}</button>` : ""}</div>`;
   /* the gold pill lives outside the re-rendered items, so it can glide from tab to tab */
   const navShell = `<nav aria-label="پنل" class="mt-4 flex-1 overflow-y-auto"><div class="relative"><i data-pill aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-11 rounded-xl border border-gold/50 bg-gradient-to-l from-gold/25 to-gold/5 opacity-0 shadow-[0_0_22px_-8px_rgba(232,198,130,.7)] transition-[top,height,opacity] duration-[450ms] ease-[cubic-bezier(.34,1.3,.64,1)]"><b class="absolute inset-y-2.5 start-0 w-1 rounded-full bg-gold"></b></i><div data-slot="items" class="relative space-y-1"></div></div></nav>`;
@@ -616,7 +626,8 @@ export function mountPanel(root: HTMLElement, o: Opts): () => void {
     }
   }
 
-  const igc = (): IgCtx => ({ D: D.ig, drafts: D.drafts, role: isStaff ? "staff" : "client", name: o.session.name, userId: o.session.id, S: S.ig, root, save, audit, notify, toast, render, go: (v) => go(v) });
+  const t2 = () => D.threads.find((x) => x.id === "t2");
+  const igc = (): IgCtx => ({ main: { msgs: () => (t2()?.msgs ?? []).map((m) => ({ from: m.from, t: m.t, at: m.at, file: m.file })), send: (text, file) => { const th = t2(); if (!th) return; th.msgs.push({ from: me, t: text, at: nowStr(), file }); th.unread[other(th, me)]++; save(); }, unread: () => t2()?.unread.staff ?? 0, read: () => { const th = t2(); if (th) { th.unread.staff = 0; save(); } } }, D: D.ig, drafts: D.drafts, role: isStaff ? "staff" : "client", name: o.session.name, userId: o.session.id, S: S.ig, root, save, audit, notify, toast, render, go: (v) => go(v) });
 
   function onClick(e: Event) {
     const el = (e.target as Element).closest<HTMLElement>("[data-act]");
