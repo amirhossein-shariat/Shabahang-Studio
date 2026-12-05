@@ -7,7 +7,7 @@
  * It runs in the Next.js app (via <Enhance />) and in the static preview, so it uses no framework.
  */
 const PREFILL_KEY = "sh-prefill";
-const ENH_TOPIC: Record<string, string[]> = { it: ["IT"], web: ["سایت", "Web"], growth: ["شبکه", "Social"], brand: ["برند", "Brand"], product: ["محصول", "Product"] };
+const ENH_TOPIC: Record<string, string[]> = { it: ["IT"], website: ["سایت", "Web"], app: ["اپ", "App"], growth: ["شبکه", "Social"], brand: ["برند", "Brand"], product: ["محصول", "Product"] };
 
 type EnhWindow = Window & { __shEnh?: boolean };
 

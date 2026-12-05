@@ -1,6 +1,6 @@
 import { PHONE, EMAIL } from "@/dictionaries";
 import { PILLARS } from "@/data/services";
-import { INSTAGRAM_PACKAGES as P, priceFor } from "@/data/packages";
+import { INSTAGRAM_PACKAGES as P, WEBSITE_BUILD_PACKAGES as WB, WEBSITE_SUPPORT_PACKAGES as WS, priceFor } from "@/data/packages";
 import { FAQ } from "@/data/faq";
 import { CONTENT_UPDATED, PAGE_SEO, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/data/seo";
 
@@ -24,7 +24,10 @@ export function buildLlms(full: boolean): string {
   L.push("| Plan | " + P.durations.map((d) => `${d.label.en} (${d.discountPercent}% off)`).join(" | ") + " |", "|---|" + P.durations.map(() => "---|").join(""));
   for (const pl of P.plans) L.push(`| ${pl.name.en} / ${pl.name.fa} | ` + P.durations.map((d) => nf(priceFor(pl, d).total)).join(" | ") + " |");
   L.push("", `Setup fee / هزینه‌ی راه‌اندازی: ${nf(P.terms.setupAmount)} toman, one-time; free on a 6-month contract.`, "");
+  L.push("## Website design packages / پکیج‌های طراحی سایت", "");
+  L.push("Build (one-time fixed price, toman) / ساخت (مبلغ کل پروژه): " + WB.plans.map((pl) => `${pl.name.en} / ${pl.name.fa} ${nf(pl.basePrice)}`).join(" · "), "Support (monthly base price, toman; 3 and 6 month contracts get 6% and 12% off) / پشتیبانی (قیمت پایه‌ی ماهانه): " + WS.plans.map((pl) => `${pl.name.en} / ${pl.name.fa} ${nf(pl.basePrice)}`).join(" · "), `Prices valid until the end of 1405 (2027-03-20). Details: ${SITE_URL}/fa/services/website`, "");
   if (full) {
+    for (const [C, nm] of [[WB, "Website build / ساخت سایت"], [WS, "Website support / پشتیبانی سایت"]] as const) { L.push(`### ${nm}`, ""); for (const pl of C.plans) { L.push(`**${pl.name.en} / ${pl.name.fa}**:`); for (const f of pl.features) L.push(`- ${f.label.en} / ${f.label.fa}: ${f.off ? "not included / " : ""}${f.value.en} / ${f.value.fa}`); L.push(""); } }
     L.push("### What each plan includes / امکانات هر پکیج", "");
     for (const pl of P.plans) { L.push(`**${pl.name.en} / ${pl.name.fa}** (base ${nf(pl.basePrice)} toman per month):`); for (const f of pl.features) L.push(`- ${f.label.en} / ${f.label.fa}: ${f.off ? "not included / " : ""}${f.value.en} / ${f.value.fa}`); L.push(""); }
     L.push("### Terms / شرایط", "");

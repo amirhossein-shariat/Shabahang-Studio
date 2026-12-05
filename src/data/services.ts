@@ -7,7 +7,7 @@ import type { IconName } from "@/components/ServiceIcon";
 
 export type L = { fa: string; en: string };
 export type Sub = { icon: IconName; name: L; text: L };
-export type PillarId = "brand" | "web" | "growth" | "it" | "product";
+export type PillarId = "brand" | "website" | "app" | "growth" | "it" | "product";
 export type Pillar = {
   id: PillarId;
   enabled: boolean;
@@ -40,17 +40,29 @@ export const PILLARS: Pillar[] = [
     ],
   },
   {
-    id: "web", enabled: true, icon: "globe",
-    name: { fa: "طراحی سایت و اپلیکیشن", en: "Web & App Development" },
+    id: "website", enabled: true, icon: "globe",
+    name: { fa: "طراحی سایت", en: "Website Design" },
     line: { fa: "آنلاین شو", en: "Get online." },
-    summary: { fa: "سایت معرفی، فروشگاهی و پنل سفارشی، با ۳ ماه پشتیبانی رایگان.", en: "Company sites, online stores and custom panels, with 3 months of free support." },
-    model: { fa: "پروژه‌ای + ۳ ماه پشتیبانی رایگان", en: "Project + 3 months of free support" },
-    intro: { fa: "قیمت بر اساس نوع کار تعیین می‌شود. بعد از تحویل، ۳ ماه پشتیبانی رایگان در قیمت پروژه است.", en: "Priced by the type of work. After handover, 3 months of free support are included in the project price." },
+    summary: { fa: "ساخت سایت با پکیج‌های قیمت ثابت و پشتیبانی ماهانه‌ی سایت.", en: "Website build in fixed-price packages, plus monthly website support." },
+    model: { fa: "پکیج قیمت ثابت + پشتیبانی ماهانه", en: "Fixed-price package + monthly support" },
+    intro: { fa: "دو راه: ساخت سایت جدید با قیمت ثابت، یا پشتیبانی ماهانه برای سایتی که دارید. هر کدام را انتخاب کنید تا پکیج‌هایش را ببینید.", en: "Two ways in: build a new website at a fixed price, or get monthly support for the site you already have. Pick one to see its packages." },
     subs: [
       s("globe", "سایت معرفی و شرکتی", "Company & presentation sites", "سایت برای معرفی کسب‌وکار، خدمات و راه‌های ارتباطی.", "A site that presents your business, services and contact options."),
-      s("bag", "سایت فروشگاهی", "Online stores", "فروش آنلاین محصولات با سبد خرید و پرداخت.", "Selling products online with a cart and payments."),
-      s("layers", "اپ و پنل سفارشی", "Custom apps & panels", "نرم‌افزار و پنل مدیریتی مطابق فرایند کار شما.", "Software and admin panels built around how you work."),
-      s("headset", "پشتیبانی بعد از تحویل", "Support after launch", "۳ ماه رایگان؛ بعد از آن پشتیبانی ماهانه‌ی پایه یا حرفه‌ای.", "3 months free; after that a monthly Basic or Pro plan."),
+      s("bag", "سایت فروشگاهی و رزرو آنلاین", "Online stores & booking", "فروش آنلاین محصولات با سبد خرید و پرداخت، یا نوبت‌دهی آنلاین.", "Selling products online with a cart and payments, or online appointment booking."),
+      s("layers", "پنل مدیریت اختصاصی", "Custom admin panel", "ویرایش محتوا، محصولات و سفارش‌ها بدون نیاز به برنامه‌نویس.", "Edit content, products and orders without needing a developer."),
+      s("headset", "پشتیبانی سایت", "Website support", "نگهداری، امنیت، بکاپ و به‌روزرسانی ماهانه با پکیج‌های برنزی، نقره‌ای و طلایی.", "Upkeep, security, backups and monthly updates in Bronze, Silver and Gold packages."),
+    ],
+  },
+  {
+    id: "app", enabled: true, icon: "layers",
+    name: { fa: "طراحی اپلیکیشن", en: "App Design" },
+    line: { fa: "اپ مخصوص کسب‌وکار تو", en: "An app made for your business." },
+    summary: { fa: "اپلیکیشن و پنل سفارشی مطابق فرایند کار شما؛ قیمت پس از مشاوره‌ی رایگان.", en: "Custom apps and panels built around how you work; priced after a free consultation." },
+    model: { fa: "پروژه‌ای", en: "Project" },
+    intro: { fa: "اپلیکیشن و پنل مدیریتی مطابق فرایند کار شما. ساخت و پشتیبانی را از همین‌جا ببینید و برای قیمت، مشاوره‌ی رایگان بگیرید.", en: "Apps and admin panels built around how you work. See build and support below and get a free consultation for the price." },
+    subs: [
+      s("layers", "اپلیکیشن سفارشی", "Custom apps", "نرم‌افزار و اپلیکیشن مطابق فرایند کار شما.", "Software and apps built around how you work."),
+      s("grid", "پنل مدیریتی سفارشی", "Custom admin panels", "پنل مدیریتی مطابق فرایند کار شما.", "Admin panels built around how you work."),
     ],
   },
   {

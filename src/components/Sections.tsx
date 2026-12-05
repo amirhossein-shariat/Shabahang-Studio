@@ -11,7 +11,7 @@ export function Services({ t, lang }: { t: Dict["services"]; lang: "fa" | "en" }
     <Reveal id="services" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-28 md:px-10">
       <p data-item className="text-sm font-bold tracking-[0.25em] text-gold">{t.kicker}</p>
       <h2 data-item className="mt-3 max-w-2xl text-4xl font-black leading-tight md:text-5xl">{t.title}</h2>
-      <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-14 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {PILLARS.filter((p) => p.enabled).map((p, i) => (
           <li key={p.id} data-item>
             <Link

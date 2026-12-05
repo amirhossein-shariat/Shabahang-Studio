@@ -11,7 +11,7 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://shabahangs
 export const SITE_NAME = { fa: "شباهنگ استودیو", en: "Shabahang Studio" } as const;
 export const SITE_TAGLINE = { fa: "استودیوی طراحی و دیجیتال", en: "Design and digital studio" } as const;
 /** Bump this date whenever page content changes: it is the honest `lastmod` of the sitemap. */
-export const CONTENT_UPDATED = "2026-12-05";
+export const CONTENT_UPDATED = "2026-12-06";
 /** Last day the published prices are valid (end of 1405 in the Solar Hijri calendar). */
 export const PRICES_VALID_UNTIL = "2027-03-20";
 export const GEO_NOTE = "Prices are in toman unless stated; JSON-LD prices use IRR (1 toman = 10 rial).";
@@ -22,8 +22,8 @@ export const PAGE_SEO: Record<"services" | PillarId, { title: L; description: L 
   services: {
     title: { fa: "خدمات شباهنگ استودیو: برندینگ، طراحی سایت و اینستاگرام", en: "Services: branding, web and Instagram | Shabahang Studio" },
     description: {
-      fa: "سه خدمت شباهنگ استودیو: برندینگ و هویت بصری، طراحی سایت و اپلیکیشن، و شبکه‌های اجتماعی و محتوا با پکیج‌های ماهانه‌ی اینستاگرام.",
-      en: "Shabahang Studio's three services: branding and visual identity, web and app development, and social media content with monthly Instagram packages.",
+      fa: "خدمات شباهنگ استودیو: برندینگ و هویت بصری، طراحی سایت، طراحی اپلیکیشن، و شبکه‌های اجتماعی و محتوا با پکیج‌های ماهانه‌ی اینستاگرام.",
+      en: "Shabahang Studio's services: branding and visual identity, website design, app design, and social media content with monthly Instagram packages.",
     },
   },
   growth: {
@@ -40,11 +40,18 @@ export const PAGE_SEO: Record<"services" | PillarId, { title: L; description: L 
       en: "Logo and visual identity design, catalogues and print material, packaging graphics and logo motion: one consistent visual language for your brand.",
     },
   },
-  web: {
-    title: { fa: "طراحی سایت و اپلیکیشن شرکتی و فروشگاهی | شباهنگ استودیو", en: "Company and store website and app development" },
+  website: {
+    title: { fa: "طراحی سایت: پکیج ساخت سایت و پشتیبانی | شباهنگ", en: "Website design: build and support packages | Shabahang" },
     description: {
-      fa: "طراحی سایت معرفی و فروشگاهی، اپ و پنل سفارشی با ۳ ماه پشتیبانی رایگان بعد از تحویل. قیمت بر اساس نوع کار و پس از جلسه‌ی اول اعلام می‌شود.",
-      en: "Company sites, online stores, custom apps and panels with 3 months of free support after launch. Price depends on the type of work and is shared after a first call.",
+      fa: "پکیج‌های ساخت سایت معرفی، شرکتی و فروشگاهی با قیمت ثابت و ضمانت رفع باگ، به‌علاوه‌ی پکیج‌های پشتیبانی ماهانه‌ی سایت برنزی، نقره‌ای و طلایی.",
+      en: "Fixed-price packages to build a presentation, company or store website with a bug-fix warranty, plus Bronze, Silver and Gold monthly website support.",
+    },
+  },
+  app: {
+    title: { fa: "طراحی اپلیکیشن و پنل سفارشی | شباهنگ استودیو", en: "Custom app and admin panel design | Shabahang Studio" },
+    description: {
+      fa: "طراحی و ساخت اپلیکیشن و پنل مدیریتی سفارشی مطابق فرایند کار شما، همراه با پشتیبانی. قیمت پس از مشاوره‌ی رایگان و بر اساس نیاز اعلام می‌شود.",
+      en: "Design and build of custom apps and admin panels around how you work, with support. The price is shared after a free consultation, based on your needs.",
     },
   },
   it: { title: { fa: "", en: "" }, description: { fa: "", en: "" } },

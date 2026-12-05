@@ -8,7 +8,6 @@ export type ServicesDict = {
   hero: { kicker: string; title: string; desc: string };
   price: string;
   it: Pkg & { basis: string; setup: string };
-  web: { title: string; sub: string; free: string[]; paid: string[]; freeTitle: string; paidTitle: string; plans: string; domain: string };
   starters: { title: string; items: { name: string; text: string }[] };
   cta: { title: string; button: string };
   back: string;
@@ -35,21 +34,11 @@ const fa: ServicesDict = {
     ],
     setup: "راه‌اندازی اولیه (شبکه‌کشی، سرور، VoIP) پروژه‌ای است و جدا قیمت می‌خورد.",
   },
-  web: {
-    title: "طراحی سایت و اپلیکیشن",
-    sub: "آنلاین شو. قیمت پروژه بر اساس نوع کار: سایت معرفی، سایت فروشگاهی، اپ یا پنل سفارشی.",
-    freeTitle: "۳ ماه پشتیبانی رایگان (داخل قیمت پروژه)",
-    free: ["رفع باگ", "آپدیت امنیتی", "بکاپ", "تغییرات کوچک تا سقف مشخص"],
-    paidTitle: "جدا قیمت می‌خورد",
-    paid: ["امکان یا صفحه‌ی جدید", "دامنه و هاست (سالانه)"],
-    plans: "بعد از ۳ ماه: پشتیبانی ماهانه‌ی پایه یا حرفه‌ای که در ساعت تغییرات و سرعت پاسخ فرق دارند. رفع باگ همیشه رایگان است.",
-    domain: "",
-  },
   starters: {
     title: "پیشنهادهای آماده",
     items: [
       { name: "راه‌اندازی کسب‌وکار جدید", text: "لوگو + سایت ساده + پکیج نقره‌ای اینستاگرام." },
-      { name: "شرکت‌های صنعتی و تاسیساتی", text: "کاتالوگ و عکس محصول + سایت شرکتی با ۳ ماه پشتیبانی رایگان." },
+      { name: "شرکت‌های صنعتی و تاسیساتی", text: "کاتالوگ و عکس محصول + سایت شرکتی با پکیج قیمت ثابت." },
     ],
   },
   cta: { title: "نمی‌دانی کدام پکیج به کارت می‌آید؟", button: "گفتگو با ما" },
@@ -77,21 +66,11 @@ const en: ServicesDict = {
     ],
     setup: "Initial setup (cabling, servers, VoIP) is a separate project with its own price.",
   },
-  web: {
-    title: "Web & App Development",
-    sub: "Get online. Project price depends on the type: company site, online store, custom app or panel.",
-    freeTitle: "3 months of free support (included in the project price)",
-    free: ["Bug fixes", "Security updates", "Backups", "Small changes up to a set limit"],
-    paidTitle: "Priced separately",
-    paid: ["A new feature or page", "Domain and hosting (yearly)"],
-    plans: "After 3 months: monthly Basic or Pro support, which differ in change hours and response speed. Bug fixes are always free.",
-    domain: "",
-  },
   starters: {
     title: "Ready-made offers",
     items: [
       { name: "New business launch", text: "Logo + simple site + Silver Instagram package." },
-      { name: "Industrial and HVAC companies", text: "Catalogue and product photos + company site with 3 months of free support." },
+      { name: "Industrial and HVAC companies", text: "Catalogue and product photos + company site in a fixed-price package." },
     ],
   },
   cta: { title: "Not sure which package fits?", button: "Talk to us" },

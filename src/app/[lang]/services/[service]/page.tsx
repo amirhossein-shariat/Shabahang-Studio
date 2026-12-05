@@ -9,7 +9,7 @@ import Header from "@/components/Header";
 import { Footer } from "@/components/Sections";
 import ServiceIcon from "@/components/ServiceIcon";
 import InstagramPackages from "@/components/InstagramPackages";
-import { WEBSITE_SUPPORT_PACKAGES } from "@/data/packages";
+import WebPackages from "@/components/WebPackages";
 import FaqCarousel from "@/components/FaqCarousel";
 import FaqAccordion from "@/components/FaqAccordion";
 import JsonLd from "@/components/JsonLd";
@@ -47,21 +47,8 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
   const extra: Record<PillarId, React.ReactNode> = {
     brand: <ProjectPrice lang={lang} price={t.price} note={ui.projectNote[lang]} cta={ui.cta[lang]} />,
     product: <ProjectPrice lang={lang} price={t.price} note={ui.projectNote[lang]} cta={ui.cta[lang]} />,
-    web: (
-      <div className="mt-10 grid gap-5 md:grid-cols-2">
-        <div className="rounded-2xl border border-gold/30 bg-white/[0.03] p-7">
-          <h4 className="font-black text-gold-light">{t.web.freeTitle}</h4>
-          <ul className="mt-4 list-disc space-y-1 ps-5 text-sm text-muted marker:text-gold">{t.web.free.map((x) => <li key={x}>{x}</li>)}</ul>
-        </div>
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-7">
-          <h4 className="font-black">{t.web.paidTitle}</h4>
-          <ul className="mt-4 list-disc space-y-1 ps-5 text-sm text-muted marker:text-gold">{t.web.paid.map((x) => <li key={x}>{x}</li>)}</ul>
-          <p className="mt-5 text-sm text-text">{t.price}</p>
-        </div>
-        <p className="max-w-3xl text-sm leading-7 text-muted md:col-span-2">{t.web.plans}</p>
-        <p className="md:col-span-2"><Link href={`/${lang}/price-list/website-support`} className="inline-flex items-center gap-2 rounded-full border border-gold/50 px-5 py-2.5 text-sm font-bold text-gold transition hover:bg-gold hover:text-midnight">{WEBSITE_SUPPORT_PACKAGES.footnote[lang]} <span aria-hidden="true">{lang === "fa" ? "‹" : "›"}</span></Link></p>
-      </div>
-    ),
+    website: <WebPackages lang={lang} kind="website" />,
+    app: <WebPackages lang={lang} kind="app" />,
     growth: (
       <div className="mt-12 rounded-3xl border border-white/10 bg-white/[0.02] p-5 sm:p-8">
         <InstagramPackages lang={lang} />
@@ -107,7 +94,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
           </section>
         )}
 
-        {id !== "growth" && <FaqCarousel items={FAQ[id]} lang={lang} />}
+        {id !== "growth" && id !== "website" && <FaqCarousel items={FAQ[id]} lang={lang} />}
 
         {id === "it" ? <ItCta lang={lang} /> : (
           <section className="mx-auto max-w-3xl px-5 py-16 text-center">

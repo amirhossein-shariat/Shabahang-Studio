@@ -18,7 +18,7 @@ const en: Dict = {
   },
   services: {
     kicker: "Services",
-    title: "Three pillars, one studio",
+    title: "Four pillars, one studio",
   },
   work: {
     kicker: "Work",

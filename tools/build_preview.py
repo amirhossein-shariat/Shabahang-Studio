@@ -10,7 +10,7 @@ for lang in ('fa', 'en'):
     pages[lang] = f'{APP}/{lang}.html'
     for sub in ('services', 'about', 'contact', 'login', 'panel'):
         pages[f'{lang}-{sub}'] = f'{APP}/{lang}/{sub}.html'
-    for sv in ('brand', 'web', 'growth'):
+    for sv in ('brand', 'website', 'app', 'growth'):
         pages[f'{lang}-services-{sv}'] = f'{APP}/{lang}/services/{sv}.html'
 
 css = ''.join(open(f'{ROOT}/.next/static/' + h.split('/_next/static/')[1]).read() for h in re.findall(r'<link rel="stylesheet" href="([^"]+\.css)"', open(pages['fa']).read()))

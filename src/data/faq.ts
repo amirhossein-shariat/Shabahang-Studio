@@ -9,6 +9,35 @@ export type Faq = { q: { fa: string; en?: string }; a: { fa: string; en?: string
 
 const f = (qf: string, af: string, qe?: string, ae?: string): Faq => ({ q: { fa: qf, en: qe }, a: { fa: af, en: ae } });
 
+/** FAQ of the «طراحی سایت» page, one set per option: shown only under the packages of that option (not in the PDFs). */
+export const FAQ_WEB: { build: Faq[]; support: Faq[] } = {
+  build: [
+    f("سایت را با وردپرس یا قالب آماده می‌سازید؟", "خیر. همه‌ی سایت‌ها با کدنویسی اختصاصی ساخته می‌شوند؛ سریع‌تر، امن‌تر و دقیقاً مطابق نیاز شما. برای ویرایش محتوا هم پنل مدیریت ساده دارید.", "Do you build with WordPress or a ready-made template?", "No. Every site is built with custom code: faster, safer and exactly to your needs. You also get a simple admin panel for editing content."),
+    f("ساخت سایت چقدر طول می‌کشد؟", "بسته به پکیج ۱۵، ۲۵ یا ۴۰ روز کاری. زمان دقیق بعد از جلسه‌ی نیازسنجی و دریافت محتوای شما مشخص می‌شود.", "How long does a build take?", "15, 25 or 40 working days depending on the package. The exact time is set after the needs-assessment call and once we receive your content."),
+    f("متن و عکس‌های سایت با کیست؟", "متن و عکس را شما می‌دهید و بارگذاری اولیه‌ی آن‌ها طبق پکیج با ماست.", "Who provides the text and photos?", "You provide the text and photos, and we upload them initially as the package states."),
+    f("هزینه‌ی دامنه و هاست در قیمت هست؟", "خیر. دامنه و هاست به نام خود شما ثبت می‌شود و خرید و راه‌اندازی‌اش را ما انجام می‌دهیم. هزینه‌ی هاست معمولاً ۰٫۵ تا ۱٫۵ میلیون تومان در ماه است.", "Are the domain and hosting included in the price?", "No. The domain and hosting are registered in your own name, and we buy and set them up. Hosting usually costs 0.5 to 1.5 million toman a month."),
+    f("پرداخت چطور است؟", "۵۰٪ در شروع، ۳۰٪ پس از تأیید طراحی و ۲۰٪ هنگام تحویل.", "How does payment work?", "50% at the start, 30% after design approval and 20% at handover."),
+    f("چند بار می‌توانم طراحی را اصلاح کنم؟", "در پکیج برنزی و نقره‌ای ۲ نوبت و در طلایی ۳ نوبت. هر نوبت اضافه ۲ میلیون تومان است.", "How many times can I ask for design changes?", "2 rounds in Bronze and Silver and 3 in Gold. Each extra round is 2 million toman."),
+    f("بعد از تحویل، خودم می‌توانم محتوا را تغییر دهم؟", "بله. پنل مدیریت دارید و نحوه‌ی کار با آن را آموزش می‌دهیم.", "After handover, can I change the content myself?", "Yes. You have an admin panel and we teach you how to use it."),
+    f("سایت و کدهایش مال چه کسی است؟", "مال شما. سورس کد پس از تسویه تحویل داده می‌شود و دامنه و هاست هم به نام خودتان است.", "Who owns the site and its code?", "You do. The source code is handed over after final payment, and the domain and hosting are in your own name."),
+    f("اگر بعد از تحویل ایرادی پیش بیاید؟", "خطاهای کد ما تا ۳، ۶ یا ۱۲ ماه (بسته به پکیج) رایگان رفع می‌شود. تغییرات و امکانات جدید با پکیج‌های پشتیبانی انجام می‌شود.", "What if a problem appears after handover?", "Errors in our code are fixed free for 3, 6 or 12 months (depending on the package). Changes and new features are handled through the support packages."),
+    f("سایت در گوگل دیده می‌شود؟", "سئوی فنی (ساختار، سرعت، نقشه‌ی سایت و…) در همه‌ی پکیج‌ها انجام می‌شود. سئوی محتوایی و رتبه گرفتن در گوگل خدمتی جداست.", "Will the site show up on Google?", "Technical SEO (structure, speed, sitemap and so on) is done in every package. Content SEO and ranking on Google is a separate service."),
+    f("سایت فعلی دارم؛ می‌توانید بازطراحی‌اش کنید؟", "بله. پس از بررسی سایت فعلی، هزینه متناسب با حجم کار به شما اعلام می‌شود.", "I already have a site; can you redesign it?", "Yes. After reviewing your current site, we quote the cost in proportion to the amount of work."),
+  ],
+  support: [
+    f("پشتیبانی دقیقاً شامل چه کارهایی است؟", "رفع ایرادهای سایت، بررسی خودکار باز بودن سایت، نسخه‌ی پشتیبان، به‌روزرسانی امنیتی، تغییرات کوچک و گزارش ماهانه. جزئیات هر پکیج در جدول آمده است.", "What exactly does support include?", "Fixing site issues, automatic uptime checks, backups, security updates, small changes and a monthly report. The details of each package are in the table."),
+    f("«رفع ایراد بدون محدودیت» یعنی چه؟", "هر خطا یا خرابی در بخش‌های فعلی سایت، بدون سقف و بدون هزینه‌ی اضافه رفع می‌شود.", "What does “unlimited issue fixing” mean?", "Any error or fault in the current parts of the site is fixed with no cap and no extra cost."),
+    f("منظور از «تغییرات کوچک» چیست؟", "تغییر متن، عکس یا یک بخش ساده‌ی سایت؛ ماهانه ۳، ۸ یا ۱۵ درخواست بسته به پکیج. امکانات یا بخش‌های جدید جداگانه برآورد می‌شود.", "What are “small changes”?", "Changing text, an image or a simple section of the site: 3, 8 or 15 requests a month depending on the package. New features or sections are estimated separately."),
+    f("اگر سایت از دسترس خارج شود چه می‌شود؟", "سایت هر ۵ دقیقه به‌صورت خودکار بررسی می‌شود و اگر بالا نیاید، ما فوراً باخبر می‌شویم. رسیدگی اضطراری بسته به پکیج حداکثر ۸، ۴ یا ۲ ساعت طول می‌کشد.", "What happens if the site goes down?", "The site is checked automatically every 5 minutes, and if it does not come up we are alerted immediately. Emergency handling takes at most 8, 4 or 2 hours depending on the package."),
+    f("نسخه‌ی پشتیبان (بکاپ) به چه درد می‌خورد؟", "یک نسخه‌ی کامل از فایل‌ها و اطلاعات سایت است که اگر سایت آسیب ببیند یا هک شود، با آن به حالت سالم برمی‌گردد.", "What is a backup for?", "It is a complete copy of the site's files and data, so if the site is damaged or hacked it can be restored to a healthy state."),
+    f("سایتم را شما نساخته‌اید؛ پشتیبانی می‌کنید؟", "بله. قبل از شروع، یک بررسی اولیه (۶ میلیون تومان، یک‌بار) انجام می‌شود تا وضعیت کد، امنیت و سرعت مشخص شود.", "You did not build my site; do you support it?", "Yes. Before we start, an initial review (6 million toman, one-time) is done to find out the state of the code, security and speed."),
+    f("پرداخت چطور است؟", "یک‌ماهه در شروع دوره کامل پرداخت می‌شود. سه‌ماهه و شش‌ماهه ۵۰٪ در شروع و ۵۰٪ در ابتدای ماه دوم.", "How does payment work?", "A 1-month contract is paid in full at the start of the period. 3-month and 6-month contracts are paid 50% at the start and 50% at the beginning of month 2."),
+    f("سئو هم جزو پشتیبانی است؟", "سلامت فنی سئو و سرعت بله. سئوی محتوایی و رتبه گرفتن در گوگل جداگانه قیمت‌گذاری می‌شود.", "Is SEO part of support?", "Technical SEO and speed health, yes. Content SEO and ranking on Google are priced separately."),
+    f("هزینه‌ی هاست و دامنه در پکیج هست؟", "خیر. هزینه‌ی دامنه، هاست یا سرور و سرویس‌های جانبی با کارفرماست.", "Are hosting and domain costs in the package?", "No. The domain, hosting or server and third-party services are paid by the client."),
+    f("چه روزها و ساعت‌هایی پاسخگو هستید؟", "شنبه تا چهارشنبه، ۹ تا ۱۷. در پکیج طلایی پنجشنبه هم پاسخگوییم و رسیدگی اضطراری حتی در تعطیلات انجام می‌شود.", "Which days and hours do you answer?", "Saturday to Wednesday, 9:00 to 17:00. In the Gold package we also answer on Thursdays, and emergency handling is done even on holidays."),
+  ],
+};
+
 export const FAQ: Record<PillarId, Faq[]> = {
   brand: [
     f("چه خدماتی در برندینگ و هویت بصری هست؟", "لوگو و هویت بصری، کاتالوگ و مواد چاپی، بسته‌بندی گرافیکی و موشن لوگو.", "What does branding include?", "Logo and visual identity, catalogues and print, packaging graphics and logo motion."),
@@ -16,11 +45,11 @@ export const FAQ: Record<PillarId, Faq[]> = {
     f("قیمت پروژه چگونه اعلام می‌شود؟", "کار پروژه‌ای است؛ قیمت پس از جلسه‌ی اول و بر اساس دامنه‌ی کار اعلام می‌شود.", "How is the price set?", "It is project work; the price is shared after a first call, based on the scope."),
     f("کار چطور پیش می‌رود؟", "جلسه‌ی اول برای شناخت نیاز، سپس پیشنهاد و قرارداد، اجرا با بازخورد مرحله‌به‌مرحله و در پایان تحویل و پشتیبانی.", "How does the work go?", "A first call to understand the need, then a proposal and contract, execution with step-by-step feedback, and finally handover and support."),
   ],
-  web: [
-    f("پشتیبانی رایگان بعد از تحویل چیست؟", "۳ ماه پشتیبانی رایگان در قیمت پروژه است و شامل رفع باگ، آپدیت امنیتی، بکاپ و تغییرات کوچک تا سقف مشخص می‌شود.", "What is the free support after launch?", "3 months of free support are included in the project price: bug fixes, security updates, backups and small changes up to a set limit."),
-    f("چه چیزهایی جدا قیمت می‌خورد؟", "امکان یا صفحه‌ی جدید و دامنه و هاست (سالانه) جدا قیمت می‌خورند و در قرارداد نوشته می‌شوند.", "What is priced separately?", "A new feature or page, and domain and hosting (yearly), are priced separately and written into the contract."),
-    f("بعد از ۳ ماه چه می‌شود؟", "می‌توانید پشتیبانی ماهانه‌ی پایه یا حرفه‌ای بگیرید؛ این دو در ساعت تغییرات و سرعت پاسخ فرق دارند. رفع باگ همیشه رایگان است.", "What happens after 3 months?", "You can take a monthly Basic or Pro plan, which differ in change hours and response speed. Bug fixes are always free."),
-    f("قیمت پروژه چطور تعیین می‌شود؟", "بر اساس نوع کار: سایت معرفی، سایت فروشگاهی، اپ یا پنل سفارشی؛ قیمت پس از جلسه‌ی اول اعلام می‌شود.", "How is the price set?", "By the type of work: company site, online store, custom app or panel; the price is shared after a first call."),
+  /** Both sets are shown under their own packages on the website page; the page schema (FAQPage) lists all of them. */
+  website: [...FAQ_WEB.build, ...FAQ_WEB.support],
+  app: [
+    f("قیمت اپلیکیشن چطور اعلام می‌شود؟", "کار پروژه‌ای است؛ قیمت پس از مشاوره‌ی رایگان و بر اساس نیاز شما اعلام می‌شود.", "How is the app price set?", "It is project work; the price is shared after a free consultation, based on what you need."),
+    f("برای شروع چه کار کنم؟", "روی «مشاوره‌ی رایگان» بزنید و نیازتان را بگویید؛ با شما تماس می‌گیریم.", "How do I start?", "Press “Free consultation” and tell us what you need; we will get back to you."),
   ],
   growth: [
     f("در پکیج‌ها دقیقاً چه کارهایی انجام می‌شود؟", "استراتژی و تقویم محتوایی، سناریو، فیلم‌برداری (در نقره‌ای و طلایی)، تدوین ریلز، طراحی پست و استوری، کپشن و هشتگ، و گزارش ماهانه. تعداد هر مورد در جدول پکیج‌ها آمده است.", "What exactly is done in the packages?", "Content strategy and calendar, scripts, filming (in Silver and Gold), reel editing, post and story design, captions and hashtags, and a monthly report. The quantity of each item is listed in the packages table."),

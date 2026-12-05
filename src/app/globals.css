@@ -420,3 +420,5 @@ a.bg-gold:hover::after, button.bg-gold:hover::after { transform: translateX(130%
 .pl-tight .pl-pay { margin-top: 8px; } .pl-tight .pl-pay p { padding: 5px 12px; }
 .pl-tight .pl-setupbox { margin-top: 8px; padding: 8px 12px; line-height: 1.55; } .pl-tight .pl-setupbox .pl-redesign { margin-top: 5px; padding-top: 5px; }
 .pl-tight .pl-foot { margin-top: 10px; } .pl-tight .pl-contact { margin-top: 8px; padding: 7px 0; } .pl-tight .pl-notes { margin-top: 7px; line-height: 1.55; }
+.pl-extras ul { display: flex; flex-wrap: wrap; gap: 3px 16px; margin-top: 4px; font-size: 10.5px; color: var(--muted); } .pl-extras li b { color: var(--gold-light); font-weight: 700; } .pl-extras .pl-redesign { color: var(--text); }
+.pl-extras ul { gap: 3px 0; } .pl-extras li { padding-inline: 10px; } .pl-extras li:first-child { padding-inline-start: 0; } .pl-extras li + li { border-inline-start: 1px solid rgba(255, 255, 255, 0.18); }

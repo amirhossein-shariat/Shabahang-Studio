@@ -12,6 +12,9 @@ const SECURITY = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
+  async redirects() {
+    return [{ source: "/:lang(fa|en)/services/web", destination: "/:lang/services/website", permanent: true }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: SECURITY },

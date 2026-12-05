@@ -13,6 +13,8 @@ export type Plan = {
   name: L;
   /** small line under the plan name (optional) */
   subtitle?: L;
+  /** "Best for" line shown first on the service-page card (optional) */
+  fit?: L;
   /** Monthly price before any discount */
   basePrice: number;
   badge?: L;
@@ -28,6 +30,8 @@ export type Duration = {
   /** One-time fee added to the total of this duration */
   setupFee: number;
   label: L;
+  /** small grey line under the label on the price list (optional) */
+  note?: L;
 };
 export type Terms = {
   paymentTitle: L;
@@ -37,12 +41,18 @@ export type Terms = {
   setup: L; setupFree: L; setupTime: L; setupIncludes: L;
   /** Optional separate paragraph under the setup/inspection box (bold title + text) */
   redesign?: { title: L; text: L };
+  /** Optional box of add-on services (title, label/value pairs, closing note) shown instead of the setup box */
+  extras?: { title: L; items: { label: L; value: L }[]; note: L };
   notes: L[];
   validity: L;
 };
 export type PackagesConfig = {
   enabled: boolean;
   kicker: L; title: L; subtitle: L; footnote: L;
+  /** Slug of the printable price list (/price-list/<slug>, PDF public/price-lists/<slug>-packages-<lang>.pdf). Optional */
+  slug?: string;
+  /** Header text of the price table corner (default: "total for the period") */
+  priceHeader?: L;
   currency: L; durationTitle: L; monthlyLabel: L; setupIncluded: L; discountLabel: L; cta: L; included: L; notIncluded: L;
   plans: Plan[];
   durations: Duration[];
@@ -158,11 +168,11 @@ export const INSTAGRAM_PACKAGES: PackagesConfig = {
   },
 };
 
-/** Website support (maintenance) packages: same shape and same price list design as the Instagram ones. */
+/** Website packages (support and build): same shape and same price list design as the Instagram ones. */
 const w = (faL: string, enL: string, faS: string, enS: string, vals: [string, string][]): Feature[] => {
   return vals.map(([fa, en]) => ({ label: { fa: faL, en: enL }, sub: faS ? { fa: faS, en: enS } : undefined, value: { fa, en }, off: fa === "ندارد" }));
 };
-const rows: Feature[][] = [
+const supportRows: Feature[][] = [
   w("رفع ایراد و مشکلات سایت", "Fixing site issues", "", "", [["بدون محدودیت", "Unlimited"], ["بدون محدودیت", "Unlimited"], ["بدون محدودیت", "Unlimited"]]),
   w("بررسی خودکار باز بودن سایت", "Automatic uptime monitoring", "هر ۵ دقیقه", "every 5 minutes", [["۲۴ ساعته", "24/7"], ["۲۴ ساعته", "24/7"], ["۲۴ ساعته", "24/7"]]),
   w("نسخه‌ی پشتیبان (بکاپ)", "Backups", "برای بازگرداندن سایت", "to restore the site", [["هفتگی", "Weekly"], ["روزانه", "Daily"], ["روزانه + نگهداری ۳۰ روزه خارج از سرور", "Daily + 30-day retention off-server"]]),
@@ -176,7 +186,7 @@ const rows: Feature[][] = [
   w("راه ارتباط", "Contact channels", "", "", [["تیکت و پیام‌رسان", "Ticket and messenger"], ["تیکت و پیام‌رسان", "Ticket and messenger"], ["تیکت، پیام‌رسان و تماس تلفنی", "Ticket, messenger and phone"]]),
   w("روزهای پشتیبانی", "Support days", "", "", [["شنبه تا چهارشنبه، ۹ تا ۱۷", "Sat–Wed, 9:00–17:00"], ["شنبه تا چهارشنبه، ۹ تا ۱۷", "Sat–Wed, 9:00–17:00"], ["شنبه تا پنجشنبه، ۹ تا ۱۷ + اضطراری", "Sat–Thu, 9:00–17:00 + emergency"]]),
 ];
-const col = (i: number) => rows.map((r) => r[i]);
+const col = (rows: Feature[][], i: number) => rows.map((r) => r[i]);
 
 export const WEBSITE_SUPPORT_PACKAGES: PackagesConfig = {
   enabled: true,
@@ -186,6 +196,7 @@ export const WEBSITE_SUPPORT_PACKAGES: PackagesConfig = {
     fa: "سه سطح پشتیبانی ماهانه برای نگهداری سایت شما. مدت قرارداد را انتخاب کنید تا مبلغ کل همان دوره، با تخفیف، نمایش داده شود.",
     en: "Three levels of monthly support to keep your website healthy. Pick a contract length to see the total for that whole period, discount included.",
   },
+  slug: "website-support",
   /** Text of the link from the web-design service page to the printable price list */
   footnote: { fa: "مشاهده‌ی لیست قیمت پکیج‌های پشتیبانی سایت", en: "View the website support price list" },
   currency: { fa: "میلیون تومان", en: "million toman" },
@@ -202,9 +213,9 @@ export const WEBSITE_SUPPORT_PACKAGES: PackagesConfig = {
     { id: "m6", enabled: true, months: 6, discountPercent: 12, setupFee: 0, label: { fa: "۶ ماهه", en: "6 months" } },
   ],
   plans: [
-    { id: "bronze", enabled: true, tier: "bronze", name: { fa: "بسته برنزی", en: "Bronze plan" }, subtitle: { fa: "حفظ و نگهداری سایت", en: "Site upkeep" }, basePrice: 5, features: col(0) },
-    { id: "silver", enabled: true, tier: "silver", name: { fa: "بسته نقره‌ای", en: "Silver plan" }, subtitle: { fa: "نگهداری + به‌روزرسانی محتوا", en: "Upkeep + content updates" }, basePrice: 9, features: col(1) },
-    { id: "gold", enabled: true, tier: "gold", name: { fa: "بسته طلایی", en: "Gold plan" }, subtitle: { fa: "پشتیبانی کامل و فوری", en: "Full, fast support" }, basePrice: 15, features: col(2) },
+    { id: "bronze", enabled: true, tier: "bronze", name: { fa: "بسته برنزی", en: "Bronze plan" }, subtitle: { fa: "حفظ و نگهداری سایت", en: "Site upkeep" }, basePrice: 5, features: col(supportRows, 0) },
+    { id: "silver", enabled: true, tier: "silver", name: { fa: "بسته نقره‌ای", en: "Silver plan" }, subtitle: { fa: "نگهداری + به‌روزرسانی محتوا", en: "Upkeep + content updates" }, basePrice: 9, features: col(supportRows, 1) },
+    { id: "gold", enabled: true, tier: "gold", name: { fa: "بسته طلایی", en: "Gold plan" }, subtitle: { fa: "پشتیبانی کامل و فوری", en: "Full, fast support" }, basePrice: 15, features: col(supportRows, 2) },
   ],
   terms: {
     paymentTitle: { fa: "شرایط پرداخت", en: "Payment terms" },
@@ -228,6 +239,80 @@ export const WEBSITE_SUPPORT_PACKAGES: PackagesConfig = {
       { fa: "درخواست‌های بیش از سقف ماهانه و امکانات یا بخش‌های جدید جداگانه برآورد می‌شود", en: "Requests beyond the monthly limit, and new features or sections, are estimated separately" },
       { fa: "سئوی محتوایی و رتبه گرفتن در گوگل جزو پشتیبانی نیست و جداگانه قیمت‌گذاری می‌شود", en: "Content SEO and ranking on Google are not part of support and are priced separately" },
       { fa: "هزینه‌ی دامنه، هاست یا سرور، پنل پیامک و سرویس‌های جانبی جزو پکیج نیست و با کارفرماست", en: "Domain, hosting or server, SMS panel and third-party services are not part of the package and are paid by the client" },
+    ],
+    validity: { fa: "قیمت‌ها تا پایان سال ۱۴۰۵ معتبر است.", en: "Prices are valid until the end of 1405 (Solar Hijri)." },
+  },
+};
+
+/** Website build packages: fixed one-time price per plan, same shape and price list design as the others. */
+const buildRows: Feature[][] = [
+  w("تعداد صفحات", "Number of pages", "", "", [["تا ۶ صفحه", "Up to 6 pages"], ["تا ۱۵ صفحه", "Up to 15 pages"], ["تا ۳۰ صفحه + صفحات محصول/خدمت نامحدود", "Up to 30 pages + unlimited product/service pages"]]),
+  w("طراحی رابط کاربری", "User interface design", "", "", [["اختصاصی (صفحه‌ی اصلی + قالب صفحات)", "Custom (home page + page templates)"], ["اختصاصی برای همه‌ی صفحات", "Custom for every page"], ["اختصاصی همه‌ی صفحات + سیستم طراحی برند", "Custom for every page + brand design system"]]),
+  w("پنل مدیریت", "Admin panel", "", "", [["ویرایش متن و تصاویر", "Edit text and images"], ["محتوا + بلاگ و نمونه‌کار", "Content + blog and portfolio"], ["پنل اختصاصی: محصولات، سفارش‌ها، کاربران و گزارش فروش", "Custom panel: products, orders, users and sales reports"]]),
+  w("فروشگاه یا رزرو آنلاین", "Online store or booking", "", "", [["ندارد", "None"], ["ندارد", "None"], ["سبد خرید یا نوبت‌دهی، درگاه پرداخت، کد تخفیف، پیگیری سفارش", "Cart or appointment booking, payment gateway, discount codes, order tracking"]]),
+  w("فرم‌ها و ارتباط", "Forms and contact", "", "", [["فرم تماس + دکمه‌های پیام‌رسان", "Contact form + messenger buttons"], ["فرم‌های اختصاصی + اطلاع‌رسانی پیامکی", "Custom forms + SMS notifications"], ["ورود کاربران با پیامک + اعلان‌های پیامکی سفارش", "User login by SMS + SMS order notifications"]]),
+  w("زبان", "Languages", "", "", [["فارسی", "Persian"], ["فارسی + انگلیسی", "Persian + English"], ["فارسی + انگلیسی", "Persian + English"]]),
+  w("سئو فنی", "Technical SEO", "", "", [["پایه (متا، نقشه‌ی سایت، سرعت)", "Basic (meta, sitemap, speed)"], ["کامل + اسکیما + اتصال سرچ کنسول", "Full + schema + Search Console setup"], ["کامل + سئوی محصولات و دسته‌بندی‌ها", "Full + product and category SEO"]]),
+  w("بارگذاری محتوای اولیه", "Initial content upload", "", "", [["همه‌ی صفحات پکیج", "All pages in the package"], ["صفحات + ۵ مطلب بلاگ", "Pages + 5 blog posts"], ["صفحات + تا ۵۰ محصول یا خدمت", "Pages + up to 50 products or services"]]),
+  w("آمار و گزارش", "Analytics and reports", "", "", [["اتصال آمار بازدید", "Visit analytics setup"], ["آمار بازدید + رصد فرم‌ها", "Visit analytics + form tracking"], ["آمار + داشبورد فروش", "Analytics + sales dashboard"]]),
+  w("اصلاحات طراحی", "Design revisions", "", "", [["۲ نوبت", "2 rounds"], ["۲ نوبت", "2 rounds"], ["۳ نوبت", "3 rounds"]]),
+  w("زمان تحویل", "Delivery time", "", "", [["۱۵ روز کاری", "15 working days"], ["۲۵ روز کاری", "25 working days"], ["۴۰ روز کاری", "40 working days"]]),
+  w("ضمانت رفع باگ رایگان", "Free bug-fix warranty", "", "", [["۳ ماه", "3 months"], ["۶ ماه", "6 months"], ["۱۲ ماه", "12 months"]]),
+  w("آموزش و تحویل", "Training and handover", "", "", [["ویدیوی آموزش پنل + سورس کد", "Panel training video + source code"], ["جلسه‌ی آموزش + سورس کد", "Training session + source code"], ["جلسه‌ی آموزش + مستندات فنی + سورس کد", "Training session + technical documentation + source code"]]),
+];
+
+export const WEBSITE_BUILD_PACKAGES: PackagesConfig = {
+  enabled: true,
+  slug: "website-build",
+  kicker: { fa: "ساخت سایت", en: "Website build" },
+  title: { fa: "پکیج‌های طراحی سایت", en: "Website design packages" },
+  subtitle: {
+    fa: "سه پکیج با قیمت ثابت برای ساخت سایت. مبلغ کل پروژه یک‌بار پرداخت می‌شود و محدوده‌ی کار در قرارداد نوشته می‌شود.",
+    en: "Three fixed-price packages for building your website. The total project price is paid once and the scope is written into the contract.",
+  },
+  /** Text of the link from the web-design service page to the printable price list */
+  footnote: { fa: "مشاهده‌ی لیست قیمت پکیج‌های طراحی سایت", en: "View the website design price list" },
+  priceHeader: { fa: "قیمت", en: "Price" },
+  currency: { fa: "میلیون تومان", en: "million toman" },
+  durationTitle: { fa: "", en: "" },
+  monthlyLabel: { fa: "", en: "" },
+  setupIncluded: { fa: "", en: "" },
+  discountLabel: { fa: "تخفیف", en: "off" },
+  cta: { fa: "دریافت مشاوره‌ی این بسته", en: "Ask about this plan" },
+  included: { fa: "شامل", en: "Included" },
+  notIncluded: { fa: "شامل نمی‌شود", en: "Not included" },
+  durations: [
+    { id: "once", enabled: true, default: true, months: 1, discountPercent: 0, setupFee: 0, label: { fa: "مبلغ کل پروژه", en: "Total project price" }, note: { fa: "یک‌بار پرداخت، قیمت ثابت", en: "one-time payment, fixed price" } },
+  ],
+  plans: [
+    { id: "bronze", enabled: true, tier: "bronze", name: { fa: "بسته برنزی", en: "Bronze plan" }, subtitle: { fa: "سایت معرفی", en: "Presentation site" }, fit: { fa: "سایت معرفی برای کسب‌وکار کوچک", en: "A presentation site for a small business" }, basePrice: 45, features: col(buildRows, 0) },
+    { id: "silver", enabled: true, tier: "silver", name: { fa: "بسته نقره‌ای", en: "Silver plan" }, subtitle: { fa: "سایت شرکتی حرفه‌ای", en: "Professional company site" }, fit: { fa: "سایت شرکتی با بلاگ و نمونه‌کار", en: "A company site with a blog and portfolio" }, basePrice: 85, features: col(buildRows, 1) },
+    { id: "gold", enabled: true, tier: "gold", name: { fa: "بسته طلایی", en: "Gold plan" }, subtitle: { fa: "سایت فروشگاهی / رزرو آنلاین", en: "Online store / online booking" }, fit: { fa: "سایت فروشگاهی یا رزرو آنلاین", en: "An online store or online booking site" }, basePrice: 145, features: col(buildRows, 2) },
+  ],
+  terms: {
+    paymentTitle: { fa: "شرایط پرداخت", en: "Payment terms" },
+    payment: [
+      { when: { fa: "پرداخت", en: "Payment" }, text: { fa: "۵۰٪ در شروع · ۳۰٪ پس از تأیید طراحی · ۲۰٪ هنگام تحویل", en: "50% at the start · 30% after design approval · 20% at handover" } },
+      { when: { fa: "مراحل کار", en: "Steps" }, text: { fa: "جلسه‌ی نیازسنجی (رایگان) ← طراحی و تأیید شما ← ساخت ← تست ← تحویل و آموزش", en: "Needs-assessment call (free) → your design and approval → build → testing → handover and training" } },
+    ],
+    setupAmount: 0,
+    setup: { fa: "", en: "" }, setupFree: { fa: "", en: "" }, setupTime: { fa: "", en: "" }, setupIncludes: { fa: "", en: "" },
+    extras: {
+      title: { fa: "خدمات اضافه (در صورت نیاز)", en: "Extra services (if needed)" },
+      items: [
+        { label: { fa: "صفحه‌ی اضافه", en: "Extra page" }, value: { fa: "۱٫۵ میلیون تومان", en: "1.5 million toman" } },
+        { label: { fa: "زبان اضافه", en: "Extra language" }, value: { fa: "۲۰٪ مبلغ پکیج", en: "20% of the package price" } },
+        { label: { fa: "بارگذاری هر ۲۰ محصول اضافه", en: "Uploading every extra 20 products" }, value: { fa: "۱ میلیون تومان", en: "1 million toman" } },
+        { label: { fa: "نوبت اصلاح اضافه", en: "Extra revision round" }, value: { fa: "۲ میلیون تومان", en: "2 million toman" } },
+        { label: { fa: "اتصال به نرم‌افزار دیگر (حسابداری، CRM و…)", en: "Connecting to other software (accounting, CRM, etc.)" }, value: { fa: "از ۸ میلیون تومان", en: "from 8 million toman" } },
+      ],
+      note: { fa: "ارتقا به پکیج بالاتر در حین کار فقط با پرداخت مابه‌التفاوت انجام می‌شود.", en: "Upgrading to a higher package during the work only requires paying the difference." },
+    },
+    notes: [
+      { fa: "همه‌ی سایت‌ها با کدنویسی اختصاصی و سریع، بدون قالب آماده، با SSL و بارگذاری زیر ۲٫۵ ثانیه ساخته می‌شوند و سورس کد پس از تسویه تحویل می‌شود", en: "Every site is built with custom, fast code, no ready-made templates, with SSL and a load time under 2.5 seconds, and the source code is handed over after final payment" },
+      { fa: "دامنه، هاست یا سرور ابری (معمولاً ۰٫۵ تا ۱٫۵ میلیون تومان در ماه)، پنل پیامک و کارمزد درگاه به نام و هزینه‌ی کارفرماست؛ خرید و راه‌اندازی آن‌ها را ما انجام می‌دهیم", en: "The domain, hosting or cloud server (usually 0.5 to 1.5 million toman a month), SMS panel and gateway fees are in the client's name and at the client's cost; we buy and set them up for you" },
+      { fa: "محدوده‌ی دقیق هر پروژه پس از جلسه‌ی نیازسنجی رایگان، به‌صورت فهرست امکانات مکتوب در قرارداد ثبت می‌شود", en: "The exact scope of each project is written into the contract as a list of features after the free needs-assessment call" },
+      { fa: "ضمانت رفع باگ فقط شامل خطاهای کد ماست؛ تغییرات و امکانات جدید با پکیج‌های پشتیبانی انجام می‌شود", en: "The bug-fix warranty covers only errors in our code; changes and new features are handled through the support packages" },
     ],
     validity: { fa: "قیمت‌ها تا پایان سال ۱۴۰۵ معتبر است.", en: "Prices are valid until the end of 1405 (Solar Hijri)." },
   },

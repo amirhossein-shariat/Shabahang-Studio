@@ -82,3 +82,9 @@ Next.js 16 (App Router، `proxy.ts` به‌جای middleware، `PageProps<"/[lan
 
 ## ۱۴. سئو و GEO (۲۰۲۶-۱۱-۳۰)
 - همه‌چیز در `docs/seo-geo.md`: `src/data/seo.ts` (تنظیمات و عنوان/توضیح)، `src/lib/seo.ts` (متادیتا و JSON-LD)، `robots.ts`، `sitemap.ts`، `llms.txt`/`llms-full.txt` (`src/lib/llms.ts`)، `opengraph-image.tsx`، هدرها در `next.config.ts`. قاعده‌ی دائمی در `CLAUDE.md` بند ۹.
+
+## ۱۵. خدمت «طراحی سایت» و «طراحی اپلیکیشن» (۲۰۲۶-۱۲-۰۶)
+- «طراحی سایت و اپلیکیشن» دو خدمت شد: `website` و `app` در `src/data/services.ts` (مسیر قدیمی `/services/web` در `next.config.ts` به `/services/website` redirect می‌شود). صفحه‌ی خانه چهار کارت دارد.
+- صفحه‌ی `website`: دو گزینه‌ی بزرگ «ساخت سایت» و «پشتیبانی سایت» (`src/components/WebPackages.tsx`، متن‌ها در `src/data/web-service.ts`)؛ هر گزینه کارت‌های خلاصه، جدول کامل با کلیک، دانلود PDF و سؤالات متداول آکاردئونی مخصوص خودش (`FAQ_WEB` در `faq.ts`؛ اسکیمای FAQPage هر دو مجموعه را با هم می‌دهد). صفحه‌ی `app` فعلاً فقط متن کوتاه + «مشاوره‌ی رایگان»؛ پکیج‌هایش بعداً.
+- داده‌ی ساخت سایت: `WEBSITE_BUILD_PACKAGES` (۴۵/۸۵/۱۴۵ میلیون، یک‌بار؛ فیلد `fit` = «مناسب برای»؛ `terms.extras` = خدمات اضافه) در `packages.ts`؛ صفحه‌ی چاپی `/[lang]/price-list/website-build` و PDF در `public/price-lists/website-build-packages-{fa,en}.pdf`. کامپوننت مشترک چاپ: `src/components/WebPriceList.tsx` (ساخت و پشتیبانی). ثبت در content-model: `web.ui`, `wbp.*`, `wsp.*`, `faq.web.build`, `faq.web.support`.
+- بازسازی PDFها: `node tools/make-price-pdf.js http://localhost:3099 website-build website-support`.
