@@ -66,7 +66,7 @@ function AfterBuild({ lang, onGo }: { lang: "fa" | "en"; onGo: () => void }) {
   return (
     <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gold/30 bg-gold/5 p-5">
       <p className="font-bold text-gold-light">{U.website.afterBuild[lang]}</p>
-      <button type="button" onClick={onGo} className="rounded-full border border-gold/60 px-6 py-2.5 text-sm font-bold text-gold transition hover:bg-gold hover:text-midnight">{U.website.afterBuildLink[lang]}</button>
+      <button type="button" data-go-support onClick={onGo} className="rounded-full border border-gold/60 px-6 py-2.5 text-sm font-bold text-gold transition hover:bg-gold hover:text-midnight">{U.website.afterBuildLink[lang]}</button>
     </div>
   );
 }
@@ -146,8 +146,8 @@ function PlanList({ lang, C, fit, footer }: { lang: "fa" | "en"; C: PackagesConf
         })}
       </ul>
 
-      <div ref={table} id={`tbl-${C.slug}`} className="scroll-mt-28">
-        {sel && (
+      <div ref={table} id={`tbl-${C.slug}`} className="scroll-mt-28" hidden={!sel}>
+        {(
           <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h4 className="text-lg font-black">{U.tableTitle[lang]}</h4>

@@ -59,6 +59,7 @@ CMS_JSON = open(f'{APP}/content-model.json.body', encoding='utf-8').read()
 PANEL_JS = 'var PANEL=(function(){\n' + _strip(_ts(f'{ROOT}/src/lib/panel/demo.ts')) + '\n' + _strip(_ts(f'{ROOT}/src/lib/panel/jalali.ts')) + '\n' + _strip(_ts(f'{ROOT}/src/lib/panel/invoices.ts')) + '\nvar IG=(function(){\n' + _strip(_ts(f'{ROOT}/src/lib/panel/ig.ts')) + '\nreturn {igSeed:igSeed,igMigrate:igMigrate,igPopup:igPopup,igLink:igLink,igPending:igPending,igSeedStaffNotes:igSeedStaffNotes,igStaffDash:igStaffDash,igClients:igClients,igClientView:igClientView,igAwaitCard:igAwaitCard,igNavBadge:igNavBadge,igClick:igClick,igField:igField,igBindTabs:igBindTabs,igPack:igPack,igDashBoxes:igDashBoxes};\n})();\nvar igSeed=IG.igSeed,igMigrate=IG.igMigrate,igPopup=IG.igPopup,igLink=IG.igLink,igPending=IG.igPending,igSeedStaffNotes=IG.igSeedStaffNotes,igStaffDash=IG.igStaffDash,igClients=IG.igClients,igClientView=IG.igClientView,igAwaitCard=IG.igAwaitCard,igNavBadge=IG.igNavBadge,igClick=IG.igClick,igField=IG.igField,igBindTabs=IG.igBindTabs,igPack=IG.igPack,igDashBoxes=IG.igDashBoxes;\n' + _strip(_ts(f'{ROOT}/src/lib/panel/pages.ts')) + '\n' + _strip(_ts(f'{ROOT}/src/lib/panel/panel.ts')) + '\nreturn {mountInvoices:mountInvoices,mountPages:mountPages,mountPanel:mountPanel,demoLogin:demoLogin,saveSession:saveSession,readSession:readSession,clearSession:clearSession};\n})();\nvar SERVICES=' + SERVICES_JSON + ';\nvar CMS=' + CMS_JSON + ';\n'
 ENH_JS = _strip(_ts(f'{ROOT}/src/lib/enhance.ts'))
 PKG_JSON = subprocess.check_output(['node','-e',"const ts=require('/home/user/Shabahang-Studio/node_modules/typescript');const fs=require('fs');const js=ts.transpileModule(fs.readFileSync('/home/user/Shabahang-Studio/src/data/packages.ts','utf8'),{compilerOptions:{module:'CommonJS',target:'ES2019'}}).outputText;const m={exports:{}};new Function('module','exports',js)(m,m.exports);process.stdout.write(JSON.stringify(m.exports.INSTAGRAM_PACKAGES))"]).decode()
+WSP_JSON = subprocess.check_output(['node','-e',"const ts=require('/home/user/Shabahang-Studio/node_modules/typescript');const fs=require('fs');const js=ts.transpileModule(fs.readFileSync('/home/user/Shabahang-Studio/src/data/packages.ts','utf8'),{compilerOptions:{module:'CommonJS',target:'ES2019'}}).outputText;const m={exports:{}};new Function('module','exports',js)(m,m.exports);process.stdout.write(JSON.stringify(m.exports.WEBSITE_SUPPORT_PACKAGES))"]).decode()
 page = f'''<title>Shabahang Studio Preview</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&family=Vazirmatn:wght@300;400;700;900&display=swap">
 <style>
@@ -145,11 +146,27 @@ initProgress(document.querySelector('.scroll-progress'));
     var body=n+'\\n'+r+'\\n'+f.elements.service.value+'\\n\\n'+f.elements.message.value;
     var a=document.createElement('a');a.href='mailto:Amirhosseinshariatt@gmail.com?subject='+encodeURIComponent(n)+'&body='+encodeURIComponent(body);a.click();
   }});
-  var PKG={PKG_JSON};
+  var PKG={PKG_JSON};var WSP={WSP_JSON};var WUI={{show:{{fa:'مشاهده‌ی جدول کامل',en:'View the full table'}},hide:{{fa:'بستن جدول',en:'Close the table'}}}};
   function r2(n){{return Math.round(n*100)/100}}
   document.addEventListener('click',function(e){{
     var tg=e.target.closest('[data-toggle-pw]');
     if(tg){{var fm=tg.closest('form'),open=fm.elements.password.type==='password';['password','confirm'].forEach(function(n){{if(fm.elements[n])fm.elements[n].type=open?'text':'password'}});tg.setAttribute('aria-pressed',open);return}}
+    var wtab=e.target.closest('[role=tab][aria-controls^="website-panel"]');
+    if(wtab){{var wv=wtab.closest('.view');wv.querySelectorAll('[role=tab][aria-controls^="website-panel"]').forEach(function(t){{var on=t===wtab;t.setAttribute('aria-selected',on);t.classList.toggle('border-gold',on);t.classList.toggle('bg-gold/10',on);t.classList.toggle('border-white/10',!on);t.classList.toggle('bg-white/[0.03]',!on);wv.querySelector('#'+t.getAttribute('aria-controls')).setAttribute('hidden','')}});wv.querySelector('#'+wtab.getAttribute('aria-controls')).removeAttribute('hidden');return}}
+    var gs=e.target.closest('[data-go-support]');
+    if(gs){{var gv=gs.closest('.view');gv.querySelector('[role=tab][aria-controls="website-panel-support"]').click();gv.querySelector('[role=tablist]').scrollIntoView({{behavior:'smooth'}});return}}
+    var tb=e.target.closest('button[aria-controls^="tbl-"]');
+    if(tb){{var tl=tb.closest('.view').dataset.lang,tbl=tb.closest('[role=tabpanel]').querySelector('#'+tb.getAttribute('aria-controls'));var open2=tbl.hasAttribute('hidden');tbl.toggleAttribute('hidden',!open2);tb.closest('ul').querySelectorAll('button[aria-controls^="tbl-"]').forEach(function(x){{x.setAttribute('aria-expanded',open2);x.textContent=open2?WUI.hide[tl]:WUI.show[tl]}});if(open2)tbl.scrollIntoView({{block:'nearest'}});return}}
+    var wr=e.target.closest('[role=radio]');
+    if(wr&&wr.closest('[id^=website-panel]')){{
+      var wview=wr.closest('.view'),wl=wview.dataset.lang,wg=wr.parentNode,wds=WSP.durations.filter(function(d){{return d.enabled}}),wps=WSP.plans.filter(function(p){{return p.enabled}});
+      var wi=[].indexOf.call(wg.querySelectorAll('[role=radio]'),wr),wd=wds[wi];if(!wd)return;
+      var wnf=new Intl.NumberFormat(wl==='fa'?'fa-IR':'en-US',{{maximumFractionDigits:2}});
+      wg.querySelectorAll('[role=radio]').forEach(function(x,i){{var on=i===wi;x.setAttribute('aria-checked',on);x.classList.toggle('bg-gold',on);x.classList.toggle('text-midnight',on);x.classList.toggle('text-muted',!on);x.classList.toggle('hover:text-gold',!on);var sp=x.querySelector('span');if(sp){{sp.classList.toggle('text-midnight/80',on);sp.classList.toggle('text-gold',!on)}}}});
+      wg.parentNode.parentNode.querySelector(':scope > ul').querySelectorAll(':scope > li').forEach(function(li,i){{
+        var p=wps[i];if(!p)return;var mo=r2(p.basePrice*(1-wd.discountPercent/100)),to=Math.round(p.basePrice*(1-wd.discountPercent/100)*wd.months*10)/10;
+        li.querySelector('.text-4xl').textContent=wnf.format(to);li.querySelector('p.mt-5 .text-sm').textContent=WSP.currency[wl]+' / '+wd.label[wl];li.querySelector('p.mt-2 .font-bold').textContent=wnf.format(mo)+' '+WSP.currency[wl];
+      }});return}}
     var tab=e.target.closest('[role=tab]');
     if(tab){{switchTab(tab.closest('.view'),tab.dataset.tab);return}}
     var sw=e.target.closest('form p > button');
