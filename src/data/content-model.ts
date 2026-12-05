@@ -13,7 +13,7 @@ import { EMAIL, PHONE } from "@/dictionaries";
 import { getAboutDict, getContactDict } from "@/dictionaries/pages";
 import { getServicesDict } from "@/dictionaries/services";
 import { PILLARS } from "@/data/services";
-import { INSTAGRAM_PACKAGES as P } from "@/data/packages";
+import { INSTAGRAM_PACKAGES, WEBSITE_SUPPORT_PACKAGES, type PackagesConfig } from "@/data/packages";
 import { FAQ, FAQ_UI } from "@/data/faq";
 import { PAGE_SEO } from "@/data/seo";
 
@@ -118,42 +118,48 @@ export function buildContentModel(): ContentModel {
   const web = (l: "fa" | "en") => getServicesDict(l).web as unknown as Record<string, Dyn>;
   add({ id: "web.details", title: "جزئیات طراحی سایت و اپلیکیشن", nodes: fromDicts(web("fa"), web("en"), "web.details") });
 
-  /* Instagram packages (also used by the printable price list) */
-  const pk = (k: string, label: string, v: { fa: string; en: string }) => L(`pk.${k}`, label, v);
-  add({ id: "packages.main", title: "متن‌های بالای پکیج‌های اینستاگرام", nodes: [
-    pk("kicker", "عنوان کوچک", P.kicker), pk("title", "عنوان", P.title), { ...pk("subtitle", "زیرعنوان", P.subtitle), long: true },
-    pk("currency", "واحد پول", P.currency), pk("durationTitle", "عنوان مدت قرارداد", P.durationTitle), pk("monthlyLabel", "برچسب معادل ماهانه", P.monthlyLabel),
-    pk("setupIncluded", "برچسب راه‌اندازی زیر قیمت", P.setupIncluded), pk("discountLabel", "برچسب تخفیف", P.discountLabel), pk("cta", "دکمه‌ی پکیج", P.cta),
-  ] });
-  const featT = (id: string): Node[] => [blankL(`${id}.label`, "عنوان ردیف"), blankL(`${id}.value`, "مقدار"), { t: "b", id: `${id}.off`, label: "این پکیج شامل نمی‌شود", v: false, yes: "شامل نمی‌شود" }];
-  add({ id: "packages.plans", title: "پکیج‌ها: نام، قیمت و امکانات", hint: "قیمت‌ها به میلیون تومان و ماهانه‌اند؛ مبلغ کل هر مدت خودکار حساب می‌شود.", nodes: [{
-    t: "l", id: "packages.plans", label: "پکیج‌ها", itemLabel: "پکیج", fixed: true,
-    items: P.plans.map((pl) => ({ key: pl.id, nodes: [
-      L(`pl[${pl.id}].name`, "نام پکیج", pl.name), L(`pl[${pl.id}].badge`, "برچسب ویژه (مثلاً پیشنهادی)", pl.badge ?? { fa: "", en: "" }),
-      { t: "n", id: `pl[${pl.id}].price`, label: "قیمت پایه‌ی ماهانه", v: pl.basePrice, unit: "میلیون تومان" },
-      { t: "l", id: `pl[${pl.id}].features`, label: "امکانات پکیج", itemLabel: "ردیف", items: pl.features.map((f, i) => ({ key: String(i), nodes: [
-        L(`pl[${pl.id}].features[${i}].label`, "عنوان ردیف", f.label), L(`pl[${pl.id}].features[${i}].value`, "مقدار", f.value), { t: "b", id: `pl[${pl.id}].features[${i}].off`, label: "این پکیج شامل نمی‌شود", v: !!f.off, yes: "شامل نمی‌شود" },
-      ] })), template: featT(`pl[${pl.id}].features[{ID}]`) },
-    ] })),
-    template: [],
-  }] });
-  add({ id: "packages.durations", title: "مدت قرارداد، تخفیف و هزینه‌ی راه‌اندازی", nodes: [{
-    t: "l", id: "packages.durations", label: "مدت‌ها", itemLabel: "مدت",
-    items: P.durations.map((d) => ({ key: d.id, nodes: [
-      L(`du[${d.id}].label`, "نام مدت", d.label), { t: "n", id: `du[${d.id}].months`, label: "تعداد ماه", v: d.months, unit: "ماه" },
-      { t: "n", id: `du[${d.id}].discount`, label: "درصد تخفیف", v: d.discountPercent, unit: "٪" }, { t: "n", id: `du[${d.id}].setup`, label: "هزینه‌ی راه‌اندازی این مدت (۰ = رایگان)", v: d.setupFee, unit: "میلیون تومان" },
-    ] })),
-    template: [blankL("du[{ID}].label", "نام مدت"), { t: "n", id: "du[{ID}].months", label: "تعداد ماه", v: 1, unit: "ماه" }, { t: "n", id: "du[{ID}].discount", label: "درصد تخفیف", v: 0, unit: "٪" }, { t: "n", id: "du[{ID}].setup", label: "هزینه‌ی راه‌اندازی این مدت (۰ = رایگان)", v: 0, unit: "میلیون تومان" }],
-  }] });
-  const T = P.terms;
-  add({ id: "packages.terms", title: "شرایط پرداخت، راه‌اندازی و یادداشت‌ها", nodes: [
-    L("tm.paymentTitle", "عنوان شرایط پرداخت", T.paymentTitle),
-    { t: "l", id: "tm.payment", label: "شرایط پرداخت", itemLabel: "شرط", items: T.payment.map((x, i) => ({ key: String(i), nodes: [L(`tm.payment[${i}].when`, "مدت", x.when), L(`tm.payment[${i}].text`, "شرط", x.text)] })), template: [blankL("tm.payment[{ID}].when", "مدت"), blankL("tm.payment[{ID}].text", "شرط")] },
-    { t: "n", id: "tm.setupAmount", label: "مبلغ هزینه‌ی راه‌اندازی", v: T.setupAmount, unit: "میلیون تومان" },
-    L("tm.setup", "عنوان هزینه‌ی راه‌اندازی", T.setup), L("tm.setupFree", "توضیح هزینه‌ی راه‌اندازی", T.setupFree, true), L("tm.setupTime", "زمان راه‌اندازی", T.setupTime, true), L("tm.setupIncludes", "راه‌اندازی شامل چه چیزهایی است", T.setupIncludes, true),
-    { t: "l", id: "tm.notes", label: "یادداشت‌ها", itemLabel: "یادداشت", items: T.notes.map((n, i) => ({ key: String(i), nodes: [L(`tm.notes[${i}].text`, "متن", n, true)] })), template: [blankL("tm.notes[{ID}].text", "متن")] },
-    L("tm.validity", "اعتبار قیمت‌ها", T.validity),
-  ] });
+  /* Packages: Instagram and website support (both also drive their printable price lists) */
+  const pkgSources = (P: PackagesConfig, sid: string, p: string, nm: string) => {
+    const web = !!p;
+    const pk = (k: string, label: string, v: { fa: string; en: string }) => L(`${p}pk.${k}`, label, v);
+    add({ id: `${sid}.main`, title: `متن‌های بالای ${nm}`, nodes: [
+      pk("kicker", "عنوان کوچک", P.kicker), pk("title", "عنوان", P.title), { ...pk("subtitle", "زیرعنوان", P.subtitle), long: true },
+      pk("currency", "واحد پول", P.currency), pk("durationTitle", "عنوان مدت قرارداد", P.durationTitle), pk("monthlyLabel", "برچسب معادل ماهانه", P.monthlyLabel),
+      ...(web ? [pk("footnote", "متن لینک لیست قیمت چاپی (صفحه‌ی طراحی سایت)", P.footnote)] : [pk("setupIncluded", "برچسب راه‌اندازی زیر قیمت", P.setupIncluded)]), pk("discountLabel", "برچسب تخفیف", P.discountLabel), pk("cta", "دکمه‌ی پکیج", P.cta),
+    ] });
+    const featT = (id: string): Node[] => [blankL(`${id}.label`, "عنوان ردیف"), ...(web ? [blankL(`${id}.sub`, "زیرعنوان ردیف (کوچک)")] : []), blankL(`${id}.value`, "مقدار"), { t: "b", id: `${id}.off`, label: "این پکیج شامل نمی‌شود", v: false, yes: "شامل نمی‌شود" }];
+    add({ id: `${sid}.plans`, title: "پکیج‌ها: نام، قیمت و امکانات", hint: "قیمت‌ها به میلیون تومان و ماهانه‌اند؛ مبلغ کل هر مدت خودکار حساب می‌شود.", nodes: [{
+      t: "l", id: `${sid}.plans`, label: "پکیج‌ها", itemLabel: "پکیج", fixed: true,
+      items: P.plans.map((pl) => ({ key: pl.id, nodes: [
+        L(`${p}pl[${pl.id}].name`, "نام پکیج", pl.name), ...(web ? [L(`${p}pl[${pl.id}].subtitle`, "زیرعنوان پکیج", pl.subtitle ?? { fa: "", en: "" })] : []), L(`${p}pl[${pl.id}].badge`, "برچسب ویژه (مثلاً پیشنهادی)", pl.badge ?? { fa: "", en: "" }),
+        { t: "n", id: `${p}pl[${pl.id}].price`, label: "قیمت پایه‌ی ماهانه", v: pl.basePrice, unit: "میلیون تومان" },
+        { t: "l", id: `${p}pl[${pl.id}].features`, label: "امکانات پکیج", itemLabel: "ردیف", items: pl.features.map((f, i) => ({ key: String(i), nodes: [
+          L(`${p}pl[${pl.id}].features[${i}].label`, "عنوان ردیف", f.label), ...(web ? [L(`${p}pl[${pl.id}].features[${i}].sub`, "زیرعنوان ردیف (کوچک)", f.sub ?? { fa: "", en: "" })] : []), L(`${p}pl[${pl.id}].features[${i}].value`, "مقدار", f.value), { t: "b", id: `${p}pl[${pl.id}].features[${i}].off`, label: "این پکیج شامل نمی‌شود", v: !!f.off, yes: "شامل نمی‌شود" },
+        ] })), template: featT(`${p}pl[${pl.id}].features[{ID}]`) },
+      ] })),
+      template: [],
+    }] });
+    add({ id: `${sid}.durations`, title: "مدت قرارداد، تخفیف و هزینه‌ی راه‌اندازی", nodes: [{
+      t: "l", id: `${sid}.durations`, label: "مدت‌ها", itemLabel: "مدت",
+      items: P.durations.map((d) => ({ key: d.id, nodes: [
+        L(`${p}du[${d.id}].label`, "نام مدت", d.label), { t: "n", id: `${p}du[${d.id}].months`, label: "تعداد ماه", v: d.months, unit: "ماه" },
+        { t: "n", id: `${p}du[${d.id}].discount`, label: "درصد تخفیف", v: d.discountPercent, unit: "٪" }, { t: "n", id: `${p}du[${d.id}].setup`, label: "هزینه‌ی راه‌اندازی این مدت (۰ = رایگان)", v: d.setupFee, unit: "میلیون تومان" },
+      ] })),
+      template: [blankL(`${p}du[{ID}].label`, "نام مدت"), { t: "n", id: `${p}du[{ID}].months`, label: "تعداد ماه", v: 1, unit: "ماه" }, { t: "n", id: `${p}du[{ID}].discount`, label: "درصد تخفیف", v: 0, unit: "٪" }, { t: "n", id: `${p}du[{ID}].setup`, label: "هزینه‌ی راه‌اندازی این مدت (۰ = رایگان)", v: 0, unit: "میلیون تومان" }],
+    }] });
+    const T = P.terms;
+    add({ id: `${sid}.terms`, title: "شرایط پرداخت، راه‌اندازی و یادداشت‌ها", nodes: [
+      L(`${p}tm.paymentTitle`, "عنوان شرایط پرداخت", T.paymentTitle),
+      { t: "l", id: `${p}tm.payment`, label: "شرایط پرداخت", itemLabel: "شرط", items: T.payment.map((x, i) => ({ key: String(i), nodes: [L(`${p}tm.payment[${i}].when`, "مدت", x.when), L(`${p}tm.payment[${i}].text`, "شرط", x.text)] })), template: [blankL(`${p}tm.payment[{ID}].when`, "مدت"), blankL(`${p}tm.payment[{ID}].text`, "شرط")] },
+      { t: "n", id: `${p}tm.setupAmount`, label: "مبلغ هزینه‌ی راه‌اندازی", v: T.setupAmount, unit: "میلیون تومان" },
+      L(`${p}tm.setup`, "عنوان هزینه‌ی راه‌اندازی", T.setup), L(`${p}tm.setupFree`, "توضیح هزینه‌ی راه‌اندازی", T.setupFree, true), L(`${p}tm.setupTime`, "زمان راه‌اندازی", T.setupTime, true), L(`${p}tm.setupIncludes`, "راه‌اندازی شامل چه چیزهایی است", T.setupIncludes, true),
+      { t: "l", id: `${p}tm.notes`, label: "یادداشت‌ها", itemLabel: "یادداشت", items: T.notes.map((n, i) => ({ key: String(i), nodes: [L(`${p}tm.notes[${i}].text`, "متن", n, true)] })), template: [blankL(`${p}tm.notes[{ID}].text`, "متن")] },
+      ...(T.redesign ? [L(`${p}tm.redesignTitle`, "عنوان بند بازطراحی", T.redesign.title), L(`${p}tm.redesignText`, "متن بند بازطراحی", T.redesign.text, true)] : []),
+      L(`${p}tm.validity`, "اعتبار قیمت‌ها", T.validity),
+    ] });
+  };
+  pkgSources(INSTAGRAM_PACKAGES, "packages", "", "پکیج‌های اینستاگرام");
+  pkgSources(WEBSITE_SUPPORT_PACKAGES, "wsp", "wsp.", "پکیج‌های پشتیبانی سایت");
 
   /* FAQ */
   const faqIds = pillars.map((p) => p.id);
@@ -185,11 +191,12 @@ export function buildContentModel(): ContentModel {
     { id: "services", title: "خدمات (نمای کلی)", path: "services", desc: "کارت همه‌ی خدمت‌ها و پیشنهادهای آماده.", sources: ["services.page", "seo.services", "pillars"] },
     ...pillars.map((p) => ({
       id: `svc-${p.id}`, title: `${p.name.fa}`, path: `services/${p.id}`, desc: "صفحه‌ی اختصاصی این خدمت.",
-      sources: ["pillars", `seo.${p.id}`, `sub.${p.id}`, ...(p.id === "web" ? ["web.details"] : []), ...(p.id === "growth" ? ["packages.main", "packages.plans", "packages.durations", "packages.terms"] : []), `faq.${p.id}`, "faq.ui"],
+      sources: ["pillars", `seo.${p.id}`, `sub.${p.id}`, ...(p.id === "web" ? ["web.details", "wsp.main", "wsp.plans", "wsp.durations", "wsp.terms"] : []), ...(p.id === "growth" ? ["packages.main", "packages.plans", "packages.durations", "packages.terms"] : []), `faq.${p.id}`, "faq.ui"],
     })),
     { id: "about", title: "درباره‌ی ما", path: "about", desc: "معرفی استودیو.", sources: ["about"] },
     { id: "contact", title: "تماس با ما", path: "contact", desc: "راه‌های ارتباط و فرم درخواست.", sources: ["contact.page", "pillars"] },
     { id: "pricelist", title: "لیست قیمت چاپی (PDF اینستاگرام)", path: "price-list/instagram", desc: "صفحه‌ی A4 که از آن PDF لیست قیمت ساخته می‌شود.", sources: ["packages.main", "packages.plans", "packages.durations", "packages.terms", "site.contact"] },
+    { id: "pricelist-wsp", title: "لیست قیمت چاپی (PDF پشتیبانی سایت)", path: "price-list/website-support", desc: "صفحه‌ی A4 پکیج‌های پشتیبانی سایت که PDF از آن ساخته می‌شود.", sources: ["wsp.main", "wsp.plans", "wsp.durations", "wsp.terms", "site.contact"] },
   ];
   return { version: 1, sources: S, pages: PAGES };
 }

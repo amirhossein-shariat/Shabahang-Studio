@@ -9,6 +9,7 @@ import Header from "@/components/Header";
 import { Footer } from "@/components/Sections";
 import ServiceIcon from "@/components/ServiceIcon";
 import InstagramPackages from "@/components/InstagramPackages";
+import { WEBSITE_SUPPORT_PACKAGES } from "@/data/packages";
 import FaqCarousel from "@/components/FaqCarousel";
 import FaqAccordion from "@/components/FaqAccordion";
 import JsonLd from "@/components/JsonLd";
@@ -58,6 +59,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
           <p className="mt-5 text-sm text-text">{t.price}</p>
         </div>
         <p className="max-w-3xl text-sm leading-7 text-muted md:col-span-2">{t.web.plans}</p>
+        <p className="md:col-span-2"><Link href={`/${lang}/price-list/website-support`} className="inline-flex items-center gap-2 rounded-full border border-gold/50 px-5 py-2.5 text-sm font-bold text-gold transition hover:bg-gold hover:text-midnight">{WEBSITE_SUPPORT_PACKAGES.footnote[lang]} <span aria-hidden="true">{lang === "fa" ? "‹" : "›"}</span></Link></p>
       </div>
     ),
     growth: (

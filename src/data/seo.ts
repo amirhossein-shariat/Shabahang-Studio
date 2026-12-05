@@ -11,7 +11,7 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://shabahangs
 export const SITE_NAME = { fa: "شباهنگ استودیو", en: "Shabahang Studio" } as const;
 export const SITE_TAGLINE = { fa: "استودیوی طراحی و دیجیتال", en: "Design and digital studio" } as const;
 /** Bump this date whenever page content changes: it is the honest `lastmod` of the sitemap. */
-export const CONTENT_UPDATED = "2026-11-30";
+export const CONTENT_UPDATED = "2026-12-05";
 /** Last day the published prices are valid (end of 1405 in the Solar Hijri calendar). */
 export const PRICES_VALID_UNTIL = "2027-03-20";
 export const GEO_NOTE = "Prices are in toman unless stated; JSON-LD prices use IRR (1 toman = 10 rial).";
