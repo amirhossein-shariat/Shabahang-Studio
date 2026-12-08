@@ -1,0 +1,64 @@
+# Production stack: Caddy (automatic HTTPS) -> Next.js app -> PostgreSQL. Only Caddy is exposed to the internet.
+# Usage: cp .env.example .env && edit it, then: docker compose up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: shabahang
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      POSTGRES_DB: shabahang
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [internal]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U shabahang"], interval: 10s, timeout: 5s, retries: 10 }
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: postgres://shabahang:${DB_PASSWORD}@db:5432/shabahang
+      APP_SECRET: ${APP_SECRET:?set APP_SECRET in .env}
+      SITE_URL: https://${DOMAIN:?set DOMAIN in .env}
+      TRUST_PROXY: "1"
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_SECURE: ${SMTP_SECURE:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      OWNER_EMAIL: ${OWNER_EMAIL:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+    networks: [internal]
+    read_only: true
+    tmpfs: [/tmp, /app/.next/cache]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment: { DOMAIN: "${DOMAIN}" }
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [internal]
+
+  # Daily encrypted backup of the database (kept 14 days) in ./deploy/backups; also prunes expired sessions/attempts.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      PGPASSWORD: ${DB_PASSWORD}
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:?set BACKUP_PASSPHRASE in .env}
+    volumes: ["./deploy/backup.sh:/backup.sh:ro", "./deploy/backups:/backups"]
+    entrypoint: ["sh", "-c", "apk add --no-cache openssl >/dev/null && while true; do sh /backup.sh; sleep 86400; done"]
+    networks: [internal]
+
+networks: { internal: {} }
+volumes: { pgdata: {}, caddy_data: {}, caddy_config: {} }

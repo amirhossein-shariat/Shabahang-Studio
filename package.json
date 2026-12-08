@@ -6,16 +6,27 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:migrate": "node --no-warnings tools/migrate.ts",
+    "user:create": "node --no-warnings tools/create-user.ts",
+    "audit:verify": "node --no-warnings tools/audit-verify.ts",
+    "maintenance": "node --no-warnings tools/maintenance.ts",
+    "test:e2e": "node --no-warnings tools/e2e.mjs"
   },
   "dependencies": {
     "next": "16.4.5",
+    "nodemailer": "^10.6.4",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

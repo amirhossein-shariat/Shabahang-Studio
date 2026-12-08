@@ -29,3 +29,10 @@ No phone number, no email verification step. Placeholders and inputs follow the 
 - Check ID uniqueness on the server and reject reserved IDs (admin, root, support, ...). Log sign-ins and failures for the admin.
 - After sign-in redirect by role: client portal (brief phase 2: projects, files, tickets, invoices, reports), team panel (phase 3: tasks, hours, comments), admin panel (see `admin-panel.md`).
 - Needs a server runtime and a database; hosting is still undecided (see `admin-panel.md`).
+
+## وضعیت واقعی (۲۰۲۶-۱۲-۰۸) — فاز ۱ بک‌اند ساخته شد
+ورود/ثبت‌نام واقعی با API (`src/app/api/**`, `src/server/**`, `db/migrations`)، بدون پیامک. جزئیات و راه‌اندازی: `docs/DEPLOY.md`.
+- `NEXT_PUBLIC_DEMO_PANEL=1` ← پنل/ورود نمایشی (فقط پیش‌نمایش)؛ بدون آن ← پنل واقعی (`AccountPanel`).
+- ثبت‌نام همیشه کارفرمای pending می‌سازد؛ تأیید ایمیل ← تأیید ادمین ← ورود. مدیرعامل اول فقط با `tools/create-user.ts`.
+- TOTP اجباری برای staff/admin/ceo. نقش/وضعیت خود را هیچ‌کس تغییر نمی‌دهد. حذف/بازیابی و لاگ ممیزی فقط مدیرعامل.
+- هنوز به سرور وصل نیست: گردش کار اینستاگرام، فاکتور، مدیریت محتوا (فاز بعد).

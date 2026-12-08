@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { LogoMark } from "./Logo";
+import { FEATURES } from "@/config";
 import type { ContactDict } from "@/dictionaries/pages";
 
 const field = "mt-2 w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-text placeholder:text-muted transition-colors focus:border-gold";
 
 export default function ContactForm({ t, email }: { t: ContactDict["form"]; email: string }) {
-  const [state, setState] = useState<"idle" | "opened" | "error">("idle");
+  const [state, setState] = useState<"idle" | "opened" | "sent" | "error">("idle");
+  const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState("");
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -18,6 +20,22 @@ export default function ContactForm({ t, email }: { t: ContactDict["form"]; emai
     if (!name || !reach) return setState("error");
     const body = `${t.bodyName}: ${name}\n${t.bodyReach}: ${reach}\n${t.bodyService}: ${d.get("service")}\n\n${String(d.get("message") ?? "").trim()}`;
     setDraft(body);
+    if (!FEATURES.demoPanel) {
+      // Real site: save on our server; if that fails, fall back to the e-mail draft so the visitor never loses the message.
+      setBusy(true);
+      const f = e.currentTarget;
+      const payload = { name, reach, service: String(d.get("service") ?? ""), message: String(d.get("message") ?? ""), website: String(d.get("website") ?? ""), lang: document.documentElement.lang };
+      fetch("/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) })
+        .then((r) => r.json().catch(() => ({})).then((j) => ({ ok: r.ok && j.ok })))
+        .catch(() => ({ ok: false }))
+        .then(({ ok }) => {
+          setBusy(false);
+          if (ok) { f.reset(); return setState("sent"); }
+          setState("opened");
+          window.location.href = `mailto:${email}?subject=${encodeURIComponent(`${t.subject}: ${name}`)}&body=${encodeURIComponent(body)}`;
+        });
+      return;
+    }
     setState("opened");
     window.location.href = `mailto:${email}?subject=${encodeURIComponent(`${t.subject}: ${name}`)}&body=${encodeURIComponent(body)}`;
   }
@@ -44,10 +62,12 @@ export default function ContactForm({ t, email }: { t: ContactDict["form"]; emai
       <label htmlFor="message" className="mt-5 block text-sm">{t.message}
         <textarea id="message" name="message" rows={5} className={field} />
       </label>
+      <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
       <div className="mt-7 flex flex-col items-center">
-        <button type="submit" className="rounded-full bg-gold px-10 py-3.5 text-sm font-bold text-midnight transition hover:bg-gold-light">{t.submit}</button>
+        <button type="submit" disabled={busy} className="rounded-full bg-gold px-10 py-3.5 text-sm font-bold text-midnight transition hover:bg-gold-light disabled:opacity-60">{t.submit}</button>
         <div aria-live="polite" className="mt-4 w-full text-center text-sm">
           {state === "error" && <p className="text-amber">{t.required}</p>}
+          {state === "sent" && <p className="text-emerald-400">{document.documentElement.lang === "en" ? "Your message was received. We will get back to you." : "پیام شما دریافت شد. به‌زودی با شما تماس می‌گیریم."}</p>}
           {state === "opened" && (
             <div className="text-muted">
               <p>{t.opened}</p>
