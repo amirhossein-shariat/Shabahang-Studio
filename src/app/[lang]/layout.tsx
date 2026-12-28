@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Sora, Vazirmatn } from "next/font/google";
+import localFont from "next/font/local";
 import { getDictionary, hasLocale, locales } from "@/dictionaries";
 import Sky from "@/components/Sky";
 import ScrollReveal from "@/components/ScrollReveal";
@@ -10,8 +10,9 @@ import { organizationLd, websiteLd, pageMeta } from "@/lib/seo";
 import { SITE_URL } from "@/data/seo";
 import "../globals.css";
 
-const sora = Sora({ variable: "--font-sora", subsets: ["latin"], weight: ["300", "400", "600"], display: "swap" });
-const vazir = Vazirmatn({ variable: "--font-vazir", subsets: ["arabic", "latin"], weight: ["300", "400", "700", "900"], display: "swap" });
+// Self-hosted (src/app/fonts, OFL): the build must not depend on reaching Google Fonts from the server.
+const sora = localFont({ src: "../fonts/sora.woff2", variable: "--font-sora", weight: "100 800", display: "swap" });
+const vazir = localFont({ src: "../fonts/vazirmatn.woff2", variable: "--font-vazir", weight: "100 900", display: "swap" });
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
