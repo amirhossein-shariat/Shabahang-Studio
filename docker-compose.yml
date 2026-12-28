@@ -12,12 +12,33 @@ services:
     networks: [internal]
     healthcheck: { test: ["CMD-SHELL", "pg_isready -U shabahang"], interval: 10s, timeout: 5s, retries: 10 }
 
-  app:
-    build: .
-    restart: unless-stopped
+  # One-shot: applies migrations as the database OWNER and (re)creates the restricted role the app uses. The app never gets owner credentials.
+  migrate:
+    build:
+      context: .
+      args: { NEXT_PUBLIC_SITE_URL: "https://${DOMAIN:?set DOMAIN in .env}" }
+    image: shabahang-app
+    restart: "no"
     depends_on: { db: { condition: service_healthy } }
+    command: ["node", "--no-warnings", "tools/migrate.ts"]
     environment:
       DATABASE_URL: postgres://shabahang:${DB_PASSWORD}@db:5432/shabahang
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+    networks: [internal]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  app:
+    image: shabahang-app
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    mem_limit: 1g
+    pids_limit: 512
+    environment:
+      DATABASE_URL: postgres://shabahang_app:${APP_DB_PASSWORD}@db:5432/shabahang
       APP_SECRET: ${APP_SECRET:?set APP_SECRET in .env}
       SITE_URL: https://${DOMAIN:?set DOMAIN in .env}
       TRUST_PROXY: "1"
@@ -33,6 +54,28 @@ services:
     networks: [internal]
     read_only: true
     tmpfs: [/tmp, /app/.next/cache]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # Housekeeping every 10 minutes: retry unsent mail, drop expired sessions/tokens/attempts. Same image and restricted DB role.
+  jobs:
+    image: shabahang-app
+    restart: unless-stopped
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    command: ["sh", "-c", "while true; do node --no-warnings tools/maintenance.ts || true; sleep 600; done"]
+    environment:
+      DATABASE_URL: postgres://shabahang_app:${APP_DB_PASSWORD}@db:5432/shabahang
+      APP_SECRET: ${APP_SECRET}
+      SITE_URL: https://${DOMAIN}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_SECURE: ${SMTP_SECURE:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      OWNER_EMAIL: ${OWNER_EMAIL:-}
+    networks: [internal]
+    read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 

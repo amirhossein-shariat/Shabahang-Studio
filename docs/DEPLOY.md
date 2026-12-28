@@ -2,7 +2,7 @@
 
 ## چی داخلشه
 احراز هویت واقعی (ثبت‌نام ← تأیید ایمیل ← تأیید ادمین ← ورود)، تأیید دومرحله‌ای با اپ (TOTP، اجباری برای مجری/ادمین/مدیرعامل، بدون پیامک)، قفل ضدحدس رمز، نشست امن، پنل کاربران/پیام‌های تماس/لاگ ممیزی (hash-chain، غیرقابل ویرایش)، فرم تماس ذخیره‌شونده، حذف نرم، صف ایمیل، بکاپ رمزگذاری‌شده.
-**هنوز روی سرور نیست:** داده‌ی پنل‌های نمایشی (گردش کار اینستاگرام، فاکتورها، مدیریت محتوا). این‌ها در بیلد پروداکشن خاموش‌اند (`NEXT_PUBLIC_DEMO_PANEL` تنظیم نشود) و فاز بعدی به دیتابیس وصل می‌شوند.
+**هنوز ساخته نشده:** پنل‌های کاری (گردش کار اینستاگرام، فاکتور، مدیریت محتوا). کد نمونه‌ی آن‌ها از سایت حذف شد و در تگ گیت `demo-panels-v1` محفوظ است (`git show demo-panels-v1:src/lib/panel/panel.ts`).
 
 ## پیش‌نیاز
 سرور لینوکس (Ubuntu 22.04/24.04) با Docker + Compose، حداقل ۲ گیگ رم؛ دامنه‌ای که A رکوردش به IP سرور اشاره کند؛ پورت‌های ۸۰ و ۴۴۳ باز.
@@ -10,7 +10,7 @@
 ## مراحل
 ```bash
 git clone <repo> && cd Shabahang-Studio && git checkout claude/gifted-planck-f6ewz9
-cp .env.example .env && nano .env      # DOMAIN، DB_PASSWORD، APP_SECRET، BACKUP_PASSPHRASE را پر کنید
+cp .env.example .env && nano .env      # DOMAIN، DB_PASSWORD، APP_DB_PASSWORD، APP_SECRET، BACKUP_PASSPHRASE را پر کنید (با openssl rand -base64 48)
 docker compose up -d --build           # مایگریشن خودکار هنگام بالا آمدن اجرا می‌شود
 docker compose exec app sh -c 'node --no-warnings tools/create-user.ts --username OWNER --email you@domain --name "نام شما" --role ceo'
 ```
@@ -48,5 +48,9 @@ git pull && docker compose up -d --build                          # به‌رو�
 ## تست
 `DATABASE_URL=... APP_SECRET=... SITE_URL=http://localhost:3077 node --no-warnings tools/e2e.mjs http://localhost:3077` (فقط روی دیتابیس آزمایشی؛ ۵۰ بررسی: ثبت‌نام، TOTP، قفل، CSRF، نقش‌ها، ریست رمز، ممیزی).
 
-## نکته‌ی پیش‌نمایش
-پیش‌نمایش آرتیفکت (پنل‌های نمایشی) باید با `NEXT_PUBLIC_DEMO_PANEL=1 npm run build` ساخته شود؛ بیلد سرور بدون آن.
+## نکته‌ی ساخت (build)
+فونت‌ها هنگام `docker build` از Google Fonts گرفته و روی خود سایت ذخیره می‌شوند (کاربر بعداً به گوگل وصل نمی‌شود). اگر سرور شما به Google Fonts / Docker Hub / npm دسترسی ندارد، ایمیج را روی سیستم دیگری بسازید و منتقل کنید: `docker compose build && docker save shabahang-app | ssh server docker load`.
+دامنه‌ی نهایی هنگام build داخل canonical/sitemap/ساختار داده قرار می‌گیرد؛ با عوض شدن `DOMAIN` باید دوباره `docker compose up -d --build` بزنید.
+
+## امنیت دیتابیس
+وب‌سایت با نقش محدود `shabahang_app` به دیتابیس وصل می‌شود (نه مالک): نمی‌تواند جدول بسازد/حذف کند، تریگرهای لاگ ممیزی را بردارد یا ردیف لاگ را ویرایش/حذف کند. مایگریشن فقط با سرویس یک‌بارمصرف `migrate` و رمز مالک اجرا می‌شود.

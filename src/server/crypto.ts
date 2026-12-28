@@ -3,8 +3,20 @@ import { env } from "./env.ts";
 
 /* ---------- passwords: scrypt (OWASP-approved: N=2^16, r=8, p=2), parameters stored with the hash so they can be raised later ---------- */
 const N = 1 << 16, R = 8, P = 2, KEYLEN = 32;
+/** Password hashing is deliberately heavy (64 MB, ~100 ms). To stop a flood of logins from exhausting memory/CPU, at most 3 run at once and at most 30 wait; beyond that we answer "busy" (HTTP 503). */
+const MAX_PARALLEL = 3, MAX_WAITING = 30;
+let running = 0;
+const waiting: (() => void)[] = [];
+export class Busy extends Error { constructor() { super("busy"); } }
+async function slot<T>(fn: () => Promise<T>): Promise<T> {
+  if (running >= MAX_PARALLEL) {
+    if (waiting.length >= MAX_WAITING) throw new Busy();
+    await new Promise<void>((go) => waiting.push(go));
+  } else running++;
+  try { return await fn(); } finally { const next = waiting.shift(); if (next) next(); else running--; }
+}
 const scrypt = (pw: string, salt: Buffer, n: number, r: number, p: number) =>
-  new Promise<Buffer>((res, rej) => scryptCb(pw, salt, KEYLEN, { N: n, r, p, maxmem: 256 * 1024 * 1024 } as ScryptOptions, (e, k) => (e ? rej(e) : res(k))));
+  slot(() => new Promise<Buffer>((res, rej) => scryptCb(pw, salt, KEYLEN, { N: n, r, p, maxmem: 256 * 1024 * 1024 } as ScryptOptions, (e, k) => (e ? rej(e) : res(k)))));
 
 export async function hashPassword(pw: string): Promise<string> {
   const salt = randomBytes(16);

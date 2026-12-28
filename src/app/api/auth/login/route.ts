@@ -1,6 +1,6 @@
 import { query } from "@/server/db";
 import { burnPasswordTime, checkTotp, unseal, verifyPassword } from "@/server/crypto";
-import { clientIp, fail, guardMutation, json, readJson } from "@/server/http";
+import { clientIp, fail, guardMutation, json, readJson, safe } from "@/server/http";
 import { cookieHeader, createSession, loginLocked, record, type Role } from "@/server/auth";
 import { audit } from "@/server/audit";
 
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 type U = { id: string; username: string; display_name: string; password_hash: string; role: Role; status: string; email_verified_at: Date | null; totp_secret_enc: string | null; totp_enabled_at: Date | null; totp_last_step: string | null; must_change_password: boolean };
 
-export async function POST(req: Request) {
+async function postHandler(req: Request) {
   const bad = guardMutation(req); if (bad) return bad;
   const ip = clientIp(req);
   const b = await readJson(req); if (!b) return fail(400, "bad_request");
@@ -44,3 +44,5 @@ export async function POST(req: Request) {
   await audit({ actorId: uid, action: "login", target: `user:${uid}`, ip, meta: { role: u.role } });
   return json({ ok: true, user: { name: u.display_name, role: u.role, totp: !!u.totp_enabled_at, mustChangePassword: u.must_change_password } }, 200, { "Set-Cookie": cookieHeader(s.token, s.maxAge) });
 }
+
+export const POST = safe(postHandler);

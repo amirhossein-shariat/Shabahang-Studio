@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { LogoMark } from "./Logo";
-import { FEATURES } from "@/config";
 import type { ContactDict } from "@/dictionaries/pages";
 
 const field = "mt-2 w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-text placeholder:text-muted transition-colors focus:border-gold";
@@ -20,8 +19,8 @@ export default function ContactForm({ t, email }: { t: ContactDict["form"]; emai
     if (!name || !reach) return setState("error");
     const body = `${t.bodyName}: ${name}\n${t.bodyReach}: ${reach}\n${t.bodyService}: ${d.get("service")}\n\n${String(d.get("message") ?? "").trim()}`;
     setDraft(body);
-    if (!FEATURES.demoPanel) {
-      // Real site: save on our server; if that fails, fall back to the e-mail draft so the visitor never loses the message.
+    {
+      // Save on our server; if that fails, fall back to the e-mail draft so the visitor never loses the message.
       setBusy(true);
       const f = e.currentTarget;
       const payload = { name, reach, service: String(d.get("service") ?? ""), message: String(d.get("message") ?? ""), website: String(d.get("website") ?? ""), lang: document.documentElement.lang };
@@ -34,10 +33,7 @@ export default function ContactForm({ t, email }: { t: ContactDict["form"]; emai
           setState("opened");
           window.location.href = `mailto:${email}?subject=${encodeURIComponent(`${t.subject}: ${name}`)}&body=${encodeURIComponent(body)}`;
         });
-      return;
     }
-    setState("opened");
-    window.location.href = `mailto:${email}?subject=${encodeURIComponent(`${t.subject}: ${name}`)}&body=${encodeURIComponent(body)}`;
   }
 
   return (

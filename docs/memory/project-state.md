@@ -16,7 +16,7 @@ Pages: home, `/services`, `/about`, `/contact`, `/login`, `/panel` (demo panels,
 
 ## Flags
 - `FEATURES.showLogin` in `src/config.ts` = true: sign-in + sign-up page and header link. UI only, see `auth-and-panels.md`.
-- `FEATURES.demoPanel` in `src/config.ts` = true: demo client / CEO panels with fixed preview accounts (2222 and 1111). Demo only; remove before production, see `panels-status.md`.
+- Demo panels were removed on 2026-12-28 (kept in git tag `demo-panels-v1`). `/panel` is now the real account panel (`AccountPanel`).
 - `FEATURES.showWork` in `src/config.ts` = **false**. Hides the portfolio: nav link, hero button, home section, and
   `/work` + `/work/[category]` return 404. Nothing was deleted; set it to `true` to bring everything back.
 

@@ -1,10 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FEATURES } from "@/config";
-import { demoLogin, saveSession } from "@/lib/panel/demo";
 import ServiceIcon from "./ServiceIcon";
 import { LogoMark } from "./Logo";
 import type { LoginDict } from "@/dictionaries/login";
@@ -22,7 +19,7 @@ function score(p: string) {
 
 type Msg = "" | "required" | "badId" | "short" | "mismatch" | "notReady" | "invalid";
 
-/** Real sign-in against /api/auth/*. In a demo build (NEXT_PUBLIC_DEMO_PANEL=1) it falls back to the fixed browser-only preview accounts. */
+/** Sign-in, sign-up and forgot-password against /api/auth/*. */
 export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
   const router = useRouter();
   const [tab, setTab] = useState<"login" | "signup">("login");
@@ -30,7 +27,6 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
   const [help, setHelp] = useState(false);
   const [pw, setPw] = useState("");
   const [msg, setMsg] = useState<Msg>("");
-  const live = !FEATURES.demoPanel;
   const [note, setNote] = useState<{ tab: "login" | "signup"; text: string; ok?: boolean } | null>(null);
   const [needTotp, setNeedTotp] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -80,12 +76,6 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
     const id = String(d.get("username") ?? "").trim();
     const pw = String(d.get("password") ?? "");
     if (!id || !pw) return setMsg("required");
-    if (!live) {
-      const s = demoLogin(id, pw);
-      if (!s) return setMsg("invalid");
-      saveSession(s);
-      return router.push(`/${lang}/panel`);
-    }
     setBusy(true); setNote(null);
     api("/api/auth/login", { username: id, password: pw, totp: String(d.get("totp") ?? "") }).then(({ status, data }) => {
       setBusy(false);
@@ -114,11 +104,10 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
     const p = String(d.get("password") ?? "");
     const c = String(d.get("confirm") ?? "");
     const email = String(d.get("email") ?? "").trim();
-    if (!name || !id || !p || !c || (live && !email)) return setMsg("required");
+    if (!name || !id || !p || !c || !email) return setMsg("required");
     if (!/^[A-Za-z0-9._]{3,32}$/.test(id)) return setMsg("badId");
     if (p.length < 8) return setMsg("short");
     if (p !== c) return setMsg("mismatch");
-    if (!live) return setMsg("notReady");
     setBusy(true); setNote(null);
     api("/api/auth/register", { name, username: id, email, password: p, lang, website: String(d.get("website") ?? "") }).then(({ status, data }) => {
       setBusy(false);
@@ -197,7 +186,7 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
                 {eye}
               </span>
             </label>
-            {live && needTotp && (
+            {needTotp && (
               <label htmlFor="totp" className="mt-5 block text-sm">{t.live.totp}
                 <input id="totp" name="totp" inputMode="numeric" autoComplete="one-time-code" maxLength={8} placeholder={t.live.totpHint} dir="ltr" autoFocus className={field} />
               </label>
@@ -205,17 +194,12 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
             <div className="mt-4 flex items-center justify-end text-sm">
               <button type="button" onClick={() => setHelp((v) => !v)} aria-expanded={help} className="text-gold transition hover:text-gold">{t.login.forgot}</button>
             </div>
-            {help && !live && (
-              <p className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3 text-center text-sm leading-7 text-muted">
-                {t.login.forgotHelp} <Link href={`/${lang}/contact`} className="font-bold text-gold hover:text-gold">{t.contact}</Link>
-              </p>
-            )}
             <button type="submit" disabled={busy} className="mt-6 w-full rounded-full bg-gold px-8 py-3.5 text-sm font-bold text-midnight transition hover:bg-gold-light disabled:opacity-60">{t.login.submit}</button>
             {message("login")}
             <p className="mt-2 text-center text-sm text-muted">{t.login.toSignup} <button type="button" onClick={() => go("signup")} className="font-bold text-gold hover:text-gold">{t.login.toSignupLink}</button></p>
           </form>
 
-          {live && tab === "login" && help && (
+          {tab === "login" && help && (
             <form onSubmit={onForgot} className="mt-4 rounded-xl border border-white/10 bg-black/20 p-4">
               <label htmlFor="fg-email" className="block text-sm">{t.live.forgotEmail}
                 <input id="fg-email" name="email" type="email" dir="ltr" autoComplete="email" className={field} />
@@ -228,12 +212,12 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
             <label htmlFor="su-name" className="mt-6 block text-sm">{t.signup.name}
               <input id="su-name" name="name" autoComplete="name" placeholder={t.signup.nameHint} className={field} />
             </label>
-            {live && (
+            {(
               <label htmlFor="su-email" className="mt-5 block text-sm">{t.live.email}
                 <input id="su-email" name="email" type="email" dir="ltr" autoComplete="email" placeholder={t.live.emailHint} className={field} />
               </label>
             )}
-            {live && <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />}
+            {<input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />}
             <label htmlFor="su-id" className="mt-5 block text-sm">{t.signup.id}
               <input id="su-id" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder={t.signup.idHint} className={field} />
             </label>

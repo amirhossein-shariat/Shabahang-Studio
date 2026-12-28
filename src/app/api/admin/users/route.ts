@@ -1,12 +1,12 @@
 import { query } from "@/server/db";
 import { requireUser } from "@/server/auth";
 import { userDto } from "@/server/accounts";
-import { json } from "@/server/http";
+import { json, safe } from "@/server/http";
 
 export const dynamic = "force-dynamic";
 
 /** Account list for admin and CEO. Filters: ?status=pending|active|disabled &q=text &deleted=1 (CEO only). */
-export async function GET(req: Request) {
+async function getHandler(req: Request) {
   const u = await requireUser(req, { roles: ["admin", "ceo"] }); if (u instanceof Response) return u;
   const url = new URL(req.url);
   const status = url.searchParams.get("status");
@@ -16,3 +16,5 @@ export async function GET(req: Request) {
     [deleted, ["pending", "active", "disabled"].includes(status ?? "") ? status : null, q.replace(/[%_\\]/g, "")]);
   return json({ ok: true, users: r.rows.map((x) => userDto(x as Parameters<typeof userDto>[0])) });
 }
+
+export const GET = safe(getHandler);

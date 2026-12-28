@@ -22,7 +22,7 @@ Next.js 16 (App Router، `proxy.ts` به‌جای middleware، `PageProps<"/[lan
 ## ۴. نقشه‌ی کد
 - `src/app/[lang]/` — صفحه‌ها: `page` (خانه)، `services` (نمای کلی)، `services/[service]` (صفحه‌ی اختصاصی هر خدمت: brand, web, growth, it, product)، `about`, `contact`, `login`, `panel`، `work` (خاموش).
 - `src/data/` — داده‌های قابل‌ویرایش (آینده: پنل ادمین): `services.ts` (۵ ستون و زیرخدمت‌ها)، `packages.ts` (پکیج‌های اینستاگرام)، `it.ts` (پکیج‌های IT، خدمات پروژه‌ای، تعرفه، شرایط قرارداد)، `faq.ts` (سوالات متداول هر خدمت)، `studio.ts` (لوگوی مشتریان `CLIENTS`).
-- `src/dictionaries/` — متن‌های fa/en. `src/config.ts` — فلگ‌ها (`FEATURES.showWork=false`, `demoPanel`, `showLogin`).
+- `src/dictionaries/` — متن‌های fa/en. `src/config.ts` — فلگ‌ها (`FEATURES.showWork=false`, `showLogin`).
 - `src/components/` — `FaqCarousel`, `ItServices`, `InstagramPackages`, `ClientsMarquee`, `Header`, `PanelClient`, `Enhance`, ...
 - `src/lib/enhance.ts` — بهبود تدریجی بدون فریم‌ورک: تعویض ماهانه/سه‌ماهه، کاروسل FAQ، نوار انتخاب خدمات پروژه‌ای، پیش‌پر شدن فرم تماس (`sessionStorage["sh-prefill"]`).
 - `src/lib/panel/` — پنل‌ها (رندر رشته‌ای DOM): `panel.ts` (مشتری/مدیرعامل)، `invoices.ts` (ابزار فاکتور)، `jalali.ts` (تقویم شمسی دقیق)، `demo.ts` (ورود نمایشی: مشتری `2222`، مدیرعامل `1111`).

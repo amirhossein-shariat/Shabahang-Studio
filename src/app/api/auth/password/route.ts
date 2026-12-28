@@ -2,12 +2,12 @@ import { query, tx } from "@/server/db";
 import { hashPassword, verifyPassword } from "@/server/crypto";
 import { overLimit, passwordProblem, record, requireUser } from "@/server/auth";
 import { audit } from "@/server/audit";
-import { clientIp, fail, guardMutation, json, readJson } from "@/server/http";
+import { clientIp, fail, guardMutation, json, readJson, safe } from "@/server/http";
 
 export const dynamic = "force-dynamic";
 
 /** Change own password (also the forced change after an admin-issued temporary password). Signs out every other device. */
-export async function POST(req: Request) {
+async function postHandler(req: Request) {
   const bad = guardMutation(req); if (bad) return bad;
   const u = await requireUser(req, { allowPasswordChange: true, allowTotpSetup: true }); if (u instanceof Response) return u;
   const ip = clientIp(req);
@@ -27,3 +27,5 @@ export async function POST(req: Request) {
   });
   return json({ ok: true });
 }
+
+export const POST = safe(postHandler);

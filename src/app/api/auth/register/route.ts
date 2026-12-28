@@ -3,12 +3,12 @@ import { hashPassword } from "@/server/crypto";
 import { record, overLimit, validUsername, passwordProblem } from "@/server/auth";
 import { asLang, mailVerification } from "@/server/accounts";
 import { audit } from "@/server/audit";
-import { clientIp, fail, guardMutation, isEmail, json, readJson, str } from "@/server/http";
+import { clientIp, fail, guardMutation, isEmail, json, readJson, str, safe } from "@/server/http";
 
 export const dynamic = "force-dynamic";
 
 /** Self sign-up ALWAYS creates a pending client. Roles come only from an admin, never from this request. */
-export async function POST(req: Request) {
+async function postHandler(req: Request) {
   const bad = guardMutation(req); if (bad) return bad;
   const ip = clientIp(req);
   if (await overLimit("signup", ip, 5, 3600)) return fail(429, "too_many_requests", {}, { "Retry-After": "3600" });
@@ -38,3 +38,5 @@ export async function POST(req: Request) {
   }
   return json({ ok: true });
 }
+
+export const POST = safe(postHandler);

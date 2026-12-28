@@ -3,11 +3,11 @@ import { hashPassword } from "@/server/crypto";
 import { consumeToken } from "@/server/accounts";
 import { overLimit, passwordProblem, record } from "@/server/auth";
 import { audit } from "@/server/audit";
-import { clientIp, fail, guardMutation, json, readJson, str } from "@/server/http";
+import { clientIp, fail, guardMutation, json, readJson, str, safe } from "@/server/http";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(req: Request) {
+async function postHandler(req: Request) {
   const bad = guardMutation(req); if (bad) return bad;
   const ip = clientIp(req);
   if (await overLimit("reset", ip, 10, 3600)) return fail(429, "too_many_requests");
@@ -29,3 +29,5 @@ export async function POST(req: Request) {
   });
   return json({ ok: true });
 }
+
+export const POST = safe(postHandler);

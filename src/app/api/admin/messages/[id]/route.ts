@@ -1,12 +1,12 @@
 import { query } from "@/server/db";
 import { requireUser } from "@/server/auth";
 import { audit } from "@/server/audit";
-import { clientIp, fail, guardMutation, json, readJson } from "@/server/http";
+import { clientIp, fail, guardMutation, json, readJson, safe } from "@/server/http";
 
 export const dynamic = "force-dynamic";
 
 /** Status only moves around (new/read/answered/archived); messages are never hard-deleted from the app. */
-export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
+async function postHandler(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const bad = guardMutation(req); if (bad) return bad;
   const u = await requireUser(req, { roles: ["admin", "ceo"] }); if (u instanceof Response) return u;
   const id = Number((await ctx.params).id);
@@ -17,3 +17,5 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   await audit({ actorId: u.id, action: "message_status", target: `message:${id}`, ip: clientIp(req), meta: { status } });
   return json({ ok: true });
 }
+
+export const POST = safe(postHandler);

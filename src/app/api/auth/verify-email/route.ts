@@ -2,12 +2,12 @@ import { query } from "@/server/db";
 import { consumeToken } from "@/server/accounts";
 import { audit } from "@/server/audit";
 import { alertOwner } from "@/server/notify";
-import { clientIp, fail, guardMutation, json, readJson, str } from "@/server/http";
+import { clientIp, fail, guardMutation, json, readJson, str, safe } from "@/server/http";
 import { overLimit, record } from "@/server/auth";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(req: Request) {
+async function postHandler(req: Request) {
   const bad = guardMutation(req); if (bad) return bad;
   const ip = clientIp(req);
   if (await overLimit("verify", ip, 20, 3600)) return fail(429, "too_many_requests");
@@ -22,3 +22,5 @@ export async function POST(req: Request) {
   if (u?.status === "pending") alertOwner("ثبت‌نام جدید منتظر تأیید", `${u.display_name} (${u.username}) ایمیل خود را تأیید کرد و منتظر فعال‌سازی توسط ادمین است.`);
   return json({ ok: true });
 }
+
+export const POST = safe(postHandler);

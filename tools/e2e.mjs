@@ -101,7 +101,7 @@ r = await new Client().req("/api/auth/reset", { token: tok, password: "short" })
 const NEW = "Zebra!Quartz-" + sfx;
 r = await new Client().req("/api/auth/reset", { token: tok, password: NEW }); ok(r.s === 200, "reset ok");
 r = await new Client().req("/api/auth/reset", { token: tok, password: NEW + "2" }); ok(r.s === 400, "reset token is single use");
-r = await cli.req("/api/auth/me"); ok(r.s === 401, "old sessions revoked after reset");
+r = await cli.req("/api/auth/me"); ok(r.s === 200 && r.j.user === null, "old sessions revoked after reset");
 
 // --- lockout
 const lk = new Client();
@@ -123,6 +123,16 @@ r = await ceo.req("/api/admin/audit?limit=20"); ok(r.s === 200 && r.j.rows.lengt
 let blocked = false; try { await query("UPDATE audit_log SET action='x' WHERE id=(SELECT min(id) FROM audit_log)"); } catch { blocked = true; }
 ok(blocked, "audit_log UPDATE blocked by trigger");
 const v = await verifyAuditChain(); ok(v.ok, "audit hash chain intact");
+
+// --- attacker-style probes
+r = await new Client().req("/api/auth/login", { username: "' OR 1=1 --", password: "x" }); ok(r.s === 401 || r.s === 429, "SQL injection string in login is just a bad login");
+r = await new Client().req("/api/auth/login", { username: { $ne: "" }, password: { $ne: "" } }); ok(r.s === 400, "non-string credentials rejected");
+r = await new Client().req("/api/contact", JSON.stringify({ name: "x".repeat(40000), reach: "a" }), { raw: true }); ok(r.s === 415 || r.s === 400, "oversized / bad body rejected");
+const forged = new Client(); forged.jar["sid"] = "A".repeat(43); r = await forged.req("/api/auth/me"); ok(r.s === 200 && r.j.user === null, "forged cookie is anonymous");
+r = await ceo.req("/api/admin/users/abc", { action: "approve" }); ok(r.s === 400, "non-numeric id rejected");
+r = await ceo.req(`/api/admin/users/${cid}`, { action: "drop table" }); ok(r.s === 400, "unknown action rejected");
+r = await ceo.req("/api/admin/users/999999999", { action: "approve" }); ok(r.s === 404, "unknown user 404");
+const spoof = await fetch(base + "/api/health", { headers: { "x-forwarded-for": "1.2.3.4", "x-real-ip": "5.6.7.8" } }); ok(spoof.status === 200, "spoofed proxy headers do not break anything");
 
 // --- headers
 r = await new Client().req("/api/health"); ok(r.s === 200 && r.j.ok, "health ok");

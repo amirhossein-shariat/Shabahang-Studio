@@ -32,7 +32,7 @@ No phone number, no email verification step. Placeholders and inputs follow the 
 
 ## وضعیت واقعی (۲۰۲۶-۱۲-۰۸) — فاز ۱ بک‌اند ساخته شد
 ورود/ثبت‌نام واقعی با API (`src/app/api/**`, `src/server/**`, `db/migrations`)، بدون پیامک. جزئیات و راه‌اندازی: `docs/DEPLOY.md`.
-- `NEXT_PUBLIC_DEMO_PANEL=1` ← پنل/ورود نمایشی (فقط پیش‌نمایش)؛ بدون آن ← پنل واقعی (`AccountPanel`).
+- کد پنل/ورود نمایشی حذف شد (تگ گیت `demo-panels-v1`)؛ پنل واقعی = `AccountPanel`.
 - ثبت‌نام همیشه کارفرمای pending می‌سازد؛ تأیید ایمیل ← تأیید ادمین ← ورود. مدیرعامل اول فقط با `tools/create-user.ts`.
 - TOTP اجباری برای staff/admin/ceo. نقش/وضعیت خود را هیچ‌کس تغییر نمی‌دهد. حذف/بازیابی و لاگ ممیزی فقط مدیرعامل.
 - هنوز به سرور وصل نیست: گردش کار اینستاگرام، فاکتور، مدیریت محتوا (فاز بعد).

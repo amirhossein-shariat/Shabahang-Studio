@@ -20,7 +20,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   serverExternalPackages: ["pg", "nodemailer"],
   poweredByHeader: false,
-  compress: true,
+  compress: false, // Caddy compresses (zstd/gzip) in front of the app
   async redirects() {
     return [{ source: "/:lang(fa|en)/services/web", destination: "/:lang/services/website", permanent: true }];
   },

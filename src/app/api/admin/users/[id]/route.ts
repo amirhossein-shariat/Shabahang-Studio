@@ -4,7 +4,7 @@ import { hashPassword } from "@/server/crypto";
 import { requireUser, revokeUserSessions, type Role } from "@/server/auth";
 import { audit } from "@/server/audit";
 import { queueMail } from "@/server/mail";
-import { clientIp, fail, guardMutation, json, readJson } from "@/server/http";
+import { clientIp, fail, guardMutation, json, readJson, safe } from "@/server/http";
 import { env } from "@/server/env";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ const tempPassword = () => randomBytes(12).toString("base64url").slice(0, 14);
  * creates admins or other CEOs, deletes (soft) or restores accounts. Every action is audited and ends the user's sessions where it should.
  * Body: {action: approve|disable|enable|verify_email|set_role|temp_password|delete|restore, role?}
  */
-export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
+async function postHandler(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const bad = guardMutation(req); if (bad) return bad;
   const me = await requireUser(req, { roles: ["admin", "ceo"] }); if (me instanceof Response) return me;
   const { id: rawId } = await ctx.params;
@@ -79,3 +79,5 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   }
   return json({ ok: true });
 }
+
+export const POST = safe(postHandler);

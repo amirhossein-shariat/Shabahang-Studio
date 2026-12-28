@@ -1,12 +1,12 @@
 import { query } from "@/server/db";
 import { overLimit, record } from "@/server/auth";
 import { alertOwner } from "@/server/notify";
-import { clientIp, fail, guardMutation, json, readJson, str } from "@/server/http";
+import { clientIp, fail, guardMutation, json, readJson, str, safe } from "@/server/http";
 
 export const dynamic = "force-dynamic";
 
 /** Contact form. The message is saved first (never lost), then the owner is told. */
-export async function POST(req: Request) {
+async function postHandler(req: Request) {
   const bad = guardMutation(req); if (bad) return bad;
   const ip = clientIp(req);
   if (await overLimit("contact", ip, 5, 3600)) return fail(429, "too_many_requests", {}, { "Retry-After": "3600" });
@@ -20,3 +20,5 @@ export async function POST(req: Request) {
   alertOwner(`پیام جدید از فرم تماس: ${name}`, `راه تماس: ${reach}\nموضوع: ${service ?? "-"}\n\n${message}\n\n(شماره‌ی پیام: ${r.rows[0].id})`);
   return json({ ok: true });
 }
+
+export const POST = safe(postHandler);

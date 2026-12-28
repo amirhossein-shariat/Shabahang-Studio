@@ -1,12 +1,12 @@
 import { clearCookieHeader, currentUser, revokeUserSessions } from "@/server/auth";
 import { audit } from "@/server/audit";
 import { query } from "@/server/db";
-import { clientIp, guardMutation, json } from "@/server/http";
+import { clientIp, guardMutation, json, safe } from "@/server/http";
 
 export const dynamic = "force-dynamic";
 
 /** Body: {} = this device only; {"all":true} = every device. */
-export async function POST(req: Request) {
+async function postHandler(req: Request) {
   const bad = guardMutation(req); if (bad) return bad;
   const u = await currentUser(req);
   if (u) {
@@ -16,3 +16,5 @@ export async function POST(req: Request) {
   }
   return json({ ok: true }, 200, { "Set-Cookie": clearCookieHeader() });
 }
+
+export const POST = safe(postHandler);

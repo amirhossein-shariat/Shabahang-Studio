@@ -37,7 +37,7 @@ export default function AccountPanel({ lang }: { lang: string }) {
   const [me, setMe] = useState<Me | null | undefined>(undefined);
   const [tab, setTab] = useState("account");
 
-  const load = useCallback(async () => { const r = await call<{ user: Me }>("/api/auth/me"); setMe(r.ok ? r.user : null); }, []);
+  const load = useCallback(async () => { const r = await call<{ user: Me }>("/api/auth/me"); setMe(r.ok && r.user ? r.user : null); }, []);
   useEffect(() => { const t = setTimeout(load, 0); return () => clearTimeout(t); }, [load]);
   useEffect(() => { if (me === null) router.replace(`/${lang}/login`); }, [me, lang, router]);
 
