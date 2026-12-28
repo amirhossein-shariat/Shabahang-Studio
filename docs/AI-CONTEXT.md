@@ -91,3 +91,9 @@ Next.js 16 (App Router، `proxy.ts` به‌جای middleware، `PageProps<"/[lan
 
 ## ۱۶. بک‌اند فاز ۱ (۲۰۲۶-۱۲-۰۸)
 Next standalone + PostgreSQL + Caddy با Docker Compose (`Dockerfile`, `docker-compose.yml`, `Caddyfile`, `.env.example`, `deploy/`). کد سرور در `src/server/*.ts` (importهای نسبی با پسوند `.ts` تا `tools/*.ts` با Node اجرا شوند)، APIها در `src/app/api`، مایگریشن در `db/migrations`. تست یکپارچه: `tools/e2e.mjs`. راه‌اندازی: `docs/DEPLOY.md`. بیلد پیش‌نمایش آرتیفکت باید `NEXT_PUBLIC_DEMO_PANEL=1` داشته باشد. داده‌ی پنل‌های نمایشی هنوز به DB وصل نیست.
+
+## وضعیت دیپلوی (۲۰۲۶-۱۲-۲۸)
+- سایت زنده است: https://shabahangstudio.ir (سرور OnlineServer، IP 185.81.99.158، مسیر `/root/Shabahang-Studio`).
+- DNS: سرویس رایگان آنلاین‌سرور (ns1..ns4.mizbandp.com)، بدون پروکسی؛ نیم‌سرورها در ایرنیک ثبت شده.
+- شاخه‌ی دیپلوی: `claude/gifted-planck-f6ewz9`. دیپلوی خودکار: `docs/DEPLOY.md` (نصب تایمر هنوز باید روی سرور اجرا شود).
+- باقی‌مانده: ساخت حساب مدیرعامل و TOTP، نصب تایمر، نگه‌داشتن نسخه‌ی خصوصی `.env`، تست ثبت‌نام/فرم تماس، بکاپ خارج از سرور.
