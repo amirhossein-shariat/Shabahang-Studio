@@ -2,6 +2,7 @@
 # One-shot install on a fresh Ubuntu 24.04 server. Safe to re-run: an existing .env is never overwritten.
 # Usage (as root):  bash deploy/setup.sh [domain]
 set -euo pipefail
+trap 'echo "FAILED at line $LINENO: $BASH_COMMAND" >&2' ERR
 [ "$(id -u)" = 0 ] || { echo "run as root"; exit 1; }
 cd "$(dirname "$0")/.."
 DOMAIN="${1:-shabahangstudio.ir}"
@@ -39,7 +40,10 @@ ENV
 fi
 
 echo "== 5/6 firewall"
-SSH_PORT="$(sshd -T 2>/dev/null | awk '/^port /{print $2; exit}')"
+# The port of the current SSH session is the one that must stay open; `sshd -T` can fail (no /run/sshd with
+# socket activation) and must not abort the script under `set -e`.
+SSH_PORT="$(echo "${SSH_CONNECTION:-}" | awk '{print $4}')"
+[ -n "$SSH_PORT" ] || SSH_PORT="$( { sshd -T 2>/dev/null || true; } | awk '/^port /{p=$2} END{print p}')"
 ufw default deny incoming
 ufw allow "${SSH_PORT:-22}/tcp"
 ufw allow 80/tcp
