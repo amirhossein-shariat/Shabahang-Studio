@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# NOTE (2026-12-28): this preview builder needs the demo panel sources (src/lib/panel/*), which were removed from the tree. To use it: git checkout demo-panels-v1 (or a worktree of that tag) and build there with NEXT_PUBLIC_DEMO_PANEL=1.
+# NOTE (2026-12-28): this preview builder needs the demo panel sources (src/lib/panel/*), which were removed from the tree. To use it: git checkout e35cd54 (the demo-panels-v1 tag exists locally only) (or a worktree of that tag) and build there with NEXT_PUBLIC_DEMO_PANEL=1.
 """Builds the live-preview artifact from the real Next.js prerender output (run `npm run build` first)."""
 import re, glob, os
 ROOT = '/home/user/Shabahang-Studio'
