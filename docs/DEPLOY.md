@@ -54,3 +54,7 @@ git pull && docker compose up -d --build                          # به‌رو�
 
 ## امنیت دیتابیس
 وب‌سایت با نقش محدود `shabahang_app` به دیتابیس وصل می‌شود (نه مالک): نمی‌تواند جدول بسازد/حذف کند، تریگرهای لاگ ممیزی را بردارد یا ردیف لاگ را ویرایش/حذف کند. مایگریشن فقط با سرویس یک‌بارمصرف `migrate` و رمز مالک اجرا می‌شود.
+
+## Automatic deploy
+
+A systemd timer (`deploy/install-auto-update.sh`, also run by `deploy/setup.sh`) checks the server's checked-out branch every 5 minutes and, on new commits, builds and restarts (`deploy/auto-update.sh`). A failed build leaves the running site untouched. Log: `journalctl -u shabahang-update`. Stop: `systemctl disable --now shabahang-update.timer`. Whoever can push to that branch controls the server: keep 2FA on the GitHub account.

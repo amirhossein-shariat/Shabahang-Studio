@@ -55,6 +55,7 @@ echo "== 6/6 build and start (several minutes)"
 docker compose build migrate
 docker compose up -d
 docker compose ps
+bash deploy/install-auto-update.sh
 echo
 echo "DONE. Next, create the CEO account:"
 echo "  cd $(pwd) && docker compose exec app node --no-warnings tools/create-user.ts --username OWNER --email you@example.com --name 'Your Name' --role ceo"
