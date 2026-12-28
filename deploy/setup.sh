@@ -51,7 +51,9 @@ ufw allow 443
 ufw --force enable
 
 echo "== 6/6 build and start (several minutes)"
-docker compose up -d --build
+# Build the app image first: `app` and `jobs` reuse it, and Compose would otherwise try to pull it from Docker Hub.
+docker compose build migrate
+docker compose up -d
 docker compose ps
 echo
 echo "DONE. Next, create the CEO account:"
