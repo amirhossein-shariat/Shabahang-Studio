@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getDictionary, hasLocale } from "@/dictionaries";
+import { hasLocale } from "@/dictionaries";
 import AccountPanel from "@/components/AccountPanel";
-import Header from "@/components/Header";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/panel">): Promise<Metadata> {
   const { lang } = await params;
@@ -14,6 +13,5 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/panel">): 
 export default async function PanelPage({ params }: PageProps<"/[lang]/panel">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const home = await getDictionary(lang);
-  return (<><Header lang={lang} t={home.nav} path="panel" /><main className="w-full"><AccountPanel lang={lang} /></main></>);
+  return <AccountPanel lang={lang} />; // the panel has its own frame (sidebar / drawer), like the approved design
 }

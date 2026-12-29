@@ -1,0 +1,81 @@
+"use client";
+/* The panel frame: a sidebar on wide screens, a top bar with a drawer on phones. */
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Icon, Badge, card } from "./ui";
+
+export type NavItem = { key: string; label: string; icon: string; badge?: number; heading?: string };
+
+function Nav({ items, current, pick, entry }: { items: NavItem[]; current: string; pick: (k: string) => void; entry: boolean }) {
+  const box = useRef<HTMLDivElement>(null), pill = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = box.current?.querySelector<HTMLElement>("[aria-current=page]"), p = pill.current;
+    if (!p) return;
+    if (!el) { p.style.opacity = "0"; return; }
+    p.style.opacity = "1"; p.style.top = `${el.offsetTop}px`; p.style.height = `${el.offsetHeight}px`;
+  });
+  useEffect(() => { if (entry) box.current?.querySelector<HTMLElement>("[aria-current=page]")?.focus({ preventScroll: true }); }, [entry]);
+  return (
+    <nav aria-label="پنل" className="mt-4 flex-1 overflow-y-auto">
+      <div className="relative">
+        <i ref={pill} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-11 rounded-xl border border-gold/50 bg-gradient-to-l from-gold/25 to-gold/5 opacity-0 shadow-[0_0_22px_-8px_rgba(232,198,130,.7)] transition-[top,height,opacity] duration-[450ms] ease-[cubic-bezier(.34,1.3,.64,1)]"><b className="absolute inset-y-2.5 start-0 w-1 rounded-full bg-gold" /></i>
+        <div ref={box} data-slot="items" className="relative space-y-1">
+          {items.map((i) => i.heading ? <p key={i.key} className="px-4 pb-1 pt-4 text-[11px] font-black text-muted">{i.heading}</p> : (
+            <button key={i.key} type="button" aria-current={current === i.key ? "page" : undefined} onClick={() => pick(i.key)} className={"flex w-full items-center gap-3 rounded-xl px-4 py-3 text-start text-sm font-bold " + (current === i.key ? "text-gold-light" : "text-muted hover:text-gold")}>
+              <Icon k={i.icon} /><span className="flex-1">{i.label}</span><Badge n={i.badge ?? 0} />
+            </button>
+          ))}
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+export default function Shell({ items, current, pick, name, roleLabel, siteHref, onLogout, status, children }: { items: NavItem[]; current: string; pick: (k: string) => void; name: string; roleLabel: string; siteHref: string; onLogout: () => void; status: string; children: React.ReactNode }) {
+  const [menu, setMenu] = useState<"" | "in" | "out">("");
+  const close = () => { setMenu((m) => (m ? "out" : "")); setTimeout(() => setMenu((m) => (m === "out" ? "" : m)), 220); };
+  useEffect(() => {
+    if (!menu) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", esc);
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = ""; };
+  }, [menu]);
+  const go = (k: string) => { pick(k); close(); window.scrollTo(0, 0); };
+  const total = items.reduce((n, i) => n + (i.badge ?? 0), 0);
+  const brand = (x: boolean) => (
+    <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3">
+      <div className="min-w-0"><p className="text-lg font-black text-gold">شباهنگ</p><p className="truncate text-xs text-muted">{name} · {roleLabel}</p></div>
+      {x && <button type="button" onClick={close} aria-label="بستن منو" className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15"><Icon k="x" /></button>}
+    </div>
+  );
+  const foot = (
+    <div className="mt-3 flex gap-2 border-t border-white/10 pt-3 text-xs font-bold">
+      <Link href={siteHref} className="flex-1 rounded-xl border border-white/15 px-3 py-2 text-center text-muted hover:text-gold">صفحه‌ی اصلی سایت</Link>
+      <button type="button" onClick={onLogout} className="rounded-xl border border-white/15 px-4 py-2 text-muted hover:text-gold">خروج</button>
+    </div>
+  );
+  return (
+    <div data-panel-root className="mx-auto flex min-h-svh w-full max-w-7xl flex-col gap-6 px-4 pb-16 md:flex-row md:items-start md:px-8 md:pt-4">
+      <div className="sticky top-0 z-40 -mx-4 flex items-center justify-between border-b border-white/10 bg-midnight/70 px-4 py-3 backdrop-blur-md md:hidden">
+        <p className="font-black text-gold">شباهنگ <span className="text-xs font-normal text-muted">{roleLabel}</span></p>
+        <button type="button" onClick={() => setMenu("in")} aria-label="منو" aria-expanded={menu === "in"} className="flex h-10 items-center gap-2 rounded-full border border-white/15 px-3"><Badge n={total} /><Icon k="menu" /></button>
+      </div>
+      <aside className="hidden shrink-0 md:sticky md:top-4 md:block md:h-[calc(100svh-2rem)] md:w-64">
+        <div className={card + " flex h-full flex-col !p-4"}>{brand(false)}<Nav items={items} current={current} pick={go} entry={false} />{foot}</div>
+      </aside>
+      {menu && (
+        <div className="md:hidden">
+          <div onClick={close} className={"pn-backdrop fixed inset-0 z-[61] bg-black/45 backdrop-blur-sm " + (menu === "in" ? "pn-in" : "pn-out")} />
+          <aside className={"pn-drawer fixed inset-y-0 start-0 z-[62] w-72 max-w-[85vw] p-3 " + (menu === "in" ? "pn-in" : "pn-out")}>
+            <div className={card + " flex h-full flex-col !bg-[#0b0e27]/95 !p-4"}>{brand(true)}<Nav items={items} current={current} pick={go} entry />{foot}</div>
+          </aside>
+        </div>
+      )}
+      <main className="min-w-0 flex-1">
+        <p role="status" aria-live="polite" className="h-5 text-xs text-muted">{status}</p>
+        {children}
+      </main>
+    </div>
+  );
+}

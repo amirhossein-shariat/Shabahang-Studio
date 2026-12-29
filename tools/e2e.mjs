@@ -245,6 +245,72 @@ ok(!!home.headers.get("x-content-type-options"), "nosniff header present");
   ok((await A.req("/api/ig")).j.notes.every((n) => n.wid !== wa), "its notifications disappear too");
   ok((await query("SELECT 1 FROM ig_workspaces WHERE id = $1", [wa])).rowCount === 1, "data kept after ending");
   ok((await verifyAuditChain()).ok, "audit chain still intact");
+
+  /* --- projects: who may see and change what --- */
+  await query("DELETE FROM attempts");
+  x = await A.req("/api/projects/admin"); ok(x.s === 403, "client cannot open project admin");
+  x = await S1.req("/api/projects/admin", { action: "create", clientId: A.id, title: "x", service: "brand" }); ok(x.s === 403, "staff cannot create a project");
+  x = await boss.req("/api/projects/admin", { action: "create", clientId: A.id, title: "Logo A", service: "brand", staff: [S1.id] }); ok(x.s === 200 && !!x.j.id, "CEO creates a project");
+  const pa = x.j.id;
+  const pb = (await boss.req("/api/projects/admin", { action: "create", clientId: B.id, title: "Site B", service: "website", staff: [S2.id] })).j.id;
+  const projs = async (c) => (await c.req("/api/projects")).j.projects;
+  ok((await projs(A)).map((p) => p.id).join() === pa && (await projs(B)).map((p) => p.id).join() === pb, "each client sees only their own project");
+  ok((await projs(S1)).map((p) => p.id).join() === pa, "executor sees only assigned projects");
+  ok((await new Client().req("/api/projects")).s === 401, "anonymous cannot read projects");
+  const prun = (c, pid, cmd) => c.req("/api/projects", { pid, cmd });
+  x = await prun(S1, pb, { a: "reportAdd", t: "no" }); ok(x.s === 404, "executor cannot touch another project");
+  x = await prun(B, pa, { a: "rate", stars: 5 }); ok(x.s === 404, "client cannot touch another project");
+  const stage = (await projs(A))[0].stages[0].id;
+  x = await prun(A, pa, { a: "stageToggle", id: stage }); ok(x.s === 403, "client cannot change stages");
+  x = await prun(S1, pa, { a: "stageToggle", id: stage }); ok(x.s === 200 && x.j.project.stages[0].done, "executor marks a stage done");
+  await prun(S1, pa, { a: "reportAdd", t: "SECRET-INTERNAL", vis: false });
+  await prun(S1, pa, { a: "reportAdd", t: "visible report", vis: true });
+  let seen = JSON.stringify((await A.req("/api/projects")).j);
+  ok(seen.includes("visible report") && !seen.includes("SECRET-INTERNAL"), "internal reports never reach the client");
+  x = await prun(S1, pa, { a: "deliveryAdd", t: "draft 1", url: "javascript:alert(1)" }); ok(x.s === 400, "javascript: delivery link refused");
+  x = await prun(S1, pa, { a: "deliveryAdd", t: "draft 1", url: "https://t.me/c/1/2" }); ok(x.s === 200, "delivery sent");
+  const dv = x.j.project.deliveries[0].id;
+  x = await prun(S1, pa, { a: "approve", id: dv }); ok(x.s === 403, "executor cannot approve for the client");
+  x = await prun(A, pa, { a: "rate", stars: 5 }); ok(x.s === 409, "cannot rate before approval");
+  x = await prun(A, pa, { a: "edit", id: dv, t: "" }); ok(x.s === 409 || x.s === 400, "edit request needs a note");
+  x = await prun(A, pa, { a: "approve", id: dv }); ok(x.s === 200 && x.j.project.deliveries[0].st === "ok", "client approves");
+  x = await prun(A, pa, { a: "approve", id: dv }); ok(x.s === 409, "cannot approve twice");
+  x = await prun(A, pa, { a: "rate", stars: 4, t: "good" }); ok(x.s === 200, "client rates");
+  x = await prun(S1, pa, { a: "eventAdd", date: "1405-13-1", t: "bad" }); ok(x.s === 400, "impossible calendar date refused");
+  x = await prun(S1, pa, { a: "eventAdd", date: "1405-10-9", t: "meeting" }); ok(x.s === 200, "calendar item added");
+  const ev = x.j.project.events[0].id;
+  x = await prun(A, pa, { a: "eventDel", id: ev }); ok(x.s === 403, "client cannot delete calendar items");
+  x = await prun(A, pa, { a: "eventComment", id: ev, t: "ok" }); ok(x.s === 200 && x.j.project.events[0].comments[0].from === "client", "client comments on the calendar");
+  ok((await S1.req("/api/ig")).j.notes.some((n) => n.link === `project|${pa}`), "executor is notified about the project");
+  ok((await S2.req("/api/ig")).j.notes.every((n) => n.link !== `project|${pa}`), "other executor is not");
+  ok((await query("SELECT count(*)::int n FROM project_history WHERE project_id = $1", [pa])).rows[0].n >= 6, "previous project versions are kept");
+
+  /* --- messages: who may write to whom --- */
+  const bossId = Number((await query("SELECT id FROM users WHERE username_lower = $1", [ceoName])).rows[0].id);
+  const say = (c, to, body) => c.req("/api/messages", { to, body });
+  ok((await say(A, B.id, "hi")).s === 403, "client cannot write to another client");
+  ok((await say(A, S2.id, "hi")).s === 403, "client cannot write to an unassigned executor");
+  ok((await say(S1, B.id, "hi")).s === 403, "executor cannot write to an unassigned client");
+  ok((await say(S1, S2.id, "hi")).s === 403, "executors do not write to each other");
+  ok((await say(A, S1.id, "hello from A")).s === 200, "client writes to assigned executor");
+  ok((await say(A, bossId, "order please")).s === 200, "client writes to the CEO");
+  let th = await S1.req(`/api/messages?with=${A.id}`); ok(th.s === 200 && th.j.messages.length === 1 && th.j.messages[0].body === "hello from A", "executor reads the thread");
+  ok((await A.req(`/api/messages?with=${S1.id}`)).j.messages[0].seen === true, "sender sees it was read");
+  ok((await B.req(`/api/messages?with=${A.id}`)).s === 403, "a third person cannot open the thread");
+  ok(!JSON.stringify((await B.req("/api/messages")).j).includes("Exec Test") || (await B.req("/api/messages")).j.contacts.every((c) => c.id !== S1.id), "client does not see other clients' executors");
+  ok((await S1.req("/api/messages?watch=1")).s === 403 && (await A.req("/api/messages?watch=1")).s === 403, "only the CEO may monitor");
+  th = await boss.req(`/api/messages?watch=1&a=${A.id}&b=${S1.id}`); ok(th.s === 200 && th.j.messages.length === 1, "CEO monitors read-only");
+  ok((await boss.req(`/api/messages?watch=1&a=${A.id}&b=${bossId}`)).s === 404, "monitoring covers only client-executor threads");
+  ok((await A.req("/api/messages", { to: S1.id, body: "x" }, { origin: "https://evil.example" })).s === 403, "foreign Origin cannot send");
+  let kept = false; try { await query("DELETE FROM messages"); } catch { kept = true; }
+  ok(kept, "messages cannot be deleted, even in the database");
+
+  x = await boss.req("/api/projects/admin", { action: "delete", id: Number(pa) }); ok(x.s === 200, "CEO removes a project");
+  ok((await projs(A)).length === 0 && (await projs(S1)).length === 0, "removed project is closed to both");
+  ok((await A.req("/api/ig")).j.notes.every((n) => n.link !== `project|${pa}`), "its notifications disappear");
+  ok((await say(A, S1.id, "still there?")).s === 403, "no more messages once nothing links them");
+  x = await boss.req("/api/projects/admin", { action: "restore", id: Number(pa) }); ok(x.s === 200 && (await projs(A)).length === 1, "project can be restored");
+  ok((await verifyAuditChain()).ok, "audit chain intact after projects");
 }
 
 console.log(fails ? `\n${fails} FAILED` : "\nALL PASSED");

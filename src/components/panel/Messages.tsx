@@ -1,0 +1,127 @@
+"use client";
+/* «پیام‌ها»: threads and bubbles. The CEO also sees customer ↔ executor threads, read-only. */
+import { useCallback, useEffect, useRef, useState } from "react";
+import { card, input, nf, faWhen, call, draft, Badge, Empty, Head, Icon } from "./ui";
+
+export type Contact = { id: number; name: string; role: "client" | "staff" | "admin" | "ceo"; unread: number; last: string | null };
+type ChatMsg = { id: number; from: number; body: string; at: string; seen: boolean };
+type Watched = { a: number; aName: string; b: number; bName: string };
+type Reply = { contacts: Contact[]; messages: ChatMsg[]; watched: Watched[] };
+
+const ROLE_FA = { client: "کارفرما", staff: "مجری", admin: "ادمین", ceo: "مدیرعامل" } as const;
+const ROLE_CLS = { client: "text-muted", staff: "text-[#b8aeff]", admin: "text-[#b8aeff]", ceo: "text-gold" } as const;
+const Who = ({ name, role }: { name: string; role: Contact["role"] }) => (<span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1"><span className="font-bold">{name}</span><span className={"rounded-full border border-current px-2 text-[10px] " + ROLE_CLS[role]}>{ROLE_FA[role]}</span></span>);
+
+/** Web and Telegram links become tappable; everything else stays plain text. */
+const Body = ({ text }: { text: string }) => (<p className="whitespace-pre-wrap break-words" dir="auto">{text.split(/(https?:\/\/[^\s]+)/g).map((s, i) => (i % 2 ? <a key={i} href={s} target="_blank" rel="noreferrer noopener" className="break-all text-gold underline" dir="ltr">{s}</a> : s))}</p>);
+
+/** One grey tick = sent, two green ticks = seen by the other side. */
+const Ticks = ({ seen }: { seen: boolean }) => (
+  <span className={"inline-flex shrink-0 items-center " + (seen ? "text-emerald-400" : "text-white/45")} aria-label={seen ? "دیده شد" : "ارسال شد"} title={seen ? "دیده شد" : "ارسال شد"}>
+    <svg viewBox="0 0 22 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-[18px]" aria-hidden="true">{seen ? <><path d="m1 6.5 4 4L13 1.5" /><path d="m9 9.5 1 1 11-9" /></> : <path d="m5 6.5 4 4 8-9" />}</svg>
+  </span>
+);
+
+export default function Messages({ userId, role, onContacts, startWith }: { userId: number; role: Contact["role"]; onContacts: (c: Contact[]) => void; startWith: number }) {
+  const ceo = role === "ceo";
+  const [tab, setTab] = useState<"staff" | "client" | "watch">(ceo && !startWith ? "client" : "staff");
+  const [contacts, setContacts] = useState<Contact[] | null>(null);
+  const [watched, setWatched] = useState<Watched[]>([]);
+  const [sel, setSel] = useState(startWith);
+  const [pair, setPair] = useState<Watched | null>(null);
+  const [msgs, setMsgs] = useState<ChatMsg[]>([]);
+  const watch = ceo && tab === "watch";
+
+  const list = (contacts ?? []).filter((c) => !ceo || (tab === "client" ? c.role === "client" : c.role !== "client"));
+  const cur = list.find((c) => c.id === sel) ?? (ceo && sel ? undefined : list[0]) ?? list[0];
+  const curId = watch ? 0 : cur?.id ?? 0;
+
+  const url = watch ? `/api/messages?watch=1${pair ? `&a=${pair.a}&b=${pair.b}` : ""}` : `/api/messages${curId ? `?with=${curId}` : ""}`;
+  const request = useRef(0);
+  const load = useCallback(async () => {
+    const mine = ++request.current;
+    const r = await call<Reply>(url);
+    if (!r.ok || mine !== request.current) return; // a slower answer for another thread is ignored
+    if (r.watched) setWatched(r.watched); else { setContacts(r.contacts); onContacts(r.contacts); }
+    setMsgs(r.messages);
+  }, [url, onContacts]);
+
+  useEffect(() => {
+    const first = setTimeout(load, 0);
+    const poll = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 6000);
+    return () => { clearTimeout(first); clearInterval(poll); };
+  }, [load]);
+
+  const box = useRef<HTMLDivElement>(null);
+  const lastId = msgs.at(-1)?.id ?? 0;
+  useEffect(() => { const el = box.current; if (el) el.scrollTop = el.scrollHeight; }, [lastId, curId, pair]);
+
+  const sub = ceo ? (tab === "staff" ? "گفت‌وگوهای شما با مجریان" : tab === "client" ? "پیام‌های شما با کارفرمایان" : "همه‌ی گفت‌وگوهای مجریان و کارفرمایان (فقط خواندنی)") : undefined;
+  const pick = (fn: () => void) => { setMsgs([]); fn(); };
+  const thread = watch ? !!pair : !!cur;
+
+  return (
+    <section className="pn-view">
+      <Head title="پیام‌ها" sub={sub} />
+      {ceo && (
+        <div className="mb-4 !grid gap-1 rounded-2xl border border-white/10 bg-black/20 p-1 sm:!grid-cols-3">
+          {([["staff", "گفت‌وگو با مجریان"], ["client", "گفت‌وگو با کارفرمایان"], ["watch", "نظارت: مجریان و کارفرمایان"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => pick(() => { setTab(k); setSel(0); setPair(null); })} className={"rounded-xl px-3 py-2 text-sm font-bold " + (tab === k ? "bg-gold/15 text-gold-light" : "text-muted")}>{l}</button>)}
+        </div>
+      )}
+      {contacts === null && !watch ? <p className="text-muted">…</p> : (watch ? watched.length === 0 : list.length === 0) ? <Empty>گفت‌وگویی وجود ندارد.</Empty> : (
+        <div className="grid gap-5 md:grid-cols-[17rem_minmax(0,1fr)]">
+          <div className="flex max-h-56 flex-col gap-2 overflow-y-auto md:max-h-[32rem]">
+            {watch ? watched.map((w) => <button key={`${w.a}-${w.b}`} type="button" onClick={() => pick(() => setPair(w))} className={"rounded-xl border px-4 py-3 text-start text-sm " + (pair?.a === w.a && pair?.b === w.b ? "border-gold/60 bg-gold/10" : "border-white/10")}>{w.aName} ⟷ {w.bName}</button>)
+              : list.map((c) => <button key={c.id} type="button" onClick={() => pick(() => setSel(c.id))} className={"flex w-full shrink-0 items-center justify-between gap-2 rounded-xl border px-4 py-3 text-start text-sm " + (c.id === curId ? "border-gold/60 bg-gold/10" : "border-white/10")}><Who name={c.name} role={c.role} /><Badge n={c.id === curId ? 0 : c.unread} /></button>)}
+          </div>
+          {!thread ? <Empty>یک گفت‌وگو را انتخاب کنید.</Empty> : (
+            <div className={card + " flex min-h-[24rem] flex-col"}>
+              <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-white/10 pb-3 text-sm">{watch && pair ? <><Who name={pair.aName} role="client" /> ⟷ <Who name={pair.bName} role="staff" /></> : cur && <Who name={cur.name} role={cur.role} />}</div>
+              <div ref={box} className="max-h-[50svh] flex-1 space-y-2 overflow-y-auto">
+                {msgs.length === 0 && <p className="py-8 text-center text-sm text-muted">هنوز پیامی نیست.</p>}
+                {msgs.map((m) => {
+                  const mine = watch ? m.from === pair?.a : m.from === userId;
+                  return (
+                    <div key={m.id} className={"flex " + (mine ? "justify-start" : "justify-end")}>
+                      <div className={"max-w-[82%] rounded-2xl px-4 py-2 text-sm " + (mine && !watch ? "border border-gold/30 bg-gold/15" : "border border-white/10 bg-white/[0.06]")}>
+                        <Body text={m.body} />
+                        <p className="mt-1 flex items-center gap-1.5 text-[10px] text-muted">{faWhen(m.at)}{mine && !watch && <Ticks seen={m.seen} />}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              {watch ? <p className="mt-4 rounded-xl border border-white/10 p-3 text-center text-xs text-muted">این گفت‌وگو فقط برای نظارت است.</p> : cur && <Composer key={cur.id} k={`msg:${userId}:${cur.id}`} to={cur.id} sent={load} />}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Composer({ k, to, sent }: { k: string; to: number; sent: () => Promise<void> }) {
+  const [t, set] = useState(() => draft.get(k));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function send() {
+    const body = t.trim();
+    if (!body || busy) return;
+    setBusy(true); setError("");
+    const r = await call("/api/messages", { to, body });
+    setBusy(false);
+    if (r.ok) { set(""); draft.set(k, ""); await sent(); }
+    else setError(r.error === "too_many_requests" ? "کمی صبر کنید و دوباره بفرستید." : "ارسال نشد؛ متن شما نگه داشته شده است.");
+  }
+  return (
+    <>
+      <div className="mt-4 flex items-end gap-2 rounded-3xl border border-white/10 bg-white/[0.04] p-2">
+        <textarea rows={Math.min(5, t.split("\n").length)} maxLength={4000} value={t} aria-label="متن پیام" placeholder="پیام…" onChange={(e) => { set(e.target.value); draft.set(k, e.target.value); }}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }}
+          className={input + " !border-0 !bg-transparent min-h-10 flex-1 resize-none"} />
+        <button type="button" onClick={() => void send()} disabled={busy || !t.trim()} aria-label="ارسال" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-midnight disabled:opacity-40"><Icon k="send" className="h-4 w-4 -scale-x-100" /></button>
+      </div>
+      <p className="mt-2 text-[11px] text-muted">{error ? <span className="text-amber">{error}</span> : `برای فرستادن فایل، لینک آن را در پیام بگذارید (مثلاً لینک تلگرام). ${t.length > 3500 ? nf.format(4000 - t.length) + " نویسه مانده" : ""}`}</p>
+    </>
+  );
+}

@@ -6,6 +6,7 @@ import type { SessionUser } from "./auth.ts";
 import { emptyWorkspace, pendingFor, parseKey, validKey, type IgClient } from "../lib/ig/model.ts";
 import { apply, type Command, type Note } from "../lib/ig/actions.ts";
 import { forClient } from "../lib/ig/project.ts";
+import { projectsFor } from "./projects.ts";
 
 type Row = { id: string; client_id: string; plan: IgClient["plan"]; months: number; start_date: string; data: IgClient; rev: string; client_name: string };
 
@@ -140,11 +141,13 @@ export async function changePackage(actor: SessionUser, ip: string, wid: number,
 /* ---------- notifications ---------- */
 export type PanelNote = { id: number; text: string; link: string | null; sticky: boolean; read: boolean; wid: string | null; at: string };
 export async function notesFor(u: SessionUser): Promise<PanelNote[]> {
-  const r = await query<{ id: string; text: string; link: string | null; sticky: boolean; read_at: Date | null; workspace_id: string | null; created_at: Date }>(
-    "SELECT id, text, link, sticky, read_at, workspace_id, created_at FROM panel_notes WHERE user_id = $1 ORDER BY created_at DESC, id DESC LIMIT 60", [u.id]);
+  const r = await query<{ id: string; text: string; link: string | null; sticky: boolean; read_at: Date | null; workspace_id: string | null; project_id: string | null; created_at: Date }>(
+    "SELECT id, text, link, sticky, read_at, workspace_id, project_id, created_at FROM panel_notes WHERE user_id = $1 ORDER BY created_at DESC, id DESC LIMIT 60", [u.id]);
   const mine = new Map((await workspacesFor(u)).map((w) => [w.id, w]));
+  const projects = new Set((await projectsFor(u)).map((p) => p.id));
   return r.rows
-    .filter((n) => !n.workspace_id || mine.has(String(n.workspace_id)))   // access removed → the note disappears too
+    // access removed (or package ended, project removed) → the note disappears too
+    .filter((n) => (!n.workspace_id || mine.has(String(n.workspace_id))) && (!n.project_id || projects.has(String(n.project_id))))
     .map((n) => {
       const cl = n.workspace_id ? mine.get(String(n.workspace_id)) : undefined;
       // a sticky note stays unread until the thing it points to is decided

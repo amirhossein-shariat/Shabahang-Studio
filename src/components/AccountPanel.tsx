@@ -1,13 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
 import IgBoard, { type IgView } from "@/components/ig/IgBoard";
 import Packages from "@/components/ig/Packages";
 import { IgStore, type Note as PanelNote } from "@/components/ig/store";
-import { igNavBadge } from "@/lib/ig/views";
+import { igNavBadge, igPack } from "@/lib/ig/views";
+import Shell, { type NavItem } from "@/components/panel/Shell";
+import Projects from "@/components/panel/Projects";
+import MessagesView, { type Contact } from "@/components/panel/Messages";
+import { ClientHome, StaffWork, CeoHome, Order } from "@/components/panel/Home";
+import { Head } from "@/components/panel/ui";
+import type { Project, ProjectCommand } from "@/lib/projects";
 
 /** The panel: Instagram workspace (customer and executor), notifications, account, security; for admin/CEO also packages, users,
  *  contact messages and the audit log.
@@ -45,75 +50,119 @@ export default function AccountPanel({ lang }: { lang: string }) {
   const [version, setVersion] = useState(0);
   const [, setTick] = useState(0);
   const [toast, setToast] = useState("");
+  const [projects, setProjects] = useState<Project[] | null>(null);
+  const [contacts, setContacts] = useState<Contact[]>([]);
+  const [pid, setPid] = useState("");
+  const [startWith, setStartWith] = useState(0);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const notice = useCallback((t: string) => { setToast(t); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(""), 4000); }, []);
 
   const load = useCallback(async () => { const r = await call<{ user: Me }>("/api/auth/me"); setMe(r.ok && r.user ? r.user : null); }, []);
   useEffect(() => { const t = setTimeout(load, 0); return () => clearTimeout(t); }, [load]);
   useEffect(() => { if (me === null) router.replace(`/${lang}/login`); }, [me, lang, router]);
 
   const ready = !!me && !me.mustChangePassword && !me.totpRequired;
+  const loadProjects = useCallback(async () => { const r = await call<{ projects: Project[] }>("/api/projects"); if (r.ok) setProjects(r.projects); }, []);
+  const loadContacts = useCallback(async () => { const r = await call<{ contacts: Contact[] }>("/api/messages"); if (r.ok) setContacts(r.contacts); }, []);
   useEffect(() => {
     store.bind({
       change: () => setVersion((v) => v + 1),
       status: () => setTick((v) => v + 1),
-      toast: (t) => { setToast(t); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(""), 4000); },
+      toast: notice,
       signedOut: () => router.replace(`/${lang}/login`),
     });
     if (!ready) return;
-    void store.load();
+    const first = setTimeout(() => { void store.load(); void loadProjects(); void loadContacts(); }, 0);
     // coming back to the window shows what the other side did meanwhile (never while something is being typed)
-    const back = () => { if (document.visibilityState === "visible" && !store.unsaved && !(document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement)) void store.load(); };
+    const back = () => { if (document.visibilityState === "visible" && !store.unsaved && !(document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement)) { void store.load(); void loadProjects(); void loadContacts(); } };
     document.addEventListener("visibilitychange", back);
-    return () => document.removeEventListener("visibilitychange", back);
-  }, [store, ready, router, lang]);
+    const poll = setInterval(() => { if (document.visibilityState === "visible") void loadContacts(); }, 30000);
+    return () => { clearTimeout(first); clearInterval(poll); document.removeEventListener("visibilitychange", back); };
+  }, [store, ready, router, lang, notice, loadProjects, loadContacts]);
+
+  const go = useCallback((view: string, id?: string) => {
+    if (view === "projects") setPid(id ?? "");
+    if (view === "messages") setStartWith(Number(id ?? 0));
+    setTab(view);
+    window.scrollTo(0, 0);
+  }, []);
   const openView = useCallback((v: IgView) => setTab(v), []);
+  const sendProject = useCallback(async (id: string, cmd: ProjectCommand) => {
+    const r = await call<{ project?: Project; toast?: string }>("/api/projects", { pid: id, cmd });
+    const fresh = r.project;
+    if (fresh) setProjects((list) => (list ?? []).map((p) => (p.id === fresh.id ? fresh : p)));
+    if (r.toast) notice(r.toast);
+    else if (!r.ok) notice(r.error === "state" ? "وضعیت این مورد عوض شده است." : r.error === "limit" ? "به سقف مجاز رسیده‌اید." : "ذخیره نشد. ورودی و اتصال را بررسی کنید.");
+    if (!r.ok && !fresh) void loadProjects();
+    return !!r.ok;
+  }, [notice, loadProjects]);
 
   if (!me) return <p className="py-24 text-center text-muted">…</p>;
   const locked = me.mustChangePassword || me.totpRequired;
   const manager = me.role === "admin" || me.role === "ceo";
   const role = me.role === "client" ? "client" : "staff";
-  const unread = store.notes.filter((n) => !n.read).length;
-  const badge = (k: string) => (k === "notes" ? unread : (k === "clients" || k === "ig") && store.loaded ? igNavBadge({ D: { clients: store.clients }, role, S: store.S }, k) : 0);
-  const hasWork = role === "staff" || store.clients.length > 0;
-  const tabs = (locked ? [["security", "امنیت"], ["account", "حساب من"]] : [
-    ...(role === "staff" ? [["home", "کارتابل"], ["clients", "کارفرمایان من"]] : hasWork ? [["home", "پیشخوان"], ["ig", "اینستاگرام"]] : []),
-    ["notes", "اعلان‌ها"],
-    ...(manager ? [["packages", "پکیج‌ها"], ["users", "کاربران"], ["messages", "پیام‌های تماس"]] : []),
-    ...(me.role === "ceo" ? [["audit", "لاگ ممیزی"]] : []),
-    ["account", "حساب من"], ["security", "امنیت"],
-  ]) as [string, string][];
-  const cur = locked ? "security" : tabs.some(([k]) => k === tab) ? tab : !store.loaded ? "" : hasWork ? "home" : "account";
+  const unreadNotes = store.notes.filter((n) => !n.read).length;
+  const unreadMsgs = contacts.reduce((n, c) => n + c.unread, 0);
+  const ctx = { D: { clients: store.clients }, role, S: store.S } as const;
+  const igBadge = (k: "clients" | "ig") => (store.loaded ? igNavBadge(ctx, k) : 0);
+  const hasIg = store.clients.length > 0;
+  const list = projects ?? [];
+  const pack = store.loaded && role === "client" ? igPack(ctx) : null;
+
+  const security: NavItem = { key: "security", label: "امنیت", icon: "security" };
+  const account: NavItem = { key: "account", label: "حساب کاربری", icon: "account" };
+  const notes: NavItem = { key: "notes", label: "اعلان‌ها", icon: "notes", badge: unreadNotes };
+  const messages: NavItem = { key: "messages", label: "پیام‌ها", icon: "messages", badge: unreadMsgs };
+  const items: NavItem[] = locked ? [security, account]
+    : me.role === "client" ? [
+      { key: "home", label: "پیشخوان", icon: "dash" }, messages, notes, account, security,
+      { key: "h", label: "", icon: "", heading: "پروژه‌ها" },
+      ...(hasIg ? [{ key: "ig", label: "پکیج اینستاگرام", icon: "ig", badge: igBadge("ig") }] : []),
+      { key: "projects", label: "پروژه‌های من", icon: "projects" },
+      { key: "order", label: "سفارش جدید", icon: "order" },
+    ] : manager ? [
+      { key: "home", label: "پیشخوان", icon: "dash" },
+      { key: "users", label: "کاربران و حساب‌ها", icon: "users" },
+      { key: "projects", label: "پروژه‌ها", icon: "projects" },
+      { key: "packages", label: "پکیج‌های اینستاگرام", icon: "packages" },
+      { key: "clients", label: "میز کار اینستاگرام", icon: "ig", badge: igBadge("clients") },
+      messages, notes,
+      { key: "contact", label: "پیام‌های تماس", icon: "contact" },
+      ...(me.role === "ceo" ? [{ key: "audit", label: "لاگ ممیزی", icon: "audit" }] : []),
+      account, security,
+    ] : [
+      { key: "home", label: "کارتابل", icon: "dash" },
+      { key: "clients", label: "کارفرمایان من", icon: "clients", badge: igBadge("clients") },
+      { key: "projects", label: "پروژه‌ها", icon: "projects" },
+      messages, notes, account, security,
+    ];
+  const cur = locked ? (tab === "account" ? "account" : "security") : items.some((i) => i.key === tab) ? tab : "home";
 
   async function logout(all = false) { await call("/api/auth/logout", { all }); router.replace(`/${lang}/login`); }
+  const loading = <p className="text-muted">…</p>;
+  const board = (view: IgView) => <IgBoard store={store} view={view} role={role} userId={me.id} version={version} onView={openView} />;
+  const status = store.status === "saving" ? "در حال ذخیره…" : store.status === "saved" ? "ذخیره شد ✓" : store.status === "failed" ? "ذخیره نشد؛ دوباره تلاش می‌شود یا اتصال را بررسی کنید." : "";
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-5 pt-32 pb-24 md:px-10">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="text-sm font-bold text-gold">{ROLE[me.role]}</p>
-          <h1 className="mt-1 text-3xl font-black">{me.name}</h1>
-        </div>
-        <div className="flex gap-2"><Link href={`/${lang}`} className={btn}>سایت</Link><button type="button" className={btn} onClick={() => logout()}>خروج</button></div>
-      </header>
-      {locked && <p role="alert" className="mt-6 rounded-xl border border-amber/50 bg-amber/10 p-4 text-sm leading-7">{me.mustChangePassword ? "رمز شما موقت است؛ ابتدا رمز جدید انتخاب کنید." : "برای نقش شما، تأیید دومرحله‌ای با برنامه‌ی احراز هویت اجباری است؛ ابتدا آن را فعال کنید."}</p>}
-      <nav role="tablist" aria-label="بخش‌های پنل" className="mt-8 flex flex-wrap gap-2">
-        {tabs.map(([k, l]) => (
-          <button key={k} type="button" role="tab" aria-selected={cur === k} onClick={() => setTab(k)} className={"rounded-full px-5 py-2 text-sm font-bold transition " + (cur === k ? "bg-gold text-midnight" : "border border-white/15 text-muted hover:text-gold")}>{l}{badge(k) > 0 && <span className={"ms-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-black " + (cur === k ? "bg-midnight text-gold" : "bg-gold text-midnight")}>{badge(k).toLocaleString("fa-IR")}</span>}</button>
-        ))}
-      </nav>
-      <p role="status" aria-live="polite" className="mt-3 h-5 text-xs text-muted">{store.status === "saving" ? "در حال ذخیره…" : store.status === "saved" ? "ذخیره شد ✓" : store.status === "failed" ? "ذخیره نشد؛ دوباره تلاش می‌شود یا اتصال را بررسی کنید." : ""}</p>
-      <div className="mt-3">
-        {(cur === "home" || cur === "clients" || cur === "ig") && (store.loaded ? <IgBoard store={store} view={cur as IgView} role={role} userId={me.id} version={version} onView={openView} /> : <p className="text-muted">…</p>)}
-        {cur === "notes" && <Notes store={store} open={(n) => { openNote(store, n, role); setTab(role === "staff" ? "clients" : "ig"); setVersion((v) => v + 1); }} />}
-        {cur === "packages" && <Packages onChanged={() => void store.load()} />}
-        {cur === "account" && <Account me={me} onAll={() => logout(true)} />}
-        {cur === "security" && <Security me={me} reload={load} />}
-        {cur === "users" && <Users me={me} />}
-        {cur === "messages" && <Messages />}
-        {cur === "audit" && <Audit />}
-      </div>
+    <Shell items={items} current={cur} pick={(k) => go(k)} name={me.name} roleLabel={ROLE[me.role]} siteHref={`/${lang}`} onLogout={() => void logout()} status={status}>
+      {locked && <p role="alert" className="mb-6 rounded-xl border border-amber/50 bg-amber/10 p-4 text-sm leading-7">{me.mustChangePassword ? "رمز شما موقت است؛ ابتدا رمز جدید انتخاب کنید." : "برای نقش شما، تأیید دومرحله‌ای با برنامه‌ی احراز هویت اجباری است؛ ابتدا آن را فعال کنید."}</p>}
+      {!locked && cur === "home" && (!store.loaded || !projects ? loading
+        : me.role === "client" ? <ClientHome name={me.name} pack={pack} projects={list} notes={store.notes} contacts={contacts} go={go} renew={() => go("order")} above={hasIg ? board("await") : null} below={hasIg ? board("boxes") : null} />
+        : manager ? <CeoHome projects={list} unread={unreadMsgs} go={go} ceo={me.role === "ceo"} />
+        : <>{hasIg && board("home")}<StaffWork projects={list} unread={unreadMsgs} go={go} title={!hasIg} /></>)}
+      {!locked && (cur === "clients" || cur === "ig") && (store.loaded ? board(cur) : loading)}
+      {!locked && cur === "projects" && (projects ? <Projects role={me.role} userId={me.id} projects={list} open={pid} setOpen={setPid} reload={() => void loadProjects()} send={sendProject} toast={notice} goOrder={() => go("order")} /> : loading)}
+      {!locked && cur === "messages" && <MessagesView key={startWith} userId={me.id} role={me.role} onContacts={setContacts} startWith={startWith} />}
+      {!locked && cur === "order" && <Order contacts={contacts} toast={notice} go={go} renewing={pack?.title ?? ""} />}
+      {!locked && cur === "notes" && <Notes store={store} open={(n) => { const [kind, id] = (n.link ?? "").split("|"); if (kind === "project") { if (!n.read) void store.readNotes(n.id); void loadProjects(); go("projects", id); return; } openNote(store, n, role); setTab(role === "staff" ? "clients" : "ig"); setVersion((v) => v + 1); }} />}
+      {!locked && cur === "packages" && <><Head title="پکیج‌های اینستاگرام" /><Packages onChanged={() => void store.load()} /></>}
+      {cur === "account" && <><Head title="حساب کاربری" /><Account me={me} onAll={() => logout(true)} /></>}
+      {cur === "security" && <><Head title="امنیت" /><Security me={me} reload={load} /></>}
+      {!locked && cur === "users" && <><Head title="کاربران و حساب‌ها" /><Users me={me} /></>}
+      {!locked && cur === "contact" && <><Head title="پیام‌های تماس" /><Messages /></>}
+      {!locked && cur === "audit" && <><Head title="لاگ ممیزی" /><Audit /></>}
       {toast && <p role="status" className="fixed inset-x-4 bottom-6 z-[90] mx-auto w-fit max-w-md rounded-2xl border border-gold/50 bg-[#12163f] px-5 py-3 text-center text-sm shadow-2xl">{toast}</p>}
-    </div>
+    </Shell>
   );
 }
 
@@ -132,7 +181,7 @@ function openNote(store: IgStore, n: PanelNote, role: "staff" | "client") {
 function Notes({ store, open }: { store: IgStore; open: (n: PanelNote) => void }) {
   return (
     <section>
-      <div className="flex items-center justify-between gap-3"><h2 className="text-xl font-black">اعلان‌ها</h2>{store.notes.some((n) => !n.read && !n.sticky) && <button type="button" className={btn} onClick={() => void store.readNotes("all")}>همه خوانده شد</button>}</div>
+      <div className="flex items-start justify-between gap-3"><Head title="اعلان‌ها" />{store.notes.some((n) => !n.read && !n.sticky) && <button type="button" className={btn} onClick={() => void store.readNotes("all")}>همه خوانده شد</button>}</div>
       <ul className="mt-5 space-y-3">
         {store.notes.length === 0 && <li className="text-sm text-muted">اعلانی ندارید.</li>}
         {store.notes.map((n) => (
@@ -158,7 +207,7 @@ function Account({ me, onAll }: { me: Me; onAll: () => void }) {
         <div><dt className="text-muted">نقش</dt><dd className="mt-1">{ROLE[me.role]}</dd></div>
         <div><dt className="text-muted">تأیید دومرحله‌ای</dt><dd className="mt-1">{me.totp ? "فعال" : "غیرفعال"}</dd></div>
       </dl>
-      <p className="mt-6 text-sm leading-7 text-muted">بخش‌های پیام‌ها و فایل‌ها و امور مالی در مرحله‌های بعدی به همین پنل اضافه می‌شوند.</p>
+      <p className="mt-6 text-sm leading-7 text-muted">امور مالی و بارگذاری فایل در مرحله‌های بعدی به همین پنل اضافه می‌شوند.</p>
       <button type="button" className={btn + " mt-4"} onClick={onAll}>خروج از همه‌ی دستگاه‌ها</button>
     </section>
   );

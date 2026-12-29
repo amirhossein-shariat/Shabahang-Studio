@@ -2,11 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import { igStaffDash, igClients, igClientView, igAwaitCard, igDashBoxes, igPopup, igPack, igBindTabs, type IgCtx } from "@/lib/ig/views";
-import { keyOf, parseKey, markSeen, markSeenS, itemOf, today, nf, type IgClient } from "@/lib/ig/model";
+import { keyOf, parseKey, markSeen, markSeenS, itemOf, today, type IgClient } from "@/lib/ig/model";
 import type { Command } from "@/lib/ig/actions";
 import type { IgStore } from "./store";
 
-export type IgView = "home" | "clients" | "ig";
+export type IgView = "home" | "clients" | "ig" | "await" | "boxes";
 type El = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
 /* Half-written boxes that are only sent with a button (a note, a reason, a new title) survive re-renders and reloads. */
@@ -29,10 +29,8 @@ export default function IgBoard({ store, view, role, userId, version, onView }: 
     let html: string;
     if (role === "staff") html = (view === "home" ? igStaffDash(c) : igClients(c)) + igPopup(c);
     else if (view === "ig") html = igClientView(c);
-    else {
-      const p = igPack(c);
-      html = `<h2 class="mb-4 text-2xl font-black">پیشخوان</h2>${p ? `<div class="mb-5 rounded-2xl border border-white/[0.15] bg-[#161b4a]/35 p-5"><p class="font-black">${p.title}</p><p class="mt-1 text-sm text-muted">${nf.format(p.left)} روز تا پایان قرارداد</p></div>` : ""}${igAwaitCard(c)}${igDashBoxes(c)}`;
-    }
+    else if (view === "await") html = igAwaitCard(c);
+    else html = igPack(c) ? `<div class="mb-4 mt-9 flex items-center gap-3"><h2 class="text-base font-black text-gold-light">اینستاگرام</h2><i aria-hidden="true" class="h-px flex-1 bg-gradient-to-l from-gold/50 to-transparent"></i></div>${igDashBoxes(c)}` : "";
     const where = `${view}|${S.cid}|${S.tab}|${S.ctab}|${role === "staff" ? S.item : ""}`;
     root.classList.toggle("pn-view", where !== shown.current); // entrance animation only on navigation
     shown.current = where;
