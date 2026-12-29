@@ -40,7 +40,8 @@ sleep 20
 key="/tmp/docker-mailserver/opendkim/keys/$DOMAIN/mail.txt"
 if ! dc exec -T mail test -f "$key"; then
   dc exec -T mail setup config dkim keysize 2048 domain "$DOMAIN"
-  dc restart mail
+  # A plain restart does not reload the new key into OpenDKIM; recreate the container.
+  dc up -d --force-recreate mail
 fi
 # From now on every `docker compose` command (including automatic deploys) includes the mail services.
 grep -q '^COMPOSE_FILE=' .env || echo 'COMPOSE_FILE=docker-compose.yml:docker-compose.mail.yml' >> .env
