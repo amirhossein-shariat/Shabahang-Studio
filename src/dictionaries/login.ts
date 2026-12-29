@@ -39,10 +39,10 @@ const fa: LoginDict = {
     notReady: "ساخت حساب هنوز فعال نیست. به‌زودی با همین اطلاعات حساب می‌سازید.", toLogin: "حساب دارید؟", toLoginLink: "ورود",
   },
   live: {
-    email: "ایمیل", emailHint: "name@example.com", totp: "کد برنامه‌ی احراز هویت", totpHint: "کد ۶ رقمی", forgotEmail: "ایمیل حساب", forgotSend: "ارسال لینک بازنشانی",
+    email: "ایمیل", emailHint: "name@example.com", totp: "کد برنامه‌ی احراز هویت", totpHint: "کد ۶ رقمی", forgotEmail: "ایمیل حساب", forgotSend: "ارسال کد بازیابی",
     forgotSent: "اگر این ایمیل در سامانه ثبت شده باشد، لینک بازنشانی رمز برایش فرستاده شد (یک ساعت اعتبار دارد).",
     signupDone: "حساب ساخته شد. لینک تأیید به ایمیل شما فرستاده شد؛ بعد از تأیید، حساب برای فعال‌سازی به تیم شباهنگ می‌رسد.",
-    err: { locked: "تلاش‌های ناموفق زیاد بود. ۱۵ دقیقه بعد دوباره امتحان کنید.", invalidTotp: "کد احراز هویت درست نیست.", pending: "حساب شما منتظر فعال‌سازی توسط تیم شباهنگ است.", notVerified: "ابتدا ایمیل خود را با لینک ارسالی تأیید کنید.", disabled: "این حساب غیرفعال است.", taken: "این شناسه قبلاً گرفته شده است.", badEmail: "ایمیل معتبر نیست.", weak: "این رمز بسیار رایج یا ضعیف است؛ رمز دیگری انتخاب کنید.", long: "رمز عبور نباید بیش از ۱۲۸ نویسه باشد.", network: "ارتباط با سرور برقرار نشد. دوباره امتحان کنید.", generic: "مشکلی پیش آمد. دوباره امتحان کنید.", tooMany: "درخواست‌ها زیاد بود. کمی بعد دوباره امتحان کنید." },
+    err: { locked: "تلاش‌های ناموفق زیاد بود. ۱۵ دقیقه بعد دوباره امتحان کنید.", invalidTotp: "کد احراز هویت درست نیست.", pending: "حساب شما منتظر فعال‌سازی توسط تیم شباهنگ است.", notVerified: "ابتدا ایمیل خود را با کد ارسالی تأیید کنید.", disabled: "این حساب غیرفعال است.", taken: "این شناسه قبلاً گرفته شده است.", badEmail: "ایمیل معتبر نیست.", weak: "این رمز بسیار رایج یا ضعیف است؛ رمز دیگری انتخاب کنید.", long: "رمز عبور نباید بیش از ۱۲۸ نویسه باشد.", network: "ارتباط با سرور برقرار نشد. دوباره امتحان کنید.", generic: "مشکلی پیش آمد. دوباره امتحان کنید.", tooMany: "درخواست‌ها زیاد بود. کمی بعد دوباره امتحان کنید." },
   },
 };
 
@@ -65,10 +65,10 @@ const en: LoginDict = {
     notReady: "Account creation is not live yet. Soon you will create your account with these details.", toLogin: "Already have an account?", toLoginLink: "Sign in",
   },
   live: {
-    email: "Email", emailHint: "name@example.com", totp: "Authenticator app code", totpHint: "6-digit code", forgotEmail: "Account email", forgotSend: "Send reset link",
+    email: "Email", emailHint: "name@example.com", totp: "Authenticator app code", totpHint: "6-digit code", forgotEmail: "Account email", forgotSend: "Send reset code",
     forgotSent: "If this email is registered, a password reset link has been sent (valid for one hour).",
     signupDone: "Account created. A verification link was sent to your email; after you verify it, the account goes to the Shabahang team for activation.",
-    err: { locked: "Too many failed attempts. Try again in 15 minutes.", invalidTotp: "The authentication code is not correct.", pending: "Your account is waiting for activation by the Shabahang team.", notVerified: "Verify your email with the link we sent first.", disabled: "This account is disabled.", taken: "This ID is already taken.", badEmail: "The email is not valid.", weak: "This password is too common or weak; choose another.", long: "The password must not exceed 128 characters.", network: "Could not reach the server. Try again.", generic: "Something went wrong. Try again.", tooMany: "Too many requests. Try again shortly." },
+    err: { locked: "Too many failed attempts. Try again in 15 minutes.", invalidTotp: "The authentication code is not correct.", pending: "Your account is waiting for activation by the Shabahang team.", notVerified: "Confirm your email with the code we sent first.", disabled: "This account is disabled.", taken: "This ID is already taken.", badEmail: "The email is not valid.", weak: "This password is too common or weak; choose another.", long: "The password must not exceed 128 characters.", network: "Could not reach the server. Try again.", generic: "Something went wrong. Try again.", tooMany: "Too many requests. Try again shortly." },
   },
 };
 

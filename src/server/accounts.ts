@@ -2,6 +2,7 @@ import { query } from "./db.ts";
 import { newToken, sha256 } from "./crypto.ts";
 import { env } from "./env.ts";
 import { queueMail } from "./mail.ts";
+import { issueCode } from "./codes.ts";
 
 export type Lang = "fa" | "en";
 export const asLang = (v: unknown): Lang => (v === "en" ? "en" : "fa");
@@ -22,15 +23,17 @@ export async function consumeToken(token: string, purpose: "verify_email" | "res
 }
 
 export async function mailVerification(userId: number, email: string, name: string, lang: Lang) {
-  const t = await issueToken(userId, "verify_email", 48 * 3600);
-  const link = `${env().siteUrl}/${lang}/verify?token=${t}`;
-  await queueMail(email, "تأیید ایمیل | شباهنگ استودیو", `سلام ${name}،\n\nبرای تأیید ایمیل و تکمیل ثبت‌نام روی لینک زیر بزنید (۴۸ ساعت اعتبار دارد):\n${link}\n\nپس از تأیید، حساب شما برای بررسی و فعال‌سازی به تیم شباهنگ می‌رسد.\nاگر شما ثبت‌نام نکرده‌اید، این پیام را نادیده بگیرید.`);
+  const code = await issueCode(userId, "verify_email");
+  if (!code) return;
+  if (lang === "en") await queueMail(email, "Your confirmation code | Shabahang Studio", `Hello ${name},\n\nYour confirmation code is: ${code}\nIt is valid for 15 minutes.\n\nIf you did not sign up, ignore this message.`);
+  else await queueMail(email, "کد تأیید | شباهنگ استودیو", `سلام ${name}،\n\nکد تأیید شما: ${code}\nاین کد ۱۵ دقیقه اعتبار دارد.\n\nاگر شما ثبت‌نام نکرده‌اید، این پیام را نادیده بگیرید.`);
 }
 
 export async function mailReset(userId: number, email: string, name: string, lang: Lang) {
-  const t = await issueToken(userId, "reset_password", 3600);
-  const link = `${env().siteUrl}/${lang}/reset?token=${t}`;
-  await queueMail(email, "بازنشانی رمز | شباهنگ استودیو", `سلام ${name}،\n\nبرای انتخاب رمز جدید روی لینک زیر بزنید (یک ساعت اعتبار دارد و فقط یک بار کار می‌کند):\n${link}\n\nاگر شما درخواست نداده‌اید، این پیام را نادیده بگیرید؛ رمز شما تغییری نکرده است.`);
+  const code = await issueCode(userId, "reset_password");
+  if (!code) return;
+  if (lang === "en") await queueMail(email, "Password reset code | Shabahang Studio", `Hello ${name},\n\nYour password reset code is: ${code}\nIt is valid for 15 minutes and works once.\n\nIf you did not ask for it, ignore this message; your password is unchanged.`);
+  else await queueMail(email, "کد بازنشانی رمز | شباهنگ استودیو", `سلام ${name}،\n\nکد بازنشانی رمز شما: ${code}\nاین کد ۱۵ دقیقه اعتبار دارد و فقط یک بار کار می‌کند.\n\nاگر شما درخواست نداده‌اید، این پیام را نادیده بگیرید؛ رمز شما تغییری نکرده است.`);
 }
 
 export const userDto = (u: { id: number | string; username: string; email: string; display_name: string; role: string; status: string; email_verified_at: Date | null; totp_enabled_at: Date | null; created_at: Date; last_login_at: Date | null; must_change_password?: boolean; deleted_at?: Date | null }) => ({

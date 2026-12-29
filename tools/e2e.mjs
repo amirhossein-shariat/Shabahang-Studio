@@ -24,9 +24,10 @@ class Client {
     return { s: r.status, j, h: r.headers };
   }
 }
-const mailToken = async (email, kind) => {
+const mailCode = async (email) => {
+  await new Promise((res) => setTimeout(res, 300));
   const r = await query("SELECT body FROM outbox WHERE to_addr = $1 ORDER BY id DESC LIMIT 1", [email]);
-  return new RegExp(`/${kind}\\?token=([\\w-]+)`).exec(r.rows[0].body)[1];
+  return /: (\d{6})\n/.exec(r.rows[0].body)[1];
 };
 const code = (secret) => totpAt(secret, Math.floor(Date.now() / 30000));
 
@@ -69,8 +70,11 @@ r = await cli.req("/api/auth/register", { name: "Dup", username: cu + "x", email
 ok(r.s === 200 && r.j.ok, "duplicate e-mail not revealed");
 r = await cli.req("/api/auth/login", { username: cu, password: PW });
 ok(r.s === 403 && r.j.error === "email_not_verified", "cannot login before e-mail verified");
-r = await cli.req("/api/auth/verify-email", { token: await mailToken(cmail, "verify") });
-ok(r.s === 200, "e-mail verified");
+const vc = await mailCode(cmail), wrong = vc === "000000" ? "111111" : "000000";
+r = await cli.req("/api/auth/verify-email", { email: cmail, code: wrong });
+ok(r.s === 400 && r.j.error === "bad_code", "wrong e-mail code rejected");
+r = await cli.req("/api/auth/verify-email", { email: cmail, code: vc });
+ok(r.s === 200, "e-mail verified with code");
 r = await cli.req("/api/auth/login", { username: cu, password: PW });
 ok(r.s === 403 && r.j.error === "pending_approval", "login blocked until admin approves");
 r = await cli.req("/api/auth/verify-email", { token: "nonsense" });
@@ -93,14 +97,17 @@ r = await cli.req("/api/auth/logout", {}, { origin: "https://evil.example" }); o
 r = await cli.req("/api/auth/logout", "x=1", { raw: true }); ok(r.s === 415, "non-JSON rejected");
 r = await cli.req("/api/auth/me"); ok(r.s === 200, "session survived blocked attempts");
 
-// --- password reset (also kills sessions) 
-const forgot = await new Client().req("/api/auth/forgot", { email: cmail }); ok(forgot.s === 200, "forgot ok");
+// --- password reset by code (also kills sessions)
+r = await new Client().req("/api/auth/forgot", { email: cmail }); ok(r.s === 200, "forgot ok");
 const unknown = await new Client().req("/api/auth/forgot", { email: "nobody" + sfx + "@example.test" }); ok(unknown.s === 200, "forgot same answer for unknown e-mail");
-const tok = await mailToken(cmail, "reset");
-r = await new Client().req("/api/auth/reset", { token: tok, password: "short" }); ok(r.s === 400, "weak reset password rejected, token kept");
-const NEW = "Zebra!Quartz-" + sfx;
-r = await new Client().req("/api/auth/reset", { token: tok, password: NEW }); ok(r.s === 200, "reset ok");
-r = await new Client().req("/api/auth/reset", { token: tok, password: NEW + "2" }); ok(r.s === 400, "reset token is single use");
+const rc = await mailCode(cmail), bad = rc === "000000" ? "111111" : "000000", NEW = "Zebra!Quartz-" + sfx;
+for (let i = 0; i < 5; i++) await new Client().req("/api/auth/reset", { email: cmail, code: bad, password: NEW });
+r = await new Client().req("/api/auth/reset", { email: cmail, code: rc, password: NEW }); ok(r.s === 400, "code locked after 5 wrong tries");
+await new Client().req("/api/auth/forgot", { email: cmail });
+const rc2 = await mailCode(cmail);
+r = await new Client().req("/api/auth/reset", { email: cmail, code: rc2, password: "short" }); ok(r.s === 400, "weak reset password rejected, code kept");
+r = await new Client().req("/api/auth/reset", { email: cmail, code: rc2, password: NEW }); ok(r.s === 200, "reset ok");
+r = await new Client().req("/api/auth/reset", { email: cmail, code: rc2, password: NEW + "2" }); ok(r.s === 400, "reset code is single use");
 r = await cli.req("/api/auth/me"); ok(r.s === 200 && r.j.user === null, "old sessions revoked after reset");
 
 // --- lockout
@@ -133,6 +140,20 @@ r = await ceo.req("/api/admin/users/abc", { action: "approve" }); ok(r.s === 400
 r = await ceo.req(`/api/admin/users/${cid}`, { action: "drop table" }); ok(r.s === 400, "unknown action rejected");
 r = await ceo.req("/api/admin/users/999999999", { action: "approve" }); ok(r.s === 404, "unknown user 404");
 const spoof = await fetch(base + "/api/health", { headers: { "x-forwarded-for": "1.2.3.4", "x-real-ip": "5.6.7.8" } }); ok(spoof.status === 200, "spoofed proxy headers do not break anything");
+
+// --- remembered device
+const c3 = new Client();
+await query("UPDATE users SET totp_last_step = NULL WHERE username_lower = $1", [ceoName]);
+r = await c3.req("/api/auth/login", { username: ceoName, password: PW, totp: code(secret), remember: true });
+ok(r.s === 200 && !!c3.jar["td"] || r.s === 200 && !!c3.jar["__Host-td"], "device remembered");
+delete c3.jar["sid"]; delete c3.jar["__Host-sid"];
+r = await c3.req("/api/auth/login", { username: ceoName, password: PW });
+ok(r.s === 200, "remembered device skips the authenticator code");
+r = await c3.req("/api/auth/login", { username: ceoName, password: "wrong" });
+ok(r.s === 401, "remembered device still needs the password");
+await c3.req("/api/auth/logout", { all: true });
+r = await c3.req("/api/auth/login", { username: ceoName, password: PW });
+ok(r.s === 401 && r.j.error === "totp_required", "sign out everywhere forgets the device");
 
 // --- headers
 r = await new Client().req("/api/health"); ok(r.s === 200 && r.j.ok, "health ok");

@@ -19,6 +19,21 @@ function score(p: string) {
 
 type Msg = "" | "required" | "badId" | "short" | "mismatch" | "notReady" | "invalid";
 
+const CODE = {
+  fa: {
+    remember: "این دستگاه را ۳۰ روز به خاطر بسپار", code: "کد ۶ رقمی", verifyTitle: "کد تأیید ایمیل", resetTitle: "بازیابی رمز", newPw: "رمز جدید", newPw2: "تکرار رمز جدید",
+    verifyBtn: "تأیید", resetBtn: "ثبت رمز جدید", resend: "ارسال دوباره‌ی کد", resent: "اگر حسابی با این ایمیل باشد، کد تازه فرستاده شد.", back: "بازگشت",
+    signupSent: "کد تأیید به ایمیل شما فرستاده شد (۱۵ دقیقه اعتبار دارد). پوشه‌ی اسپم را هم ببینید.", resetSent: "اگر این ایمیل ثبت شده باشد، کد برایش فرستاده شد (۱۵ دقیقه اعتبار دارد).",
+    badCode: "کد درست نیست یا منقضی شده است.", verifyOk: "ایمیل تأیید شد. حساب برای فعال‌سازی به تیم شباهنگ رسید.", resetOk: "رمز عوض شد. با رمز جدید وارد شوید.",
+  },
+  en: {
+    remember: "Remember this device for 30 days", code: "6-digit code", verifyTitle: "Email confirmation code", resetTitle: "Reset password", newPw: "New password", newPw2: "Repeat new password",
+    verifyBtn: "Confirm", resetBtn: "Save new password", resend: "Send the code again", resent: "If an account uses this email, a new code was sent.", back: "Back",
+    signupSent: "A confirmation code was sent to your email (valid for 15 minutes). Check the spam folder too.", resetSent: "If this email is registered, a code was sent to it (valid for 15 minutes).",
+    badCode: "The code is wrong or has expired.", verifyOk: "Email confirmed. The account is now with the Shabahang team for activation.", resetOk: "Password changed. Sign in with the new one.",
+  },
+} as const;
+
 /** Sign-in, sign-up and forgot-password against /api/auth/*. */
 export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
   const router = useRouter();
@@ -30,6 +45,10 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
   const [note, setNote] = useState<{ tab: "login" | "signup"; text: string; ok?: boolean } | null>(null);
   const [needTotp, setNeedTotp] = useState(false);
   const [busy, setBusy] = useState(false);
+  /** Second step after sign-up ("verify") or "forgot password" ("reset"): type the e-mailed code. */
+  const [step, setStep] = useState<{ kind: "verify" | "reset"; email: string } | null>(null);
+  const [codeNote, setCodeNote] = useState<{ text: string; ok?: boolean } | null>(null);
+  const C = CODE[lang === "en" ? "en" : "fa"];
   const sc = score(pw);
   const level = pw.length === 0 ? -1 : sc <= 1 ? 0 : sc <= 3 ? 1 : 2;
   const levels = [t.signup.strength.weak, t.signup.strength.fair, t.signup.strength.strong];
@@ -61,6 +80,7 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
       case "disabled": return E.disabled;
       case "username_taken": return E.taken;
       case "bad_email": return E.badEmail;
+      case "bad_code": return C.badCode;
       case "bad_id": return t.signup.badId;
       case "short": return t.signup.short;
       case "weak": return E.weak;
@@ -77,10 +97,11 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
     const pw = String(d.get("password") ?? "");
     if (!id || !pw) return setMsg("required");
     setBusy(true); setNote(null);
-    api("/api/auth/login", { username: id, password: pw, totp: String(d.get("totp") ?? "") }).then(({ status, data }) => {
+    api("/api/auth/login", { username: id, password: pw, totp: String(d.get("totp") ?? ""), remember: d.get("remember") === "on" }).then(({ status, data }) => {
       setBusy(false);
       if (data.ok) return router.push(`/${lang}/panel`);
       if (data.error === "totp_required") { setNeedTotp(true); return; }
+      if (data.error === "email_not_verified") { setCodeNote(null); setStep({ kind: "verify", email: "" }); }
       setNote({ tab: "login", text: errText(status, data.error) });
     });
   }
@@ -92,7 +113,8 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
     setBusy(true); setNote(null);
     api("/api/auth/forgot", { email, lang }).then(({ status, data }) => {
       setBusy(false);
-      setNote(data.ok ? { tab: "login", text: t.live.forgotSent, ok: true } : { tab: "login", text: errText(status, data.error) });
+      if (!data.ok) return setNote({ tab: "login", text: errText(status, data.error) });
+      setHelp(false); setCodeNote({ text: C.resetSent, ok: true }); setStep({ kind: "reset", email });
     });
   }
 
@@ -111,8 +133,38 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
     setBusy(true); setNote(null);
     api("/api/auth/register", { name, username: id, email, password: p, lang, website: String(d.get("website") ?? "") }).then(({ status, data }) => {
       setBusy(false);
-      if (data.ok) { (e.target as HTMLFormElement).reset?.(); setPw(""); return setNote({ tab: "signup", text: t.live.signupDone, ok: true }); }
+      if (data.ok) { (e.target as HTMLFormElement).reset?.(); setPw(""); setCodeNote({ text: C.signupSent, ok: true }); return setStep({ kind: "verify", email }); }
       setNote({ tab: "signup", text: errText(status, data.error) });
+    });
+  }
+
+  function onCode(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!step) return;
+    const d = new FormData(e.currentTarget);
+    const email = step.email || String(d.get("email") ?? "").trim();
+    const code = String(d.get("code") ?? "").trim();
+    const p1 = String(d.get("p1") ?? ""), p2 = String(d.get("p2") ?? "");
+    if (!email || !code) return setCodeNote({ text: t.signup.requiredAll });
+    if (step.kind === "reset" && p1.length < 8) return setCodeNote({ text: t.signup.short });
+    if (step.kind === "reset" && p1 !== p2) return setCodeNote({ text: t.signup.mismatch });
+    setBusy(true); setCodeNote(null);
+    const done = step.kind === "verify" ? C.verifyOk : C.resetOk;
+    api(step.kind === "verify" ? "/api/auth/verify-email" : "/api/auth/reset", step.kind === "verify" ? { email, code } : { email, code, password: p1 }).then(({ status, data }) => {
+      setBusy(false);
+      if (!data.ok) return setCodeNote({ text: errText(status, data.error) });
+      setStep(null); setTab("login"); setMsg(""); setNote({ tab: "login", text: done, ok: true });
+    });
+  }
+
+  function resend() {
+    if (!step) return;
+    const email = step.email || String((document.getElementById("code-email") as HTMLInputElement | null)?.value ?? "").trim();
+    if (!email) return setCodeNote({ text: t.signup.requiredAll });
+    setBusy(true); setCodeNote(null);
+    api(step.kind === "verify" ? "/api/auth/verify-email" : "/api/auth/forgot", step.kind === "verify" ? { email, lang, resend: true } : { email, lang }).then(({ status, data }) => {
+      setBusy(false);
+      setCodeNote(data.ok ? { text: C.resent, ok: true } : { text: errText(status, data.error) });
     });
   }
 
@@ -160,6 +212,33 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
             <p className="mt-1 text-sm text-muted">{heading.sub}</p>
           </div>
 
+          {step && (
+            <form onSubmit={onCode} noValidate>
+              <h2 className="mt-7 text-center text-lg font-black">{step.kind === "verify" ? C.verifyTitle : C.resetTitle}</h2>
+              {step.email ? <p dir="ltr" className="mt-2 text-center text-sm text-muted">{step.email}</p> : (
+                <label htmlFor="code-email" className="mt-5 block text-sm">{t.live.email}
+                  <input id="code-email" name="email" type="email" dir="ltr" autoComplete="email" className={field} />
+                </label>
+              )}
+              <label htmlFor="code" className="mt-5 block text-sm">{C.code}
+                <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={8} dir="ltr" placeholder="------" className={field + " text-center text-xl tracking-[0.5em]"} />
+              </label>
+              {step.kind === "reset" && (
+                <>
+                  <label htmlFor="p1" className="mt-5 block text-sm">{C.newPw}<input id="p1" name="p1" type="password" autoComplete="new-password" className={field} /></label>
+                  <label htmlFor="p2" className="mt-5 block text-sm">{C.newPw2}<input id="p2" name="p2" type="password" autoComplete="new-password" className={field} /></label>
+                </>
+              )}
+              <button type="submit" disabled={busy} className="mt-6 w-full rounded-full bg-gold px-8 py-3.5 text-sm font-bold text-midnight transition hover:bg-gold-light disabled:opacity-60">{step.kind === "verify" ? C.verifyBtn : C.resetBtn}</button>
+              <p role="status" aria-live="polite" className={"mt-4 min-h-6 text-center text-sm " + (codeNote?.ok ? "text-emerald-400" : "text-amber")}>{codeNote?.text}</p>
+              <div className="mt-2 flex justify-between text-sm">
+                <button type="button" onClick={resend} disabled={busy} className="text-gold disabled:opacity-60">{C.resend}</button>
+                <button type="button" onClick={() => { setStep(null); setNote(null); }} className="text-muted hover:text-gold">{C.back}</button>
+              </div>
+            </form>
+          )}
+
+          <div hidden={!!step}>
           <div role="tablist" aria-label={t.tabs.login + " / " + t.tabs.signup} className="mt-7 grid grid-cols-2 gap-1 rounded-full border border-white/10 bg-black/20 p-1">
             {(["login", "signup"] as const).map((k) => (
               <button
@@ -189,6 +268,12 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
             {needTotp && (
               <label htmlFor="totp" className="mt-5 block text-sm">{t.live.totp}
                 <input id="totp" name="totp" inputMode="numeric" autoComplete="one-time-code" maxLength={8} placeholder={t.live.totpHint} dir="ltr" autoFocus className={field} />
+              </label>
+            )}
+            {needTotp && (
+              <label htmlFor="remember" className="mt-3 flex items-center gap-2 text-sm text-muted">
+                <input id="remember" name="remember" type="checkbox" className="h-4 w-4 accent-gold" />
+                {C.remember}
               </label>
             )}
             <div className="mt-4 flex items-center justify-end text-sm">
@@ -240,6 +325,7 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
             {message("signup")}
             <p className="mt-2 text-center text-sm text-muted">{t.signup.toLogin} <button type="button" onClick={() => go("login")} className="font-bold text-gold hover:text-gold">{t.signup.toLoginLink}</button></p>
           </form>
+          </div>
         </div>
       </div>
     </div>

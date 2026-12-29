@@ -25,6 +25,8 @@ COPY --from=build --chown=app:app /app/public ./public
 COPY --from=build --chown=app:app /app/src/server ./src/server
 COPY --from=build --chown=app:app /app/tools ./tools
 COPY --from=build --chown=app:app /app/db ./db
+# The standalone trace keeps only part of nodemailer; the jobs container and mail checks need the whole package.
+COPY --from=build --chown=app:app /app/node_modules/nodemailer ./node_modules/nodemailer
 USER app
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"

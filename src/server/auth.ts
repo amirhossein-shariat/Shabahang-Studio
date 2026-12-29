@@ -26,10 +26,10 @@ export async function createSession(userId: number, role: Role, ip: string, ua: 
   return { token, maxAge: abs };
 }
 
-function cookieValue(req: Request): string | null {
+function cookieValue(req: Request, name = COOKIE()): string | null {
   const raw = req.headers.get("cookie");
   if (!raw) return null;
-  for (const part of raw.split(";")) { const i = part.indexOf("="); if (i > 0 && part.slice(0, i).trim() === COOKIE()) return part.slice(i + 1).trim(); }
+  for (const part of raw.split(";")) { const i = part.indexOf("="); if (i > 0 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim(); }
   return null;
 }
 
@@ -51,8 +51,30 @@ export async function currentUser(req: Request): Promise<SessionUser | null> {
   return { id: Number(x.id), username: x.username, email: x.email, displayName: x.display_name, role: x.role, status: x.status, totpEnabled: !!x.totp_enabled_at, mustChangePassword: x.must_change_password, sessionId: Number(x.sid) };
 }
 
-export const revokeUserSessions = (userId: number, exceptSessionId?: number) =>
-  query("UPDATE sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL AND ($2::bigint IS NULL OR id <> $2)", [userId, exceptSessionId ?? null]);
+/* ---------- remembered devices: skip the authenticator code (never the password) for 30 days ---------- */
+const TRUST_SEC = 30 * 86400;
+const TRUST_COOKIE = () => (env().production ? "__Host-td" : "td");
+const fingerprint = (passwordHash: string, totpSecretEnc: string) => sha256(`${passwordHash}|${totpSecretEnc}`);
+
+export async function isTrustedDevice(req: Request, userId: number, passwordHash: string, totpSecretEnc: string): Promise<boolean> {
+  const token = cookieValue(req, TRUST_COOKIE());
+  if (!token || token.length > 100) return false;
+  const r = await query("SELECT 1 FROM trusted_devices WHERE token_hash = $1 AND user_id = $2 AND fingerprint = $3 AND expires_at > now()", [sha256(token), userId, fingerprint(passwordHash, totpSecretEnc)]);
+  return !!r.rowCount;
+}
+
+/** Returns the Set-Cookie header for a newly remembered device. */
+export async function trustDevice(userId: number, passwordHash: string, totpSecretEnc: string, ip: string, ua: string | null): Promise<string> {
+  const token = newToken();
+  await query("INSERT INTO trusted_devices (token_hash, user_id, fingerprint, expires_at, ip, user_agent) VALUES ($1,$2,$3, now() + make_interval(secs => $4), $5, $6)", [sha256(token), userId, fingerprint(passwordHash, totpSecretEnc), TRUST_SEC, ip, ua?.slice(0, 300) ?? null]);
+  return `${TRUST_COOKIE()}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${TRUST_SEC}${env().production ? "; Secure" : ""}`;
+}
+
+/** Signs the user out. Without an exception (sign out everywhere, admin action) remembered devices are forgotten too. */
+export const revokeUserSessions = async (userId: number, exceptSessionId?: number) => {
+  if (exceptSessionId === undefined) await query("DELETE FROM trusted_devices WHERE user_id = $1", [userId]);
+  return query("UPDATE sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL AND ($2::bigint IS NULL OR id <> $2)", [userId, exceptSessionId ?? null]);
+};
 
 /** Gate for protected API routes. Privileged roles must have two-factor on before they can use anything sensitive. */
 export async function requireUser(req: Request, opts: { roles?: Role[]; allowPasswordChange?: boolean; allowTotpSetup?: boolean } = {}): Promise<SessionUser | Response> {
