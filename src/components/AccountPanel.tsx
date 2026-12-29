@@ -12,6 +12,9 @@ import Projects from "@/components/panel/Projects";
 import MessagesView, { type Contact } from "@/components/panel/Messages";
 import { ClientHome, StaffWork, CeoHome, Order } from "@/components/panel/Home";
 import { Head } from "@/components/panel/ui";
+import { ClientFinance, Receipts, Accounts, Money, PayCard } from "@/components/panel/Finance";
+import OwnerInvoices from "@/components/panel/OwnerInvoices";
+import type { Invoice } from "@/lib/finance";
 import type { Project, ProjectCommand } from "@/lib/projects";
 
 /** The panel: Instagram workspace (customer and executor), notifications, account, security; for admin/CEO also packages, users,
@@ -80,6 +83,13 @@ export default function AccountPanel({ lang }: { lang: string }) {
     return () => { clearTimeout(first); clearInterval(poll); document.removeEventListener("visibilitychange", back); };
   }, [store, ready, router, lang, notice, loadProjects, loadContacts]);
 
+  const [receipts, setReceipts] = useState(0);
+  const isManager = me?.role === "admin" || me?.role === "ceo";
+  useEffect(() => {
+    if (!ready || !isManager) return;
+    void call<{ invoices: Invoice[] }>("/api/finance").then((r) => { if (r.ok !== false && r.invoices) setReceipts(r.invoices.reduce((n, i) => n + i.units.filter((u) => u.st === "pending").length, 0)); });
+  }, [ready, isManager, tab]);
+
   const go = useCallback((view: string, id?: string) => {
     if (view === "projects") setPid(id ?? "");
     if (view === "messages") setStartWith(Number(id ?? 0));
@@ -115,20 +125,23 @@ export default function AccountPanel({ lang }: { lang: string }) {
   const messages: NavItem = { key: "messages", label: "پیام‌ها", icon: "messages", badge: unreadMsgs };
   const items: NavItem[] = locked ? [security, account]
     : me.role === "client" ? [
-      { key: "home", label: "پیشخوان", icon: "dash" }, messages, notes, account, security,
+      { key: "home", label: "پیشخوان", icon: "dash" }, messages, { key: "finance", label: "امور مالی", icon: "finance" }, notes, account, security,
       { key: "h", label: "", icon: "", heading: "پروژه‌ها" },
       ...(hasIg ? [{ key: "ig", label: "پکیج اینستاگرام", icon: "ig", badge: igBadge("ig") }] : []),
-      { key: "projects", label: "پروژه‌های من", icon: "projects" },
+      ...list.map((p) => ({ key: `p:${p.id}`, label: p.title, icon: "projects" })),
       { key: "order", label: "سفارش جدید", icon: "order" },
     ] : manager ? [
       { key: "home", label: "پیشخوان", icon: "dash" },
       { key: "users", label: "کاربران و حساب‌ها", icon: "users" },
+      ...(me.role === "ceo" ? [{ key: "invoices", label: "فاکتورها", icon: "invoices" }] : []),
+      { key: "receipts", label: "رسیدها و پرداخت‌ها", icon: "receipts", badge: receipts },
+      ...(me.role === "ceo" ? [{ key: "accounts", label: "کارت‌ها و حساب‌های بانکی", icon: "accounts" }] : []),
       { key: "projects", label: "پروژه‌ها", icon: "projects" },
       { key: "packages", label: "پکیج‌های اینستاگرام", icon: "packages" },
       { key: "clients", label: "میز کار اینستاگرام", icon: "ig", badge: igBadge("clients") },
       messages, notes,
       { key: "contact", label: "پیام‌های تماس", icon: "contact" },
-      ...(me.role === "ceo" ? [{ key: "audit", label: "لاگ ممیزی", icon: "audit" }] : []),
+      ...(me.role === "ceo" ? [{ key: "audit", label: "لاگ ممیزی", icon: "audit" }, { key: "money", label: "امور مالی", icon: "money" }] : []),
       account, security,
     ] : [
       { key: "home", label: "کارتابل", icon: "dash" },
@@ -136,7 +149,10 @@ export default function AccountPanel({ lang }: { lang: string }) {
       { key: "projects", label: "پروژه‌ها", icon: "projects" },
       messages, notes, account, security,
     ];
-  const cur = locked ? (tab === "account" ? "account" : "security") : items.some((i) => i.key === tab) ? tab : "home";
+  const want = tab === "projects" && me.role === "client" && pid ? `p:${pid}` : tab;
+  const cur = locked ? (tab === "account" ? "account" : "security") : items.some((i) => i.key === want) ? want : tab === "projects" ? "projects" : "home";
+  const view = cur.startsWith("p:") ? "projects" : cur;
+  const pick = (k: string) => (k.startsWith("p:") ? go("projects", k.slice(2)) : go(k));
 
   async function logout(all = false) { await call("/api/auth/logout", { all }); router.replace(`/${lang}/login`); }
   const loading = <p className="text-muted">…</p>;
@@ -144,17 +160,22 @@ export default function AccountPanel({ lang }: { lang: string }) {
   const status = store.status === "saving" ? "در حال ذخیره…" : store.status === "saved" ? "ذخیره شد ✓" : store.status === "failed" ? "ذخیره نشد؛ دوباره تلاش می‌شود یا اتصال را بررسی کنید." : "";
 
   return (
-    <Shell items={items} current={cur} pick={(k) => go(k)} name={me.name} roleLabel={ROLE[me.role]} siteHref={`/${lang}`} onLogout={() => void logout()} status={status}>
+    <Shell items={items} current={cur} pick={pick} name={me.name} roleLabel={ROLE[me.role]} siteHref={`/${lang}`} onLogout={() => void logout()} status={status}>
       {locked && <p role="alert" className="mb-6 rounded-xl border border-amber/50 bg-amber/10 p-4 text-sm leading-7">{me.mustChangePassword ? "رمز شما موقت است؛ ابتدا رمز جدید انتخاب کنید." : "برای نقش شما، تأیید دومرحله‌ای با برنامه‌ی احراز هویت اجباری است؛ ابتدا آن را فعال کنید."}</p>}
       {!locked && cur === "home" && (!store.loaded || !projects ? loading
-        : me.role === "client" ? <ClientHome name={me.name} pack={pack} projects={list} notes={store.notes} contacts={contacts} go={go} renew={() => go("order")} above={hasIg ? board("await") : null} below={hasIg ? board("boxes") : null} />
-        : manager ? <CeoHome projects={list} unread={unreadMsgs} go={go} ceo={me.role === "ceo"} />
+        : me.role === "client" ? <ClientHome name={me.name} pack={pack} projects={list} notes={store.notes} contacts={contacts} go={go} renew={() => go("order")} above={<>{hasIg && board("await")}<PayCard go={go} /></>} below={hasIg ? board("boxes") : null} />
+        : manager ? <CeoHome projects={list} unread={unreadMsgs} receipts={receipts} go={go} ceo={me.role === "ceo"} />
         : <>{hasIg && board("home")}<StaffWork projects={list} unread={unreadMsgs} go={go} title={!hasIg} /></>)}
       {!locked && (cur === "clients" || cur === "ig") && (store.loaded ? board(cur) : loading)}
-      {!locked && cur === "projects" && (projects ? <Projects role={me.role} userId={me.id} projects={list} open={pid} setOpen={setPid} reload={() => void loadProjects()} send={sendProject} toast={notice} goOrder={() => go("order")} /> : loading)}
+      {!locked && view === "projects" && (projects ? <Projects role={me.role} userId={me.id} projects={list} open={pid} setOpen={setPid} reload={() => void loadProjects()} send={sendProject} toast={notice} goOrder={() => go("order")} /> : loading)}
       {!locked && cur === "messages" && <MessagesView key={startWith} userId={me.id} role={me.role} onContacts={setContacts} startWith={startWith} />}
+      {!locked && cur === "finance" && <ClientFinance userId={me.id} toast={notice} />}
+      {!locked && cur === "receipts" && <Receipts toast={notice} />}
+      {!locked && cur === "accounts" && <Accounts toast={notice} />}
+      {!locked && cur === "invoices" && <OwnerInvoices />}
+      {!locked && cur === "money" && <Money />}
       {!locked && cur === "order" && <Order contacts={contacts} toast={notice} go={go} renewing={pack?.title ?? ""} />}
-      {!locked && cur === "notes" && <Notes store={store} open={(n) => { const [kind, id] = (n.link ?? "").split("|"); if (kind === "project") { if (!n.read) void store.readNotes(n.id); void loadProjects(); go("projects", id); return; } openNote(store, n, role); setTab(role === "staff" ? "clients" : "ig"); setVersion((v) => v + 1); }} />}
+      {!locked && cur === "notes" && <Notes store={store} open={(n) => { const [kind, id] = (n.link ?? "").split("|"); if (kind === "project") { if (!n.read) void store.readNotes(n.id); void loadProjects(); go("projects", id); return; } if (kind === "finance" || kind === "receipts") { if (!n.read) void store.readNotes(n.id); go(kind); return; } openNote(store, n, role); setTab(role === "staff" ? "clients" : "ig"); setVersion((v) => v + 1); }} />}
       {!locked && cur === "packages" && <><Head title="پکیج‌های اینستاگرام" /><Packages onChanged={() => void store.load()} /></>}
       {cur === "account" && <><Head title="حساب کاربری" /><Account me={me} onAll={() => logout(true)} /></>}
       {cur === "security" && <><Head title="امنیت" /><Security me={me} reload={load} /></>}
@@ -207,7 +228,6 @@ function Account({ me, onAll }: { me: Me; onAll: () => void }) {
         <div><dt className="text-muted">نقش</dt><dd className="mt-1">{ROLE[me.role]}</dd></div>
         <div><dt className="text-muted">تأیید دومرحله‌ای</dt><dd className="mt-1">{me.totp ? "فعال" : "غیرفعال"}</dd></div>
       </dl>
-      <p className="mt-6 text-sm leading-7 text-muted">امور مالی و بارگذاری فایل در مرحله‌های بعدی به همین پنل اضافه می‌شوند.</p>
       <button type="button" className={btn + " mt-4"} onClick={onAll}>خروج از همه‌ی دستگاه‌ها</button>
     </section>
   );

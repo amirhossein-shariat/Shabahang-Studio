@@ -324,6 +324,55 @@ ok(!!home.headers.get("x-content-type-options"), "nosniff header present");
   ok((await fetch(`${base}/api/files/${f.j.file.id}`)).status === 401, "signed-out cannot download");
   d = await get(A, f.j.file.id, { range: "bytes=1-3" }); ok(d.status === 206 && (await d.text()) === "PNG", "byte ranges work (audio on iPhone)");
 
+  /* --- money: the customer pays, the studio approves; bank accounts are the CEO's alone --- */
+  const fin = (c, body) => c.req("/api/finance", body);
+  ok((await fin(S1)).s === 403, "executor has no access to money");
+  ok((await fin(A, { account: { a: "add" } })).s === 403, "customer cannot add a bank account");
+  x = await fin(boss, { account: { a: "add" } }); ok(x.s === 200 && x.j.accounts.length === 1 && x.j.defaults["0"] === x.j.accounts[0].id, "CEO adds the first card, it becomes the default");
+  const acc = x.j.accounts[0].id;
+  ok((await fin(boss, { account: { a: "save", id: acc, field: "card", value: "6037-0000" } })).j.accounts[0].card === "6037-0000", "card saved");
+  ok((await fin(boss, { account: { a: "save", id: acc, field: "on", value: "x" } })).s === 400, "only the known fields can change");
+  ok((await fin(boss, { account: { a: "toggle", id: acc } })).s === 409, "the last active card cannot be switched off");
+  const invoice = { title: "پکیج آزمایشی", terms: "inst", methods: ["پل", "پایا"], accountId: null, lines: [{ t: "طراحی", amt: 10 }], units: [{ label: "پیش‌پرداخت", amount: 4, due: "۱۴۰۵/۱۰/۱۰" }, { label: "تسویه", amount: 6, due: "۱۴۰۵/۱۱/۱۰" }] };
+  ok((await fin(A, { create: { client: A.id, invoice } })).s === 403, "customer cannot issue invoices");
+  ok((await fin(boss, { create: { client: S1.id, invoice } })).s === 404, "invoices go to customers only");
+  ok((await fin(boss, { create: { client: A.id, invoice: { ...invoice, lines: [{ t: "x", amt: -5 }] } } })).s === 400, "negative amounts refused");
+  x = await fin(boss, { create: { client: A.id, invoice } }); ok(x.s === 200 && x.j.invoices.length === 1, "invoice issued");
+  const inv = x.j.invoices[0], [u1, u2] = inv.units.map((u) => u.id);
+  x = await fin(A); ok(x.j.invoices.length === 1 && x.j.accounts[0].card === "6037-0000" && x.j.clients.length === 0, "customer sees own invoice and account");
+  ok((await fin(B)).j.invoices.length === 0, "another customer sees nothing");
+  ok((await fin(B, { id: inv.id, cmd: { a: "pay", unit: u1, method: "پل", track: "1", file: f.j.file.id } })).s === 404, "another customer cannot pay it");
+  ok((await fin(A, { id: inv.id, cmd: { a: "pay", unit: u1, method: "پل", track: "1", file: f.j.file.id } })).s === 400, "a chat attachment is not a receipt");
+  const rc = await up(A, "receipt", png), other = await up(B, "receipt", png);
+  ok((await fin(A, { id: inv.id, cmd: { a: "pay", unit: u1, method: "پل", track: "1", file: other.j.file.id } })).s === 400, "nobody can use another person's receipt");
+  ok((await fin(A, { id: inv.id, cmd: { a: "pay", unit: u1, method: "ساتنا", track: "1", file: rc.j.file.id } })).s === 400, "a method that is not allowed is refused");
+  ok((await fin(A, { id: inv.id, cmd: { a: "approve", unit: u1 } })).s === 403, "customer cannot approve");
+  x = await fin(A, { id: inv.id, cmd: { a: "pay", unit: u1, method: "پل", track: "123", file: rc.j.file.id } }); ok(x.s === 200 && x.j.invoices[0].units[0].st === "pending", "payment recorded");
+  ok((await get(boss, rc.j.file.id)).status === 200 && (await get(S1, rc.j.file.id)).status === 404 && (await get(B, rc.j.file.id)).status === 404, "only the studio's managers and the payer see the receipt");
+  ok((await fin(boss, { id: inv.id, cmd: { a: "reject", unit: u1, reason: "" } })).s === 400, "rejection needs a reason");
+  x = await fin(boss, { id: inv.id, cmd: { a: "reject", unit: u1, reason: "ناخوانا" } }); ok(x.s === 200 && x.j.invoices[0].units[0].reason === "ناخوانا", "rejected with a reason");
+  ok((await fin(A, { id: inv.id, cmd: { a: "pay", unit: u1, method: "پایا", track: "124", file: rc.j.file.id } })).s === 200, "paid again after rejection");
+  ok((await fin(boss, { id: inv.id, cmd: { a: "approve", unit: u1 } })).s === 200, "approved");
+  ok((await fin(boss, { id: inv.id, cmd: { a: "approve", unit: u1 } })).s === 409, "not twice");
+  ok((await fin(boss, { id: inv.id, cmd: { a: "settle", unit: u2 } })).s === 409, "instalments cannot be marked collected without a receipt");
+  x = await fin(boss, { id: inv.id, cmd: { a: "method", m: "کارت‌به‌کارت" } }); ok(x.s === 200 && x.j.invoices[0].methods[0] === "کارت‌به‌کارت", "allowed methods change");
+  ok((await A.req("/api/ig")).j.notes.some((n) => n.link === "finance|"), "customer is notified");
+  ok((await query("SELECT count(*)::int n FROM finance_history WHERE target = $1", [`invoice:${inv.id}`])).rows[0].n >= 4, "earlier invoice versions are kept");
+  x = await fin(boss, { remove: inv.id }); ok(x.s === 200 && x.j.invoices.length === 0 && (await query("SELECT count(*)::int n FROM client_invoices")).rows[0].n === 1, "removal only hides");
+
+  /* --- the owner's invoice tool: CEO only, numbers never reused --- */
+  const own = async (c, method, path, body) => {
+    const r = await fetch(base + "/api/owner/" + path, { method, headers: { cookie: Object.entries(c.jar).map(([k, v]) => `${k}=${v}`).join("; "), origin: base, "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    return { s: r.status, j: await r.json().catch(() => ({})) };
+  };
+  ok((await own(A, "GET", "invoices")).s === 403 && (await own(S1, "GET", "settings")).s === 403, "only the CEO opens the invoice tool");
+  let o = await own(boss, "PUT", "invoices", { items: [], client: "test" }); ok(o.s === 200 && o.j.id === "0001" && o.j.customerName === "" && !("client" in o.j), "first invoice is number 1, only known fields stored");
+  o = await own(boss, "PUT", "invoices", { ...o.j, customerName: "changed" }); ok(o.s === 200 && o.j.number === 1 && o.j.customerName === "changed", "editing keeps the number");
+  await own(boss, "DELETE", "invoices/0001");
+  ok((await own(boss, "GET", "invoices")).j.length === 0, "removed from the list");
+  ok((await own(boss, "PUT", "invoices", { items: [] })).j.number === 2, "a number is never reused");
+  ok((await own(boss, "GET", "contacts")).j === null && (await own(boss, "PUT", "contacts", [{ name: "x" }])).s === 200 && (await own(boss, "GET", "contacts")).j.length === 1, "contacts are stored");
+
   x = await boss.req("/api/projects/admin", { action: "delete", id: Number(pa) }); ok(x.s === 200, "CEO removes a project");
   ok((await projs(A)).length === 0 && (await projs(S1)).length === 0, "removed project is closed to both");
   ok((await A.req("/api/ig")).j.notes.every((n) => n.link !== `project|${pa}`), "its notifications disappear");

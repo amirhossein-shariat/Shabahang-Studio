@@ -80,7 +80,7 @@ export function StaffWork({ projects, unread, go, title }: { projects: Project[]
   );
 }
 
-export function CeoHome({ projects, unread, go, ceo }: { projects: Project[]; unread: number; go: Go; ceo: boolean }) {
+export function CeoHome({ projects, unread, receipts, go, ceo }: { projects: Project[]; unread: number; receipts: number; go: Go; ceo: boolean }) {
   const [pending, setPending] = useState(0);
   const [events, setEvents] = useState<{ id: number; at: string; actor: string | null; action: string }[]>([]);
   useEffect(() => {
@@ -88,7 +88,6 @@ export function CeoHome({ projects, unread, go, ceo }: { projects: Project[]; un
     if (ceo) void call<{ rows: { id: number; at: string; actor: string | null; action: string }[] }>("/api/admin/audit?limit=5").then((r) => r.ok && setEvents(r.rows));
   }, [ceo]);
   const waiting = projects.reduce((n, p) => n + p.deliveries.filter((d) => !d.removed && d.st === "await").length, 0);
-  const edits = projects.reduce((n, p) => n + p.deliveries.filter((d) => !d.removed && d.st === "edit").length, 0);
   const tile = (view: string, icon: string, n: number, label: string) => (
     <button type="button" onClick={() => go(view)} className={card + " text-start transition hover:border-gold/50"}><span className="flex h-10 w-10 items-center justify-center rounded-xl border border-gold/30 bg-gold/10 text-gold"><Icon k={icon} /></span><p className="mt-4 text-4xl font-black text-gold-light">{nf.format(n)}</p><p className="mt-2 text-sm text-muted">{label}</p></button>
   );
@@ -96,7 +95,7 @@ export function CeoHome({ projects, unread, go, ceo }: { projects: Project[]; un
     <section className="pn-view">
       <Head title={ceo ? "پیشخوان مدیرعامل" : "پیشخوان"} sub="چیزهایی که به تصمیم شما نیاز دارند." />
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {tile("users", "users", pending, "حساب منتظر تأیید")}{tile("projects", "projects", waiting, "تحویل منتظر تأیید کارفرما")}{tile("projects", "projects", edits, "درخواست ویرایش")}{tile("messages", "messages", unread, "پیام خوانده‌نشده")}
+        {tile("users", "users", pending, "حساب منتظر تأیید")}{tile("receipts", "receipts", receipts, "رسید منتظر بررسی")}{tile("projects", "projects", waiting, "تحویل منتظر تأیید کارفرما")}{tile("messages", "messages", unread, "پیام خوانده‌نشده")}
       </div>
       {ceo && (
         <div className={card + " mt-4"}><h2 className="font-black">آخرین رویدادها</h2>
