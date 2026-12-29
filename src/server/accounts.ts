@@ -29,6 +29,15 @@ export async function mailVerification(userId: number, email: string, name: stri
   else await queueMail(email, "کد تأیید | شباهنگ استودیو", `سلام ${name}،\n\nکد تأیید شما: ${code}\nاین کد ۱۵ دقیقه اعتبار دارد.\n\nاگر شما ثبت‌نام نکرده‌اید، این پیام را نادیده بگیرید.`);
 }
 
+/** Someone signed up with an address that already has an account: tell the owner, at most 3 times a day. */
+export async function mailAlreadyRegistered(email: string, name: string, username: string, lang: Lang) {
+  const n = await query<{ n: string }>("SELECT count(*) AS n FROM attempts WHERE kind = 'dup_notice' AND subject = $1 AND at > now() - interval '1 day'", [email]);
+  if (Number(n.rows[0].n) >= 3) return;
+  await query("INSERT INTO attempts (kind, subject, ip, ok) VALUES ('dup_notice', $1, '-', TRUE)", [email]);
+  if (lang === "en") await queueMail(email, "You already have an account | Shabahang Studio", `Hello ${name},\n\nSomeone tried to sign up with this address, but it already has an account (user ID: ${username}). No new account was made.\n\nTo get in, open the sign-in page and use "Forgot your password?".\n\nIf this was not you, ignore this message.`);
+  else await queueMail(email, "این ایمیل قبلاً حساب دارد | شباهنگ استودیو", `سلام ${name}،\n\nبا این ایمیل درخواست ساخت حساب ثبت شد، ولی قبلاً حساب دارد (شناسه: ${username}). حساب تازه‌ای ساخته نشد.\n\nبرای ورود، در صفحه‌ی ورود «رمز را فراموش کرده‌اید؟» را بزنید.\n\nاگر شما نبودید، این پیام را نادیده بگیرید.`);
+}
+
 export async function mailReset(userId: number, email: string, name: string, lang: Lang) {
   const code = await issueCode(userId, "reset_password");
   if (!code) return;

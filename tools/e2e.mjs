@@ -26,7 +26,7 @@ class Client {
 }
 const mailCode = async (email) => {
   await new Promise((res) => setTimeout(res, 300));
-  const r = await query("SELECT body FROM outbox WHERE to_addr = $1 ORDER BY id DESC LIMIT 1", [email]);
+  const r = await query("SELECT body FROM outbox WHERE to_addr = $1 AND body ~ ': [0-9]{6}' ORDER BY id DESC LIMIT 1", [email]);
   return /: (\d{6})\n/.exec(r.rows[0].body)[1];
 };
 const code = (secret) => totpAt(secret, Math.floor(Date.now() / 30000));
@@ -66,8 +66,9 @@ r = await cli.req("/api/auth/register", { name: "Client Test", username: "admin"
 ok(r.s === 400, "reserved username rejected");
 r = await cli.req("/api/auth/register", { name: "Client Test", username: cu, email: cmail, password: PW, role: "ceo" });
 ok(r.s === 200, "signup ok (role field ignored)");
-r = await cli.req("/api/auth/register", { name: "Dup", username: cu + "x", email: cmail, password: PW });
+r = await cli.req("/api/auth/register", { name: "Dup", username: cu + "x", email: cmail, password: PW, lang: "en" });
 ok(r.s === 200 && r.j.ok, "duplicate e-mail not revealed");
+ok((await query("SELECT subject FROM outbox WHERE to_addr = $1 ORDER BY id DESC LIMIT 1", [cmail])).rows[0].subject.includes("already"), "owner of a duplicate address is told by e-mail") ;
 r = await cli.req("/api/auth/login", { username: cu, password: PW });
 ok(r.s === 403 && r.j.error === "email_not_verified", "cannot login before e-mail verified");
 const vc = await mailCode(cmail), wrong = vc === "000000" ? "111111" : "000000";
