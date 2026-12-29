@@ -14,3 +14,12 @@
 	# Caddy sets X-Forwarded-For to the real client address (client-supplied values are discarded because no trusted proxies are configured)
 	reverse_proxy app:3000
 }
+
+# Certificate for the mail server (docker-compose.mail.yml reuses it) and its public setup status
+mail.{$DOMAIN} {
+	tls {
+		issuer acme
+	}
+	root * /srv/mail-public
+	file_server
+}

@@ -4,7 +4,7 @@ export const defaultLocale: Locale = "fa";
 export const hasLocale = (l: string): l is Locale =>
   (locales as readonly string[]).includes(l);
 
-export const EMAIL = "Amirhosseinshariatt@gmail.com";
+export const EMAIL = "info@shabahangstudio.ir";
 export const PHONE = { display: "0912 867 2522", intl: "+989128672522" } as const;
 
 export type Dict = {

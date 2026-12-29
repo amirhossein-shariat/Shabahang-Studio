@@ -5,9 +5,8 @@ const locales = ["fa", "en"];
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`))) return;
-  const accept = request.headers.get("accept-language") ?? "";
-  const lang = /^\s*en/i.test(accept) ? "en" : "fa";
-  request.nextUrl.pathname = `/${lang}${pathname === "/" ? "" : pathname}`;
+  // Addresses without a language always open in Persian, whatever the browser language is (owner's choice; matches hreflang x-default).
+  request.nextUrl.pathname = `/fa${pathname === "/" ? "" : pathname}`;
   return NextResponse.redirect(request.nextUrl);
 }
 

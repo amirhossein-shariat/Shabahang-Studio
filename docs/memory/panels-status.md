@@ -1,5 +1,7 @@
 > **۲۰۲۶-۱۲-۲۸:** کد نمایشی پنل‌ها از درخت حذف شد؛ همه‌چیز در تگ گیت `demo-panels-v1` (= کامیت `e35cd54`) است (`git show demo-panels-v1:src/lib/panel/panel.ts` و …). طراحی/گردش کار آن‌ها مرجع ساخت پنل‌های واقعی فاز بعد است. بقیه‌ی این فایل توصیف همان نسخه‌ی نمایشی است.
 
+> **2026-12-29:** the Instagram panel (executor + client) is now REAL (server + DB), see `docs/AI-CONTEXT.md`. Everything below describes the removed demo (tag `demo-panels-v1`).
+
 # Panels — status (2026-11-10)
 
 Source of decisions: `docs/shabahang-panels-spec.md` (owner's panel spec). Permanent rules: `CLAUDE.md` (section 0, copied verbatim, do not edit).

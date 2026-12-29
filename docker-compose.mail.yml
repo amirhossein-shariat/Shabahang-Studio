@@ -1,0 +1,57 @@
+# Mail server (info@DOMAIN). Separate file so the website can never be broken by it.
+# Enabled by deploy/setup-mail.sh, which adds COMPOSE_FILE=docker-compose.yml:docker-compose.mail.yml to .env.
+services:
+  mail:
+    image: mailserver/docker-mailserver:15.1.0
+    hostname: mail.${DOMAIN:?set DOMAIN in .env}
+    restart: unless-stopped
+    stop_grace_period: 1m
+    mem_limit: 768m
+    ports: ["25:25", "465:465", "587:587", "993:993"]
+    environment:
+      SSL_TYPE: manual
+      SSL_CERT_PATH: /certs/mail.${DOMAIN}.crt
+      SSL_KEY_PATH: /certs/mail.${DOMAIN}.key
+      POSTMASTER_ADDRESS: info@${DOMAIN}
+      PERMIT_DOCKER: none
+      SPOOF_PROTECTION: "1"
+      ENABLE_FAIL2BAN: "1"
+      ENABLE_OPENDKIM: "1"
+      ENABLE_OPENDMARC: "1"
+      ENABLE_CLAMAV: "0"
+      ENABLE_AMAVIS: "0"
+      ENABLE_SPAMASSASSIN: "0"
+      ENABLE_RSPAMD: "0"
+      ENABLE_IMAP: "1"
+      POSTFIX_INET_PROTOCOLS: ipv4
+      DOVECOT_INET_PROTOCOLS: ipv4
+    cap_add: [NET_ADMIN] # fail2ban bans password-guessing addresses
+    volumes:
+      - maildata:/var/mail
+      - mailstate:/var/mail-state
+      - maillogs:/var/log/mail
+      - mailconfig:/tmp/docker-mailserver
+      # only the mail host's own certificate, not the rest of Caddy's keys
+      - type: volume
+        source: caddy_data
+        target: /certs
+        read_only: true
+        volume: { subpath: "caddy/certificates/acme-v02.api.letsencrypt.org-directory/mail.${DOMAIN}" }
+    networks: [mail] # no access to the database network
+
+  # Daily encrypted copy of mailboxes, accounts and keys (kept 7 days) next to the database backups.
+  mail-backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:?set BACKUP_PASSPHRASE in .env}
+    volumes:
+      - maildata:/src/maildata:ro
+      - mailconfig:/src/mailconfig:ro
+      - ./deploy/mail-backup.sh:/mail-backup.sh:ro
+      - ./deploy/backups:/backups
+    entrypoint: ["sh", "-c", "apk add --no-cache openssl >/dev/null; while true; do sh /mail-backup.sh; sleep 86400; done"]
+    network_mode: bridge
+
+networks: { mail: {} }
+volumes: { maildata: {}, mailstate: {}, maillogs: {}, mailconfig: {} }
