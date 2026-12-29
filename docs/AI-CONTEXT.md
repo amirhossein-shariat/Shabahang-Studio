@@ -100,3 +100,5 @@ Next standalone + PostgreSQL + Caddy با Docker Compose (`Dockerfile`, `docker-
 
 ## ایمیل روی سرور (۲۰۲۶-۱۲-۲۹)
 مالک خواست info@shabahangstudio.ir روی همین سرور باشد (docker-mailserver، فایل جدا `docker-compose.mail.yml`، راه‌اندازی با `deploy/setup-mail.sh` — جزئیات در DEPLOY.md). روی سرور هنوز اجرا و تست نشده. باقی‌مانده: اجرای اسکریپت توسط مالک، رکوردهای MX/SPF/DKIM/DMARC، تیکت PTR (در آن لحظه PTR نداشت)، تست ارسال/دریافت بین‌الملل، ایمیل مدیرعامل. Claude در تست محلی image را نتوانست دانلود کند.
+
+به‌روزرسانی (۲۰۲۶-۱۲-۲۹، بعدازظهر): سرور ایمیل روشن شد؛ صندوق‌های info@ و amirhossein@ ساخته شدند. در DNS: MX، SPF، DMARC، DKIM ثبت شد. تست اتصال خروجی پورت ۲۵ به Gmail: ناموفق (پورت ۲۵ یا دسترسی بین‌الملل). باقی‌مانده: تیکت PTR و پورت ۲۵ (منتظر تأیید مالک)، تنظیم برنامه‌ی ایمیل، تست ارسال/دریافت.
