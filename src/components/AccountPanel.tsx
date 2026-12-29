@@ -11,7 +11,7 @@ import Shell, { type NavItem } from "@/components/panel/Shell";
 import Projects from "@/components/panel/Projects";
 import MessagesView, { type Contact } from "@/components/panel/Messages";
 import { ClientHome, StaffWork, CeoHome, Order } from "@/components/panel/Home";
-import { Head } from "@/components/panel/ui";
+import { Head, btnGold } from "@/components/panel/ui";
 import { ClientFinance, Receipts, Accounts, Money, PayCard } from "@/components/panel/Finance";
 import OwnerInvoices from "@/components/panel/OwnerInvoices";
 import type { Invoice } from "@/lib/finance";
@@ -107,6 +107,16 @@ export default function AccountPanel({ lang }: { lang: string }) {
     return !!r.ok;
   }, [notice, loadProjects]);
 
+  // the first visit of a customer offers the guide once; it can be replayed from «حساب کاربری»
+  const [tour, setTourState] = useState(-1);
+  const meId = me?.id, isClient = me?.role === "client";
+  useEffect(() => {
+    if (!ready || !isClient) return;
+    const t = setTimeout(() => { try { if (!localStorage.getItem(`sh-tour-${meId}`)) setTourState(-2); } catch { /* storage unavailable */ } }, 600);
+    return () => clearTimeout(t);
+  }, [ready, isClient, meId]);
+  const setTour = useCallback((s: number) => { setTourState(s); try { localStorage.setItem(`sh-tour-${meId}`, "1"); } catch { /* ignore */ } }, [meId]);
+
   if (!me) return <p className="py-24 text-center text-muted">…</p>;
   const locked = me.mustChangePassword || me.totpRequired;
   const manager = me.role === "admin" || me.role === "ceo";
@@ -160,7 +170,7 @@ export default function AccountPanel({ lang }: { lang: string }) {
   const status = store.status === "saving" ? "در حال ذخیره…" : store.status === "saved" ? "ذخیره شد ✓" : store.status === "failed" ? "ذخیره نشد؛ دوباره تلاش می‌شود یا اتصال را بررسی کنید." : "";
 
   return (
-    <Shell items={items} current={cur} pick={pick} name={me.name} roleLabel={ROLE[me.role]} siteHref={`/${lang}`} onLogout={() => void logout()} status={status}>
+    <Shell items={items} current={cur} pick={pick} name={me.name} roleLabel={ROLE[me.role]} siteHref={`/${lang}`} onLogout={() => void logout()} status={status} tour={tour} setTour={setTour}>
       {locked && <p role="alert" className="mb-6 rounded-xl border border-amber/50 bg-amber/10 p-4 text-sm leading-7">{me.mustChangePassword ? "رمز شما موقت است؛ ابتدا رمز جدید انتخاب کنید." : "برای نقش شما، تأیید دومرحله‌ای با برنامه‌ی احراز هویت اجباری است؛ ابتدا آن را فعال کنید."}</p>}
       {!locked && cur === "home" && (!store.loaded || !projects ? loading
         : me.role === "client" ? <ClientHome name={me.name} pack={pack} projects={list} notes={store.notes} contacts={contacts} go={go} renew={() => go("order")} above={<>{hasIg && board("await")}<PayCard go={go} /></>} below={hasIg ? board("boxes") : null} />
@@ -177,7 +187,7 @@ export default function AccountPanel({ lang }: { lang: string }) {
       {!locked && cur === "order" && <Order contacts={contacts} toast={notice} go={go} renewing={pack?.title ?? ""} />}
       {!locked && cur === "notes" && <Notes store={store} open={(n) => { const [kind, id] = (n.link ?? "").split("|"); if (kind === "project") { if (!n.read) void store.readNotes(n.id); void loadProjects(); go("projects", id); return; } if (kind === "finance" || kind === "receipts") { if (!n.read) void store.readNotes(n.id); go(kind); return; } openNote(store, n, role); setTab(role === "staff" ? "clients" : "ig"); setVersion((v) => v + 1); }} />}
       {!locked && cur === "packages" && <><Head title="پکیج‌های اینستاگرام" /><Packages onChanged={() => void store.load()} /></>}
-      {cur === "account" && <><Head title="حساب کاربری" /><Account me={me} onAll={() => logout(true)} /></>}
+      {cur === "account" && <><Head title="حساب کاربری" /><Account me={me} onAll={() => logout(true)} onTour={locked || me.role === "ceo" ? undefined : () => { window.scrollTo(0, 0); setTour(0); }} /></>}
       {cur === "security" && <><Head title="امنیت" /><Security me={me} reload={load} /></>}
       {!locked && cur === "users" && <><Head title="کاربران و حساب‌ها" /><Users me={me} /></>}
       {!locked && cur === "contact" && <><Head title="پیام‌های تماس" /><Messages /></>}
@@ -218,8 +228,9 @@ function Notes({ store, open }: { store: IgStore; open: (n: PanelNote) => void }
   );
 }
 
-function Account({ me, onAll }: { me: Me; onAll: () => void }) {
+function Account({ me, onAll, onTour }: { me: Me; onAll: () => void; onTour?: () => void }) {
   return (
+    <div className="grid items-start gap-5 md:grid-cols-2">
     <section className={card}>
       <h2 className="font-black">اطلاعات حساب</h2>
       <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
@@ -230,6 +241,8 @@ function Account({ me, onAll }: { me: Me; onAll: () => void }) {
       </dl>
       <button type="button" className={btn + " mt-4"} onClick={onAll}>خروج از همه‌ی دستگاه‌ها</button>
     </section>
+    {onTour && <section className={card}><h2 className="font-black">آموزش</h2><p className="mt-1 text-sm text-muted">راهنمای ۵ مرحله‌ای با نشان دادن تب‌ها؛ هر زمان می‌توانید دوباره ببینید.</p><button type="button" onClick={onTour} className={btnGold + " mt-3"}>شروع آموزش</button></section>}
+    </div>
   );
 }
 

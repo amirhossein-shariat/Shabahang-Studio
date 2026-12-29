@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Icon, Badge, card } from "./ui";
+import Tour, { type TourState } from "./Tour";
 
 export type NavItem = { key: string; label: string; icon: string; badge?: number; heading?: string };
 
@@ -20,8 +21,8 @@ function Nav({ items, current, pick, entry }: { items: NavItem[]; current: strin
       <div className="relative">
         <i ref={pill} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-11 rounded-xl border border-gold/50 bg-gradient-to-l from-gold/25 to-gold/5 opacity-0 shadow-[0_0_22px_-8px_rgba(232,198,130,.7)] transition-[top,height,opacity] duration-[450ms] ease-[cubic-bezier(.34,1.3,.64,1)]"><b className="absolute inset-y-2.5 start-0 w-1 rounded-full bg-gold" /></i>
         <div ref={box} data-slot="items" className="relative space-y-1">
-          {items.map((i) => i.heading ? <p key={i.key} className="px-4 pb-1 pt-4 text-[11px] font-black text-muted">{i.heading}</p> : (
-            <button key={i.key} type="button" aria-current={current === i.key ? "page" : undefined} onClick={() => pick(i.key)} className={"flex w-full items-center gap-3 rounded-xl px-4 py-3 text-start text-sm font-bold " + (current === i.key ? "text-gold-light" : "text-muted hover:text-gold")}>
+          {items.map((i) => i.heading ? <p key={i.key} data-v={i.key === "h" ? "projects-h" : undefined} className="px-4 pb-1 pt-4 text-[11px] font-black text-muted">{i.heading}</p> : (
+            <button key={i.key} type="button" data-v={i.key.startsWith("p:") ? "projects" : i.key} aria-current={current === i.key ? "page" : undefined} onClick={() => pick(i.key)} className={"flex w-full items-center gap-3 rounded-xl px-4 py-3 text-start text-sm font-bold " + (current === i.key ? "text-gold-light" : "text-muted hover:text-gold")}>
               <Icon k={i.icon} /><span className="flex-1">{i.label}</span><Badge n={i.badge ?? 0} />
             </button>
           ))}
@@ -31,7 +32,7 @@ function Nav({ items, current, pick, entry }: { items: NavItem[]; current: strin
   );
 }
 
-export default function Shell({ items, current, pick, name, roleLabel, siteHref, onLogout, status, children }: { items: NavItem[]; current: string; pick: (k: string) => void; name: string; roleLabel: string; siteHref: string; onLogout: () => void; status: string; children: React.ReactNode }) {
+export default function Shell({ items, current, pick, name, roleLabel, siteHref, onLogout, status, tour, setTour, children }: { items: NavItem[]; current: string; pick: (k: string) => void; name: string; roleLabel: string; siteHref: string; onLogout: () => void; status: string; tour: TourState; setTour: (s: TourState) => void; children: React.ReactNode }) {
   const [menu, setMenu] = useState<"" | "in" | "out">("");
   const close = () => { setMenu((m) => (m ? "out" : "")); setTimeout(() => setMenu((m) => (m === "out" ? "" : m)), 220); };
   useEffect(() => {
@@ -42,6 +43,19 @@ export default function Shell({ items, current, pick, name, roleLabel, siteHref,
     return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = ""; };
   }, [menu]);
   const go = (k: string) => { pick(k); close(); window.scrollTo(0, 0); };
+  // the guide points at the menu, so on a phone the drawer opens with it and closes after it
+  const startTour = (s: TourState) => {
+    const phone = window.matchMedia("(max-width: 767px)").matches;
+    setTour(s);
+    if (s >= 0 && phone) setMenu("in"); else if (s < 0 && tour >= 0) close();
+    window.scrollTo(0, 0);
+  };
+  const touring = tour >= 0;
+  useEffect(() => {
+    if (!touring || !window.matchMedia("(max-width: 767px)").matches) return;
+    const t = setTimeout(() => setMenu("in"), 0);
+    return () => clearTimeout(t);
+  }, [touring]);
   const total = items.reduce((n, i) => n + (i.badge ?? 0), 0);
   const brand = (x: boolean) => (
     <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3">
@@ -76,6 +90,7 @@ export default function Shell({ items, current, pick, name, roleLabel, siteHref,
         <p role="status" aria-live="polite" className="h-5 text-xs text-muted">{status}</p>
         {children}
       </main>
+      <Tour step={tour} keys={items.flatMap((i) => (i.heading ? (i.key === "h" ? ["projects"] : []) : [i.key.startsWith("p:") ? "projects" : i.key]))} set={startTour} />
     </div>
   );
 }
