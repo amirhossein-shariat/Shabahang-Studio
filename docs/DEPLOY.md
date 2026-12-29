@@ -58,3 +58,12 @@ git pull && docker compose up -d --build                          # به‌رو�
 ## Automatic deploy
 
 A systemd timer (`deploy/install-auto-update.sh`, also run by `deploy/setup.sh`) checks the server's checked-out branch every 5 minutes and, on new commits, builds and restarts (`deploy/auto-update.sh`). A failed build leaves the running site untouched. Log: `journalctl -u shabahang-update`. Stop: `systemctl disable --now shabahang-update.timer`. Whoever can push to that branch controls the server: keep 2FA on the GitHub account.
+
+## Mail server (info@DOMAIN)
+
+Once, on the server: `cd /root/Shabahang-Studio && bash deploy/setup-mail.sh` (extra mailboxes: add names, e.g. `amirhossein`).
+Status and the public DKIM value: https://mail.shabahangstudio.ir/status.txt
+DNS needed: A `mail` -> server IP; MX `@` -> `mail.DOMAIN`; TXT `@` `v=spf1 mx -all`; TXT `_dmarc` `v=DMARC1; p=quarantine`; TXT `mail._domainkey` = `dkim=` value from status.txt.
+PTR of the server IP must be `mail.DOMAIN` (only OnlineServer support can set it).
+Mail apps: IMAP `mail.DOMAIN` 993 SSL, SMTP 465 SSL, user = full address. No webmail yet.
+Encrypted daily mail backups: `deploy/backups/mail-*.enc` (7 days, same BACKUP_PASSPHRASE; still on the same server).

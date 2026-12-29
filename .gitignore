@@ -42,3 +42,7 @@ yarn-error.log*
 next-env.d.ts
 deploy/backups/*
 !deploy/backups/.gitkeep
+
+# written by deploy/setup-mail.sh
+deploy/mail-public/*
+!deploy/mail-public/.gitkeep

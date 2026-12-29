@@ -97,3 +97,6 @@ Next standalone + PostgreSQL + Caddy با Docker Compose (`Dockerfile`, `docker-
 - DNS: سرویس رایگان آنلاین‌سرور (ns1..ns4.mizbandp.com)، بدون پروکسی؛ نیم‌سرورها در ایرنیک ثبت شده.
 - شاخه‌ی دیپلوی: `claude/gifted-planck-f6ewz9`. دیپلوی خودکار: `docs/DEPLOY.md` (نصب تایمر هنوز باید روی سرور اجرا شود).
 - باقی‌مانده: ساخت حساب مدیرعامل و TOTP، نصب تایمر، نگه‌داشتن نسخه‌ی خصوصی `.env`، تست ثبت‌نام/فرم تماس، بکاپ خارج از سرور.
+
+## ایمیل روی سرور (۲۰۲۶-۱۲-۲۹)
+مالک خواست info@shabahangstudio.ir روی همین سرور باشد (docker-mailserver، فایل جدا `docker-compose.mail.yml`، راه‌اندازی با `deploy/setup-mail.sh` — جزئیات در DEPLOY.md). روی سرور هنوز اجرا و تست نشده. باقی‌مانده: اجرای اسکریپت توسط مالک، رکوردهای MX/SPF/DKIM/DMARC، تیکت PTR (در آن لحظه PTR نداشت)، تست ارسال/دریافت بین‌الملل، ایمیل مدیرعامل. Claude در تست محلی image را نتوانست دانلود کند.
