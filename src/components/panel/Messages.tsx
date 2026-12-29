@@ -12,6 +12,9 @@ const ROLE_FA = { client: "کارفرما", staff: "مجری", admin: "ادمی�
 const ROLE_CLS = { client: "text-muted", staff: "text-[#b8aeff]", admin: "text-[#b8aeff]", ceo: "text-gold" } as const;
 const Who = ({ name, role }: { name: string; role: Contact["role"] }) => (<span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1"><span className="font-bold">{name}</span><span className={"rounded-full border border-current px-2 text-[10px] " + ROLE_CLS[role]}>{ROLE_FA[role]}</span></span>);
 
+/** The CEO's oversight covers customer ↔ executor threads; both sides are told so. */
+const watchable = (me: Contact["role"], other: Contact["role"]) => (me === "client" && (other === "staff" || other === "admin")) || (other === "client" && (me === "staff" || me === "admin"));
+
 /** Web and Telegram links become tappable; everything else stays plain text. */
 const Body = ({ text }: { text: string }) => (<p className="whitespace-pre-wrap break-words" dir="auto">{text.split(/(https?:\/\/[^\s]+)/g).map((s, i) => (i % 2 ? <a key={i} href={s} target="_blank" rel="noreferrer noopener" className="break-all text-gold underline" dir="ltr">{s}</a> : s))}</p>);
 
@@ -91,7 +94,10 @@ export default function Messages({ userId, role, onContacts, startWith }: { user
                   );
                 })}
               </div>
-              {watch ? <p className="mt-4 rounded-xl border border-white/10 p-3 text-center text-xs text-muted">این گفت‌وگو فقط برای نظارت است.</p> : cur && <Composer key={cur.id} k={`msg:${userId}:${cur.id}`} to={cur.id} sent={load} />}
+              {watch ? <p className="mt-4 rounded-xl border border-white/10 p-3 text-center text-xs text-muted">این گفت‌وگو فقط برای نظارت است.</p> : cur && (<>
+                <Composer key={cur.id} k={`msg:${userId}:${cur.id}`} to={cur.id} sent={load} />
+                {watchable(role, cur.role) && <p className="mt-1 text-[11px] text-muted">مدیرعامل هم برای پیگیری کیفیت می‌تواند این گفت‌وگو را ببیند.</p>}
+              </>)}
             </div>
           )}
         </div>
