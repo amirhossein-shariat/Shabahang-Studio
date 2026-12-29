@@ -305,6 +305,25 @@ ok(!!home.headers.get("x-content-type-options"), "nosniff header present");
   let kept = false; try { await query("DELETE FROM messages"); } catch { kept = true; }
   ok(kept, "messages cannot be deleted, even in the database");
 
+  /* --- files: type from the bytes, access only for the two sides --- */
+  const up = async (c, kind, bytes, { origin = base } = {}) => {
+    const r = await fetch(base + "/api/files", { method: "POST", headers: { cookie: Object.entries(c.jar).map(([k, v]) => `${k}=${v}`).join("; "), origin, "content-type": "application/octet-stream", "x-file-kind": kind, "x-file-name": encodeURIComponent("../رسید<x>.png") }, body: bytes });
+    return { s: r.status, j: await r.json().catch(() => ({})) };
+  };
+  const get = (c, id, h = {}) => fetch(`${base}/api/files/${id}`, { headers: { cookie: Object.entries(c.jar).map(([k, v]) => `${k}=${v}`).join("; "), ...h } });
+  const png = Buffer.concat([Buffer.from([0x89]), Buffer.from("PNG\r\n\x1a\n0000")]);
+  ok((await up(A, "attach", Buffer.from("<script>alert(1)</script>"))).s === 415, "a disguised file is refused by content");
+  ok((await up(A, "attach", Buffer.alloc(3 * 1024 * 1024 + 1))).s === 413, "too large a file is refused");
+  ok((await up(A, "attach", png, { origin: "https://evil.example" })).s === 403, "foreign Origin cannot upload");
+  const f = await up(A, "attach", png); ok(f.s === 200 && !/[<>/]/.test(f.j.file.name), "picture uploaded, name cleaned");
+  ok((await say(S1, A.id, "x")).s === 200 && (await S1.req("/api/messages", { to: A.id, file: f.j.file.id })).s === 403, "nobody can send another person's file");
+  ok((await A.req("/api/messages", { to: S1.id, file: f.j.file.id })).s === 200, "attachment sent");
+  ok((await A.req("/api/messages", { to: bossId, file: f.j.file.id })).s === 403, "a file is sent only once");
+  let d = await get(S1, f.j.file.id); ok(d.status === 200 && d.headers.get("content-type") === "image/png" && d.headers.get("x-content-type-options") === "nosniff", "other side downloads it");
+  ok((await get(B, f.j.file.id)).status === 404 && (await get(S2, f.j.file.id)).status === 404, "third parties cannot download it");
+  ok((await fetch(`${base}/api/files/${f.j.file.id}`)).status === 401, "signed-out cannot download");
+  d = await get(A, f.j.file.id, { range: "bytes=1-3" }); ok(d.status === 206 && (await d.text()) === "PNG", "byte ranges work (audio on iPhone)");
+
   x = await boss.req("/api/projects/admin", { action: "delete", id: Number(pa) }); ok(x.s === 200, "CEO removes a project");
   ok((await projs(A)).length === 0 && (await projs(S1)).length === 0, "removed project is closed to both");
   ok((await A.req("/api/ig")).j.notes.every((n) => n.link !== `project|${pa}`), "its notifications disappear");

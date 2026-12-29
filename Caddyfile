@@ -5,10 +5,16 @@
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
 		X-Frame-Options DENY
-		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Permissions-Policy "camera=(), microphone=(self), geolocation=()"
 		-Server
 	}
-	request_body {
+	# Only the upload address takes files (the app itself limits each to 3 MB)
+	@upload path /api/files
+	request_body @upload {
+		max_size 4MB
+	}
+	@rest not path /api/files
+	request_body @rest {
 		max_size 1MB
 	}
 	# Caddy sets X-Forwarded-For to the real client address (client-supplied values are discarded because no trusted proxies are configured)

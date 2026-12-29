@@ -26,9 +26,9 @@ export const POST = safe(async (req: Request) => {
   if (g) return g;
   const u = await requireUser(req);
   if (u instanceof Response) return u;
-  const b = await readJson<{ to?: unknown; body?: unknown }>(req, 32 * 1024);
-  const to = Number(b?.to), body = str(b?.body, 4000);
-  if (!Number.isSafeInteger(to) || to <= 0 || to === u.id || !body) return fail(400, "bad_request");
-  const r = await sendMessage(u, to, body);
+  const b = await readJson<{ to?: unknown; body?: unknown; file?: unknown }>(req, 32 * 1024);
+  const to = Number(b?.to), file = Number.isSafeInteger(b?.file) && Number(b?.file) > 0 ? Number(b?.file) : null, body = str(b?.body, 4000);
+  if (!Number.isSafeInteger(to) || to <= 0 || to === u.id || (!body && !file)) return fail(400, "bad_request");
+  const r = await sendMessage(u, to, body ?? "", file);
   return r === "ok" ? json({ ok: true }) : fail(r === "too_many" ? 429 : 403, r === "too_many" ? "too_many_requests" : "forbidden");
 });

@@ -17,6 +17,17 @@ export async function call<T = Record<string, unknown>>(path: string, body?: unk
   } catch { return { ok: false, error: "network" } as T & { ok?: boolean; error?: string }; }
 }
 
+/** Sends one file (up to 3 MB) and returns its id, or a Persian reason why not. */
+export async function upload(file: Blob, name: string, kind: "attach" | "voice" | "receipt"): Promise<{ id: number; name: string } | { error: string }> {
+  if (file.size > 3 * 1024 * 1024) return { error: "حجم فایل بیشتر از ۳ مگابایت است." };
+  try {
+    const r = await fetch("/api/files", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/octet-stream", "x-file-kind": kind, "x-file-name": encodeURIComponent(name) }, body: file });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.file) return j.file;
+    return { error: j.error === "type" ? "فقط عکس و PDF پذیرفته می‌شود." : j.error === "too_many" ? "در یک ساعت فایل‌های زیادی فرستاده‌اید؛ کمی بعد دوباره امتحان کنید." : j.error === "full" ? "فضای فایل‌های شما پر شده است." : "فایل ارسال نشد؛ دوباره امتحان کنید." };
+  } catch { return { error: "فایل ارسال نشد؛ اتصال را بررسی کنید." }; }
+}
+
 /* Half-written text is kept in this browser until it is sent. */
 export const draft = {
   get(k: string) { try { return localStorage.getItem(k) ?? ""; } catch { return ""; } },
@@ -39,6 +50,15 @@ const ICONS: Record<string, string> = {
   security: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  clip: '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+  mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
+  files: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+  finance: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  receipts: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 17.5v-11"/>',
+  accounts: '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',
+  invoices: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M8 13h8M8 17h6"/>',
+  pages: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/>',
+  money: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
 };
 export function Icon({ k, className = "h-5 w-5" }: { k: string; className?: string }) {

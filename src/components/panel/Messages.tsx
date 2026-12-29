@@ -1,10 +1,10 @@
 "use client";
 /* «پیام‌ها»: threads and bubbles. The CEO also sees customer ↔ executor threads, read-only. */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { card, input, nf, faWhen, call, draft, Badge, Empty, Head, Icon } from "./ui";
+import { card, input, nf, faWhen, call, draft, upload, Badge, Empty, Head, Icon } from "./ui";
 
 export type Contact = { id: number; name: string; role: "client" | "staff" | "admin" | "ceo"; unread: number; last: string | null };
-type ChatMsg = { id: number; from: number; body: string; at: string; seen: boolean };
+type ChatMsg = { id: number; from: number; body: string; at: string; seen: boolean; file: { id: number; name: string; mime: string } | null };
 type Watched = { a: number; aName: string; b: number; bName: string };
 type Reply = { contacts: Contact[]; messages: ChatMsg[]; watched: Watched[] };
 
@@ -17,6 +17,19 @@ const watchable = (me: Contact["role"], other: Contact["role"]) => (me === "clie
 
 /** Web and Telegram links become tappable; everything else stays plain text. */
 const Body = ({ text }: { text: string }) => (<p className="whitespace-pre-wrap break-words" dir="auto">{text.split(/(https?:\/\/[^\s]+)/g).map((s, i) => (i % 2 ? <a key={i} href={s} target="_blank" rel="noreferrer noopener" className="break-all text-gold underline" dir="ltr">{s}</a> : s))}</p>);
+
+/** Pictures show in the bubble, voice notes play there, other files download. */
+const Attachment = ({ file }: { file: NonNullable<ChatMsg["file"]> }) => {
+  const src = `/api/files/${file.id}`;
+  if (file.mime.startsWith("audio/")) return <audio controls preload="metadata" src={src} className="mt-1 h-10 w-56 max-w-full" />;
+  if (file.mime.startsWith("image/")) return (
+    <a href={src} target="_blank" rel="noreferrer">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={file.name} className="mt-1 max-h-56 rounded-xl" />
+    </a>
+  );
+  return <a href={src} className="mt-1 block text-xs text-gold-light">📎 {file.name}</a>;
+};
 
 /** One grey tick = sent, two green ticks = seen by the other side. */
 const Ticks = ({ seen }: { seen: boolean }) => (
@@ -88,6 +101,7 @@ export default function Messages({ userId, role, onContacts, startWith }: { user
                     <div key={m.id} className={"flex " + (mine ? "justify-start" : "justify-end")}>
                       <div className={"max-w-[82%] rounded-2xl px-4 py-2 text-sm " + (mine && !watch ? "border border-gold/30 bg-gold/15" : "border border-white/10 bg-white/[0.06]")}>
                         <Body text={m.body} />
+                        {m.file && <Attachment file={m.file} />}
                         <p className="mt-1 flex items-center gap-1.5 text-[10px] text-muted">{faWhen(m.at)}{mine && !watch && <Ticks seen={m.seen} />}</p>
                       </div>
                     </div>
@@ -106,10 +120,16 @@ export default function Messages({ userId, role, onContacts, startWith }: { user
   );
 }
 
+const why = (e?: string) => (e === "too_many_requests" ? "کمی صبر کنید و دوباره بفرستید." : "ارسال نشد؛ دوباره امتحان کنید.");
+
 function Composer({ k, to, sent }: { k: string; to: number; sent: () => Promise<void> }) {
   const [t, set] = useState(() => draft.get(k));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [seconds, setSeconds] = useState(-1); // -1 = not recording
+  const rec = useRef<MediaRecorder | null>(null);
+  const keep = useRef(false);
+
   async function send() {
     const body = t.trim();
     if (!body || busy) return;
@@ -117,17 +137,61 @@ function Composer({ k, to, sent }: { k: string; to: number; sent: () => Promise<
     const r = await call("/api/messages", { to, body });
     setBusy(false);
     if (r.ok) { set(""); draft.set(k, ""); await sent(); }
-    else setError(r.error === "too_many_requests" ? "کمی صبر کنید و دوباره بفرستید." : "ارسال نشد؛ متن شما نگه داشته شده است.");
+    else setError(why(r.error) + " متن شما نگه داشته شده است.");
   }
+  async function sendFile(blob: Blob, name: string, kind: "attach" | "voice") {
+    setBusy(true); setError("");
+    const f = await upload(blob, name, kind);
+    if ("error" in f) setError(f.error);
+    else { const r = await call("/api/messages", { to, file: f.id }); if (r.ok) await sent(); else setError(why(r.error)); }
+    setBusy(false);
+  }
+  async function record() {
+    setError("");
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") return setError("این مرورگر ضبط صدا را پشتیبانی نمی‌کند.");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const parts: Blob[] = [];
+      const m = new MediaRecorder(stream, { audioBitsPerSecond: 32000 });
+      m.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+      m.onstop = () => {
+        stream.getTracks().forEach((x) => x.stop());
+        setSeconds(-1);
+        if (keep.current && parts.length) void sendFile(new Blob(parts, { type: m.mimeType }), "voice", "voice");
+      };
+      keep.current = false; rec.current = m; m.start(); setSeconds(0);
+    } catch { setError("دسترسی میکروفون داده نشد."); }
+  }
+  const stop = (send: boolean) => { keep.current = send; if (rec.current?.state === "recording") rec.current.stop(); };
+  const recording = seconds >= 0;
+  useEffect(() => {
+    if (!recording) return;
+    const i = setInterval(() => setSeconds((s) => s + 1), 1000);
+    const max = setTimeout(() => stop(true), 120_000); // two minutes at most
+    return () => { clearInterval(i); clearTimeout(max); };
+  }, [recording]);
+  useEffect(() => () => { keep.current = false; if (rec.current?.state === "recording") rec.current.stop(); }, []);
+
+  const round = "flex h-10 w-10 shrink-0 items-center justify-center rounded-full disabled:opacity-40";
   return (
     <>
       <div className="mt-4 flex items-end gap-2 rounded-3xl border border-white/10 bg-white/[0.04] p-2">
-        <textarea rows={Math.min(5, t.split("\n").length)} maxLength={4000} value={t} aria-label="متن پیام" placeholder="پیام…" onChange={(e) => { set(e.target.value); draft.set(k, e.target.value); }}
-          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }}
-          className={input + " !border-0 !bg-transparent min-h-10 flex-1 resize-none"} />
-        <button type="button" onClick={() => void send()} disabled={busy || !t.trim()} aria-label="ارسال" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-midnight disabled:opacity-40"><Icon k="send" className="h-4 w-4 -scale-x-100" /></button>
+        {recording ? (<>
+          <button type="button" onClick={() => stop(false)} aria-label="لغو ضبط" className={round + " text-muted"}><Icon k="x" /></button>
+          <p role="status" className="min-h-10 flex-1 py-2.5 text-sm"><i aria-hidden="true" className="me-2 inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-red-400" />در حال ضبط… {nf.format(Math.floor(seconds / 60))}:{nf.format(seconds % 60).padStart(2, "۰")}</p>
+          <button type="button" onClick={() => stop(true)} aria-label="ارسال پیام صوتی" className={round + " bg-gold text-midnight"}><Icon k="send" className="h-4 w-4 -scale-x-100" /></button>
+        </>) : (<>
+          <label className={round + " cursor-pointer text-muted transition hover:text-gold"} aria-label="پیوست"><Icon k="clip" />
+            <input type="file" accept="image/*,application/pdf" className="hidden" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void sendFile(f, f.name, "attach"); }} /></label>
+          <textarea rows={Math.min(5, t.split("\n").length)} maxLength={4000} value={t} aria-label="متن پیام" placeholder="پیام…" onChange={(e) => { set(e.target.value); draft.set(k, e.target.value); }}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }}
+            className={input + " !border-0 !bg-transparent min-h-10 flex-1 resize-none"} />
+          {t.trim()
+            ? <button type="button" onClick={() => void send()} disabled={busy} aria-label="ارسال" className={round + " bg-gold text-midnight"}><Icon k="send" className="h-4 w-4 -scale-x-100" /></button>
+            : <button type="button" onClick={() => void record()} disabled={busy} aria-label="پیام صوتی" className={round + " bg-gold text-midnight"}><Icon k="mic" /></button>}
+        </>)}
       </div>
-      <p className="mt-2 text-[11px] text-muted">{error ? <span className="text-amber">{error}</span> : `برای فرستادن فایل، لینک آن را در پیام بگذارید (مثلاً لینک تلگرام). ${t.length > 3500 ? nf.format(4000 - t.length) + " نویسه مانده" : ""}`}</p>
+      <p className="mt-2 text-[11px] text-muted">{error ? <span className="text-amber">{error}</span> : busy ? "در حال ارسال…" : `پیوست تا ۳ مگابایت · پیام صوتی تا ۲ دقیقه${t.length > 3500 ? " · " + nf.format(4000 - t.length) + " نویسه مانده" : ""}`}</p>
     </>
   );
 }

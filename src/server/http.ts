@@ -18,6 +18,10 @@ export function clientIp(req: Request): string {
 /** CSRF defence for state-changing requests: JSON only, and a browser request must come from our own origin. (Cookies are also SameSite=Lax.) */
 export function guardMutation(req: Request): Response | null {
   if (!(req.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) return fail(415, "json_required");
+  return guardOrigin(req);
+}
+
+export function guardOrigin(req: Request): Response | null {
   const origin = req.headers.get("origin");
   const site = req.headers.get("sec-fetch-site");
   if (origin) {
