@@ -1,4 +1,5 @@
 import type { Locale } from "./index";
+import { published } from "../data/published";
 
 export type AboutDict = {
   meta: { title: string; description: string };
@@ -114,5 +115,8 @@ const contactEn: ContactDict = {
   },
 };
 
-export const getAboutDict = (l: Locale) => (l === "fa" ? aboutFa : aboutEn);
-export const getContactDict = (l: Locale) => (l === "fa" ? contactFa : contactEn);
+export const ABOUT_BASE = { fa: aboutFa, en: aboutEn };
+export const CONTACT_BASE = { fa: contactFa, en: contactEn };
+const about = published("about", ABOUT_BASE), contact = published("contact", CONTACT_BASE);
+export const getAboutDict = (l: Locale) => about[l];
+export const getContactDict = (l: Locale) => contact[l];

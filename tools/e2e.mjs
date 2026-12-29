@@ -373,6 +373,35 @@ ok(!!home.headers.get("x-content-type-options"), "nosniff header present");
   ok((await own(boss, "PUT", "invoices", { items: [] })).j.number === 2, "a number is never reused");
   ok((await own(boss, "GET", "contacts")).j === null && (await own(boss, "PUT", "contacts", [{ name: "x" }])).s === 200 && (await own(boss, "GET", "contacts")).j.length === 1, "contacts are stored");
 
+  /* --- page management: CEO only; only real changes are published; texts not touched stay as in the code --- */
+  ok((await A.req("/api/content")).s === 403 && (await S1.req("/api/content", { publish: true })).s === 403, "only the CEO manages pages");
+  let st = (await boss.req("/api/content")).j; ok(!!st.model?.sources?.["home.hero"] && st.release === null && st.draft === null, "page model served");
+  ok((await boss.req("/api/content", { publish: true })).s === 409, "nothing to publish without a draft");
+  await boss.req("/api/content", { draft: { sources: st.model.sources, custom: [] } });
+  x = await boss.req("/api/content", { publish: true }); ok(x.s === 409 && /تغییری/.test(x.j.error), "an untouched model produces no release (round trip is exact)");
+  const copy = (id) => structuredClone(st.model.sources[id]);
+  const contact = copy("site.contact"); contact.nodes[0].fa = "hello";
+  await boss.req("/api/content", { draft: { sources: { "site.contact": contact }, custom: [] } });
+  ok((await boss.req("/api/content", { publish: true })).s === 409, "a broken phone number is refused");
+  contact.nodes[0].fa = "0912 000 0000";
+  const faq = copy("faq.brand"), rows = faq.nodes[0];
+  rows.items.push({ key: "nabc", nodes: [{ t: "f", id: "faq.brand[nabc].q", label: "q", fa: "پرسش تازه", en: "" }, { t: "f", id: "faq.brand[nabc].a", label: "a", fa: "پاسخ تازه", en: "" }] });
+  const plans = copy("packages.plans"); plans.nodes[0].items[0].nodes.find((n) => n.t === "n").v = 99;
+  const custom = [{ page: { id: "c-1", title: "صفحه‌ی آزمایشی", path: "Test Page!", desc: "", sources: ["custom.c1"], custom: true }, source: { id: "custom.c1", title: "c", nodes: [
+    { t: "f", id: "custom.c1.title", label: "t", fa: "صفحه‌ی آزمایشی", en: "" }, { t: "f", id: "custom.c1.desc", label: "d", fa: "توضیح", en: "" },
+    { t: "l", id: "custom.c1.blocks", label: "b", itemLabel: "b", items: [{ key: "0", nodes: [{ t: "f", id: "custom.c1.blocks[0].h", label: "h", fa: "عنوان", en: "" }, { t: "f", id: "custom.c1.blocks[0].p", label: "p", fa: "<script>x</script>", en: "" }] }], template: [] }] } }];
+  await boss.req("/api/content", { draft: { sources: { "site.contact": contact, "faq.brand": faq, "packages.plans": plans }, custom } });
+  x = await boss.req("/api/content", { publish: true }); ok(x.s === 200 && x.j.release > 0, "published");
+  const rel = (await query("SELECT patch, pages FROM content_releases ORDER BY id DESC LIMIT 1")).rows[0];
+  ok(Object.keys(rel.patch).sort().join() === "faq,instagram,phone", "the release holds only what changed: " + Object.keys(rel.patch).join());
+  ok(rel.patch.phone.intl === "+989120000000" && rel.pages[0].slug === "test-page", "phone link and page address derived");
+  st = (await boss.req("/api/content")).j;
+  ok(st.draft === null && st.model.sources["faq.brand"].nodes[0].items.length === rows.items.length && st.custom.length === 1, "editor continues from the published state");
+  ok(st.versions.some((v) => v.note.startsWith("پیش از انتشار")), "the earlier state is kept as a version");
+  const old = (await boss.req(`/api/content?version=${st.versions[0].id}`)).j.data;
+  await boss.req("/api/content", { draft: { sources: old.sources, custom: [] } });
+  x = await boss.req("/api/content", { publish: true }); ok(x.s === 200 && Object.keys((await query("SELECT patch FROM content_releases ORDER BY id DESC LIMIT 1")).rows[0].patch).length === 0, "publishing the earlier version brings the site back");
+
   x = await boss.req("/api/projects/admin", { action: "delete", id: Number(pa) }); ok(x.s === 200, "CEO removes a project");
   ok((await projs(A)).length === 0 && (await projs(S1)).length === 0, "removed project is closed to both");
   ok((await A.req("/api/ig")).j.notes.every((n) => n.link !== `project|${pa}`), "its notifications disappear");

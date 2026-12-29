@@ -2,10 +2,11 @@
  * Texts of the «طراحی سایت» and «طراحی اپلیکیشن» service pages: the two big options (build / support), card labels,
  * buttons. Prices and package rows live in `packages.ts`. Registered in `content-model.ts` (source `web.ui`).
  */
+import { published } from "./published";
 type L = { fa: string; en: string };
 const l = (fa: string, en: string): L => ({ fa, en });
 
-export const WEB_UI = {
+export const WEB_UI_BASE = {
   chooseTitle: l("چه کاری لازم دارید؟", "What do you need?"),
   website: {
     build: { title: l("ساخت سایت", "Build a website"), text: l("سایت جدید با کدنویسی اختصاصی؛ سه پکیج با قیمت ثابت.", "A new site with custom code, in three fixed-price packages.") },
@@ -27,3 +28,4 @@ export const WEB_UI = {
   printable: l("صفحه‌ی لیست قیمت چاپی", "Printable price list page"),
   consult: l("مشاوره‌ی رایگان", "Free consultation"),
 } as const;
+export const WEB_UI = published("webUi", WEB_UI_BASE);

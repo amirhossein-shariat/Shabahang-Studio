@@ -46,3 +46,6 @@ deploy/backups/*
 # written by deploy/setup-mail.sh
 deploy/mail-public/*
 !deploy/mail-public/.gitkeep
+
+# published site texts, written on the server by deploy/auto-update.sh
+/content/

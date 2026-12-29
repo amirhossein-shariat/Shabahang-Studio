@@ -4,6 +4,7 @@
  * Names follow how clients search for the work (see docs/memory/naming-research.md).
  */
 import type { IconName } from "@/components/ServiceIcon";
+import { published } from "./published";
 
 export type L = { fa: string; en: string };
 export type Sub = { icon: IconName; name: L; text: L };
@@ -24,7 +25,7 @@ export type Pillar = {
 
 const s = (icon: IconName, faN: string, enN: string, faT: string, enT: string): Sub => ({ icon, name: { fa: faN, en: enN }, text: { fa: faT, en: enT } });
 
-export const PILLARS: Pillar[] = [
+export const PILLARS_BASE: Pillar[] = [
   {
     id: "brand", enabled: true, icon: "pen",
     name: { fa: "برندینگ و هویت بصری", en: "Branding & Visual Identity" },
@@ -111,6 +112,7 @@ export const PILLARS: Pillar[] = [
     ],
   },
 ];
+export const PILLARS: Pillar[] = published("pillars", PILLARS_BASE);
 
 export const SERVICES_UI = {
   inside: { fa: "زیرخدمات", en: "What's inside" },

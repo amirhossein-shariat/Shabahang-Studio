@@ -9,14 +9,36 @@
  *   so that it appears in the CEO panel automatically. See docs/memory/admin-panel.md.
  * The model is plain JSON (it is sent to the panel). Texts are bilingual {fa,en}; numbers and switches are single values.
  */
-import { EMAIL, PHONE } from "@/dictionaries";
-import { getAboutDict, getContactDict } from "@/dictionaries/pages";
-import { getServicesDict } from "@/dictionaries/services";
-import { PILLARS } from "@/data/services";
-import { INSTAGRAM_PACKAGES, WEBSITE_SUPPORT_PACKAGES, WEBSITE_BUILD_PACKAGES, type PackagesConfig } from "@/data/packages";
-import { WEB_UI } from "@/data/web-service";
-import { FAQ, FAQ_UI, FAQ_WEB } from "@/data/faq";
-import { PAGE_SEO } from "@/data/seo";
+import { PHONE_BASE, EMAIL_BASE, type Dict } from "@/dictionaries";
+import faDict, { faBase } from "@/dictionaries/fa";
+import enDict, { enBase } from "@/dictionaries/en";
+import { ABOUT_BASE, CONTACT_BASE, type AboutDict, type ContactDict } from "@/dictionaries/pages";
+import { SERVICES_BASE, type ServicesDict } from "@/dictionaries/services";
+import { PILLARS_BASE, type Pillar } from "@/data/services";
+import { INSTAGRAM_PACKAGES_BASE, WEBSITE_SUPPORT_PACKAGES_BASE, WEBSITE_BUILD_PACKAGES_BASE, type PackagesConfig } from "@/data/packages";
+import { WEB_UI_BASE } from "@/data/web-service";
+import { FAQ_BASE, FAQ_UI_BASE, FAQ_WEB_BASE, type Faq } from "@/data/faq";
+import { PAGE_SEO_BASE } from "@/data/seo";
+import { published } from "@/data/published";
+
+/** Everything the panel can edit, in the shapes the pages use. Keys are the keys of a published patch. */
+export type SiteData = {
+  dictFa: Dict; dictEn: Dict; phone: { display: string; intl: string }; email: string;
+  about: { fa: AboutDict; en: AboutDict }; contact: { fa: ContactDict; en: ContactDict }; services: { fa: ServicesDict; en: ServicesDict };
+  pillars: Pillar[]; instagram: PackagesConfig; support: PackagesConfig; build: PackagesConfig;
+  webUi: typeof WEB_UI_BASE; faqWeb: { build: Faq[]; support: Faq[] }; faq: typeof FAQ_BASE; faqUi: typeof FAQ_UI_BASE; seo: typeof PAGE_SEO_BASE;
+};
+/** the texts as written in the code */
+export const BASE_DATA: SiteData = {
+  dictFa: faBase, dictEn: enBase, phone: PHONE_BASE, email: EMAIL_BASE, about: ABOUT_BASE, contact: CONTACT_BASE, services: SERVICES_BASE,
+  pillars: PILLARS_BASE, instagram: INSTAGRAM_PACKAGES_BASE, support: WEBSITE_SUPPORT_PACKAGES_BASE, build: WEBSITE_BUILD_PACKAGES_BASE,
+  webUi: WEB_UI_BASE, faqWeb: FAQ_WEB_BASE, faq: FAQ_BASE, faqUi: FAQ_UI_BASE, seo: PAGE_SEO_BASE,
+};
+/** what the running site shows (code + the release it was built with) */
+export const liveData = (): SiteData => ({
+  ...(Object.fromEntries(Object.entries(BASE_DATA).map(([k, v]) => [k, published(k, v as unknown)])) as unknown as SiteData),
+  dictFa: faDict, dictEn: enDict,
+});
 
 export type Field = { t: "f"; id: string; label: string; fa: string; en: string; long?: boolean; same?: boolean };
 export type Num = { t: "n"; id: string; label: string; v: number; unit?: string };
@@ -76,16 +98,16 @@ function fromLoc(o: Record<string, { fa: string; en: string }>, path: string, la
 }
 const blankL = (id: string, label: string): Field => F(id, label, "", "");
 
-export function buildContentModel(): ContentModel {
+export function buildContentModel(d: SiteData = liveData()): ContentModel {
   const S: Record<string, Source> = {};
   const add = (s: Source) => { S[s.id] = s; };
-  const faD = getDictionaryDirect("fa"), enD = getDictionaryDirect("en");
+  const faD = d.dictFa, enD = d.dictEn;
 
   /* site-wide */
   add({ id: "site.nav", title: "منو و پاورقی", all: true, nodes: [...fromDicts(faD.nav as unknown as Record<string, Dyn>, enD.nav as unknown as Record<string, Dyn>, "nav"), ...fromDicts(faD.footer as unknown as Record<string, Dyn>, enD.footer as unknown as Record<string, Dyn>, "footer")] });
   add({ id: "site.contact", title: "اطلاعات تماس (تلفن و ایمیل)", hint: "یک‌بار اینجا تغییر دهید، همه‌جا عوض می‌شود.", all: true, nodes: [
-    { ...F("site.phone", "شماره‌ی تلفن / تلگرام / بله", PHONE.display, PHONE.display, false), same: true },
-    { ...F("site.email", "ایمیل", EMAIL, EMAIL, false), same: true },
+    { ...F("site.phone", "شماره‌ی تلفن / تلگرام / بله", d.phone.display, d.phone.display, false), same: true },
+    { ...F("site.email", "ایمیل", d.email, d.email, false), same: true },
   ] });
 
   /* home */
@@ -96,7 +118,7 @@ export function buildContentModel(): ContentModel {
   add({ id: "home.cta", title: "پایین صفحه‌ی اصلی (شروع پروژه)", nodes: fromDicts(faD.cta as unknown as Record<string, Dyn>, enD.cta as unknown as Record<string, Dyn>, "home.cta") });
 
   /* services (shared by home cards, overview, service pages, contact list) */
-  const pillars = PILLARS.filter((p) => p.enabled);
+  const pillars = d.pillars.filter((p) => p.enabled);
   const pillarNodes = (p: (typeof pillars)[number], id: string): Node[] => [
     L(`${id}.name`, "نام خدمت", p.name), L(`${id}.line`, "شعار", p.line), L(`${id}.summary`, "خلاصه (روی کارت)", p.summary, true),
     L(`${id}.model`, "نحوه‌ی همکاری", p.model), L(`${id}.intro`, "متن معرفی", p.intro, true),
@@ -114,12 +136,12 @@ export function buildContentModel(): ContentModel {
       template: subT(`sub.${p.id}[{ID}]`), templateExtra: { icon: "layers" },
     }] });
   }
-  const sv = (l: "fa" | "en") => getServicesDict(l) as unknown as Record<string, Dyn>;
+  const sv = (l: "fa" | "en") => d.services[l] as unknown as Record<string, Dyn>;
   add({ id: "services.page", title: "صفحه‌ی خدمات (نمای کلی)", nodes: fromDicts(sv("fa"), sv("en"), "services.page", ["it", "price"]) });
   /* website / app service pages: the two big options, card labels and buttons */
   const uiLabels: Record<string, string> = { chooseTitle: "عنوان انتخاب (چه کاری لازم دارید؟)", website: "طراحی سایت", app: "طراحی اپلیکیشن", build: "گزینه‌ی ساخت", support: "گزینه‌ی پشتیبانی", title: "عنوان", text: "توضیح", afterBuild: "جمله‌ی پایین ساخت سایت", afterBuildLink: "دکمه‌ی لینک به پشتیبانی", fitLabel: "برچسب «مناسب برای»", from: "برچسب مبلغ کل", perMonth: "برچسب معادل ماهانه", fullTable: "دکمه‌ی جدول کامل", hideTable: "دکمه‌ی بستن جدول", tableTitle: "عنوان جدول کامل", pdf: "دکمه‌ی دانلود PDF", printable: "لینک صفحه‌ی چاپی", consult: "دکمه‌ی مشاوره‌ی رایگان" };
   const flat = (o: Record<string, unknown>, path: string): Node[] => Object.keys(o).map((k) => { const v = o[k] as { fa?: string; en?: string } & Record<string, unknown>; return typeof v.fa === "string" ? L(`${path}.${k}`, uiLabels[k] ?? k, v as { fa: string; en: string }) : { t: "g", id: `${path}.${k}`, label: uiLabels[k] ?? k, nodes: flat(v, `${path}.${k}`) } as Node; });
-  add({ id: "web.ui", title: "طراحی سایت و اپلیکیشن: گزینه‌ها و دکمه‌ها", hint: "دو گزینه‌ی بزرگ «ساخت» و «پشتیبانی» و برچسب‌های کارت پکیج.", nodes: flat(WEB_UI as unknown as Record<string, unknown>, "web.ui") });
+  add({ id: "web.ui", title: "طراحی سایت و اپلیکیشن: گزینه‌ها و دکمه‌ها", hint: "دو گزینه‌ی بزرگ «ساخت» و «پشتیبانی» و برچسب‌های کارت پکیج.", nodes: flat(d.webUi as unknown as Record<string, unknown>, "web.ui") });
 
   /* Packages: Instagram and website support (both also drive their printable price lists) */
   const pkgSources = (P: PackagesConfig, sid: string, p: string, nm: string) => {
@@ -166,40 +188,40 @@ export function buildContentModel(): ContentModel {
       L(`${p}tm.validity`, "اعتبار قیمت‌ها", T.validity),
     ] });
   };
-  pkgSources(INSTAGRAM_PACKAGES, "packages", "", "پکیج‌های اینستاگرام");
-  pkgSources(WEBSITE_SUPPORT_PACKAGES, "wsp", "wsp.", "پکیج‌های پشتیبانی سایت");
-  pkgSources(WEBSITE_BUILD_PACKAGES, "wbp", "wbp.", "پکیج‌های ساخت سایت");
+  pkgSources(d.instagram, "packages", "", "پکیج‌های اینستاگرام");
+  pkgSources(d.support, "wsp", "wsp.", "پکیج‌های پشتیبانی سایت");
+  pkgSources(d.build, "wbp", "wbp.", "پکیج‌های ساخت سایت");
 
   /* FAQ */
   const faqIds = pillars.map((p) => p.id);
-  const faqSet = (sid: string, q: typeof FAQ.brand, title: string) => add({ id: sid, title, hint: "هر تعداد پرسش اضافه یا حذف کنید؛ آکاردئون خودش تنظیم می‌شود.", nodes: [{
+  const faqSet = (sid: string, q: Faq[], title: string) => add({ id: sid, title, hint: "هر تعداد پرسش اضافه یا حذف کنید؛ آکاردئون خودش تنظیم می‌شود.", nodes: [{
     t: "l", id: sid, label: "پرسش‌ها", itemLabel: "پرسش",
     items: q.map((x, i) => ({ key: String(i), nodes: [F(`${sid}[${i}].q`, "پرسش", x.q.fa, x.q.en ?? "", false), F(`${sid}[${i}].a`, "پاسخ", x.a.fa, x.a.en ?? "", true)] })),
     template: [blankL(`${sid}[{ID}].q`, "پرسش"), { ...blankL(`${sid}[{ID}].a`, "پاسخ"), long: true }],
   }] });
-  faqSet("faq.web.build", FAQ_WEB.build, "سوالات متداول ساخت سایت");
-  faqSet("faq.web.support", FAQ_WEB.support, "سوالات متداول پشتیبانی سایت");
+  faqSet("faq.web.build", d.faqWeb.build, "سوالات متداول ساخت سایت");
+  faqSet("faq.web.support", d.faqWeb.support, "سوالات متداول پشتیبانی سایت");
   for (const id of faqIds) {
     if (id === "website") continue;
-    const q = FAQ[id];
+    const q = d.faq[id];
     add({ id: `faq.${id}`, title: "سوالات متداول", hint: "هر تعداد پرسش اضافه یا حذف کنید؛ کاروسل/آکاردئون خودش تنظیم می‌شود.", nodes: [{
       t: "l", id: `faq.${id}`, label: "پرسش‌ها", itemLabel: "پرسش",
       items: q.map((x, i) => ({ key: String(i), nodes: [F(`faq.${id}[${i}].q`, "پرسش", x.q.fa, x.q.en ?? "", false), F(`faq.${id}[${i}].a`, "پاسخ", x.a.fa, x.a.en ?? "", true)] })),
       template: [blankL(`faq.${id}[{ID}].q`, "پرسش"), { ...blankL(`faq.${id}[{ID}].a`, "پاسخ"), long: true }],
     }] });
   }
-  add({ id: "faq.ui", title: "عنوان‌های بخش سوالات متداول", nodes: fromLoc(FAQ_UI as unknown as Record<string, { fa: string; en: string }>, "faq.ui", { title: "عنوان", sub: "زیرعنوان", list: "دکمه‌ی نمایش فهرست", carousel: "دکمه‌ی نمایش کاروسل", of: "کلمه‌ی «از»", prev: "پرسش قبلی", next: "پرسش بعدی", moreTitle: "عنوان کارت پایانی", moreText: "متن کارت پایانی", moreButton: "دکمه‌ی کارت پایانی" }) });
+  add({ id: "faq.ui", title: "عنوان‌های بخش سوالات متداول", nodes: fromLoc(d.faqUi as unknown as Record<string, { fa: string; en: string }>, "faq.ui", { title: "عنوان", sub: "زیرعنوان", list: "دکمه‌ی نمایش فهرست", carousel: "دکمه‌ی نمایش کاروسل", of: "کلمه‌ی «از»", prev: "پرسش قبلی", next: "پرسش بعدی", moreTitle: "عنوان کارت پایانی", moreText: "متن کارت پایانی", moreButton: "دکمه‌ی کارت پایانی" }) });
 
   /* SEO titles and descriptions (what Google and AI assistants show) */
   for (const id of ["services", ...pillars.map((x) => x.id)] as const) {
-    const s = PAGE_SEO[id as keyof typeof PAGE_SEO];
+    const s = d.seo[id as keyof typeof d.seo];
     add({ id: `seo.${id}`, title: "عنوان و توضیح برای گوگل و هوش مصنوعی (سئو)", hint: "عنوان تا ۶۰ نویسه و توضیح ۱۱۰ تا ۱۶۰ نویسه؛ روی نتیجه‌ی جست‌وجو و پیش‌نمایش شبکه‌ها دیده می‌شود.", nodes: [L(`seo.${id}.title`, "عنوان صفحه (سئو)", s.title), L(`seo.${id}.description`, "توضیح صفحه (سئو)", s.description, true)] });
   }
 
   /* about / contact */
-  const ab = (l: "fa" | "en") => getAboutDict(l) as unknown as Record<string, Dyn>;
+  const ab = (l: "fa" | "en") => d.about[l] as unknown as Record<string, Dyn>;
   add({ id: "about", title: "متن‌های صفحه‌ی درباره‌ی ما", nodes: fromDicts(ab("fa"), ab("en"), "about") });
-  const ct = (l: "fa" | "en") => getContactDict(l) as unknown as Record<string, Dyn>;
+  const ct = (l: "fa" | "en") => d.contact[l] as unknown as Record<string, Dyn>;
   add({ id: "contact.page", title: "متن‌های صفحه‌ی تماس", hint: "فهرست «موضوع» فرم از نام خدمت‌ها ساخته می‌شود و با آن‌ها هماهنگ است.", nodes: fromDicts(ct("fa"), ct("en"), "contact", ["services"]) });
 
   const PAGES: PageDef[] = [
@@ -218,8 +240,3 @@ export function buildContentModel(): ContentModel {
   ];
   return { version: 1, sources: S, pages: PAGES };
 }
-
-/** The dictionaries are async in the app; the model needs them synchronously, so they are imported here directly. */
-import faDict from "@/dictionaries/fa";
-import enDict from "@/dictionaries/en";
-function getDictionaryDirect(l: "fa" | "en") { return l === "fa" ? faDict : enDict; }

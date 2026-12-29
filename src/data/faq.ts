@@ -4,13 +4,14 @@
  * IT answers come from the owner's brief; the other services only restate what the site already says (no new promises).
  */
 import type { PillarId } from "./services";
+import { published } from "./published";
 
 export type Faq = { q: { fa: string; en?: string }; a: { fa: string; en?: string } };
 
 const f = (qf: string, af: string, qe?: string, ae?: string): Faq => ({ q: { fa: qf, en: qe }, a: { fa: af, en: ae } });
 
 /** FAQ of the «طراحی سایت» page, one set per option: shown only under the packages of that option (not in the PDFs). */
-export const FAQ_WEB: { build: Faq[]; support: Faq[] } = {
+export const FAQ_WEB_BASE: { build: Faq[]; support: Faq[] } = {
   build: [
     f("سایت را با وردپرس یا قالب آماده می‌سازید؟", "خیر. همه‌ی سایت‌ها با کدنویسی اختصاصی ساخته می‌شوند؛ سریع‌تر، امن‌تر و دقیقاً مطابق نیاز شما. برای ویرایش محتوا هم پنل مدیریت ساده دارید.", "Do you build with WordPress or a ready-made template?", "No. Every site is built with custom code: faster, safer and exactly to your needs. You also get a simple admin panel for editing content."),
     f("ساخت سایت چقدر طول می‌کشد؟", "بسته به پکیج ۱۵، ۲۵ یا ۴۰ روز کاری. زمان دقیق بعد از جلسه‌ی نیازسنجی و دریافت محتوای شما مشخص می‌شود.", "How long does a build take?", "15, 25 or 40 working days depending on the package. The exact time is set after the needs-assessment call and once we receive your content."),
@@ -37,8 +38,9 @@ export const FAQ_WEB: { build: Faq[]; support: Faq[] } = {
     f("چه روزها و ساعت‌هایی پاسخگو هستید؟", "شنبه تا چهارشنبه، ۹ تا ۱۷. در پکیج طلایی پنجشنبه هم پاسخگوییم و رسیدگی اضطراری حتی در تعطیلات انجام می‌شود.", "Which days and hours do you answer?", "Saturday to Wednesday, 9:00 to 17:00. In the Gold package we also answer on Thursdays, and emergency handling is done even on holidays."),
   ],
 };
+export const FAQ_WEB: { build: Faq[]; support: Faq[] } = published("faqWeb", FAQ_WEB_BASE);
 
-export const FAQ: Record<PillarId, Faq[]> = {
+export const FAQ_BASE: Record<PillarId, Faq[]> = {
   brand: [
     f("چه خدماتی در برندینگ و هویت بصری هست؟", "لوگو و هویت بصری، کاتالوگ و مواد چاپی، بسته‌بندی گرافیکی و موشن لوگو.", "What does branding include?", "Logo and visual identity, catalogues and print, packaging graphics and logo motion."),
     f("هدف از هویت بصری چیست؟", "اینکه هر چیزی که مشتری از برند شما می‌بیند با یک زبان بصری یک‌دست دیده شود؛ از نشان تا کاتالوگ و بسته‌بندی.", "What is a visual identity for?", "So everything customers see of your brand shares one visual language, from the mark to catalogues and packaging."),
@@ -90,8 +92,9 @@ export const FAQ: Record<PillarId, Faq[]> = {
     f("قیمت پروژه چگونه اعلام می‌شود؟", "کار پروژه‌ای است؛ قیمت پس از جلسه‌ی اول و بر اساس دامنه‌ی کار اعلام می‌شود.", "How is the price set?", "It is project work; the price is shared after a first call, based on the scope."),
   ],
 };
+export const FAQ: Record<PillarId, Faq[]> = published("faq", FAQ_BASE);
 
-export const FAQ_UI = {
+export const FAQ_UI_BASE = {
   title: { fa: "پرسش‌های متداول", en: "Frequently asked questions" },
   sub: { fa: "پاسخ رایج‌ترین پرسش‌ها؛ با فلش‌ها یا کشیدن، بین پرسش‌ها حرکت کنید.", en: "Answers to the most common questions; use the arrows or swipe to move between them." },
   list: { fa: "نمایش به‌صورت فهرست", en: "Show as a list" },
@@ -103,3 +106,4 @@ export const FAQ_UI = {
   moreText: { fa: "برایمان بنویسید تا پاسخ بدهیم.", en: "Write to us and we will answer." },
   moreButton: { fa: "ارتباط با ما", en: "Contact us" },
 };
+export const FAQ_UI = published("faqUi", FAQ_UI_BASE);
