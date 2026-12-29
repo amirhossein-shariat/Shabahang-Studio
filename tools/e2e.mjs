@@ -162,5 +162,90 @@ const home = await fetch(base + "/fa"); ok(home.status === 200, "home renders");
 ok(!!home.headers.get("content-security-policy"), "CSP header present");
 ok(!!home.headers.get("x-content-type-options"), "nosniff header present");
 
+/* --- Instagram workspaces: who may see and do what --- */
+{
+  const mk = async (role) => {
+    const name = role.slice(0, 2) + "ig" + Math.random().toString(36).slice(2, 8);
+    execFileSync("node", ["--no-warnings", "tools/create-user.ts", "--username", name, "--email", `${name}@example.test`, "--name", role === "client" ? "<img src=x onerror=alert(1)>" : "Exec Test", "--role", role], { env: { ...process.env, PASSWORD: PW }, stdio: "pipe" });
+    await query("DELETE FROM attempts");
+    const c = new Client();
+    const x = await c.req("/api/auth/login", { username: name, password: PW });
+    ok(x.s === 200, `${role} test user logs in`);
+    if (role !== "client") { const s = (await c.req("/api/auth/totp", { action: "setup" })).j.secret; await c.req("/api/auth/totp", { action: "enable", code: code(s) }); }
+    c.id = Number((await query("SELECT id FROM users WHERE username_lower = $1", [name])).rows[0].id);
+    return c;
+  };
+  const boss = new Client();
+  await query("UPDATE users SET totp_last_step = NULL WHERE username_lower = $1", [ceoName]);
+  await query("DELETE FROM attempts");
+  await boss.req("/api/auth/login", { username: ceoName, password: PW, totp: code(secret) });
+  const A = await mk("client"), B = await mk("client"), S1 = await mk("staff"), S2 = await mk("staff");
+
+  let x = await A.req("/api/ig/packages"); ok(x.s === 403, "client cannot open package admin");
+  x = await S1.req("/api/ig/packages", { action: "create", clientId: A.id, plan: "gold", months: 1, startDate: "1405-10-1" }); ok(x.s === 403, "staff cannot create a package");
+  x = await new Client().req("/api/ig"); ok(x.s === 401, "anonymous cannot read workspaces");
+  x = await boss.req("/api/ig/packages", { action: "create", clientId: A.id, plan: "silver", months: 3, startDate: "1405-10-1", staff: [S1.id] }); ok(x.s === 200, "CEO activates package A");
+  x = await boss.req("/api/ig/packages", { action: "create", clientId: A.id, plan: "silver", months: 3, startDate: "1405-10-1" }); ok(x.s === 409, "no second active package per client");
+  x = await boss.req("/api/ig/packages", { action: "create", clientId: B.id, plan: "bronze", months: 1, startDate: "1405-10-1", staff: [S2.id] }); ok(x.s === 200, "CEO activates package B");
+
+  const ws = async (c) => (await c.req("/api/ig")).j.clients;
+  const wa = (await ws(A))[0].id, wb = (await ws(B))[0].id;
+  ok((await ws(A)).length === 1 && (await ws(B)).length === 1, "each client sees only their own");
+  ok((await ws(S1)).map((w) => w.id).join() === wa, "executor sees only assigned clients");
+  ok((await ws(boss)).length >= 2, "CEO sees all");
+  const run = (c, wid, cmd) => c.req("/api/ig", { wid, cmd });
+  x = await run(S1, wb, { a: "igadd", f: { kind: "reel", title: "x", date: "1405-10-5" } }); ok(x.s === 404, "executor cannot touch another client");
+  x = await run(B, wa, { a: "seen", k: "cal" }); ok(x.s === 404, "client cannot touch another client");
+  x = await run(A, wa, { a: "igadd", f: { kind: "reel", title: "x", date: "1405-10-5" } }); ok(x.s === 403, "client cannot create content");
+  x = await run(A, wa, { a: "field", path: "obon", value: false }); ok(x.s === 403, "client cannot edit fields");
+
+  x = await run(S1, wa, { a: "igadd", f: { kind: "reel", title: "<script>t</script>", date: "1405-10-5" } }); ok(x.s === 200 && !!x.j.created, "executor adds content");
+  const item = x.j.created;
+  ok((await ws(A))[0].items.length === 0, "draft is invisible to the client");
+  await run(S1, wa, { a: "field", path: `it:${item}:script`, value: "SCRIPT-1" });
+  x = await run(S1, wa, { a: "field", path: `it:${item}:st`, value: "published" }); ok(x.s === 409, "status cannot be set as a field");
+  x = await run(S1, wa, { a: "field", path: "sg:__proto__:x", value: "1" }); ok(x.s === 409, "odd field path rejected");
+  x = await run(S1, wa, { a: "igtag", id: item, k: "special" }); ok(x.s === 200, "tag added");
+  x = await run(A, wa, { a: "igapprove", id: item }); ok(x.s === 409, "cannot approve a draft");
+  x = await run(S1, wa, { a: "igsendreview", id: item }); ok(x.s === 200 && x.j.ask, "sent for approval");
+  await run(S1, wa, { a: "notify", f: { t: x.j.ask.t, link: x.j.ask.link, sticky: true } });
+  await run(S1, wa, { a: "field", path: `it:${item}:script`, value: "SECRET-UNSENT" });
+  await run(S1, wa, { a: "ignoteadd", id: item, f: { note: "SECRET-NOTE" } });
+  await run(S1, wa, { a: "field", path: "sg:goal", value: "SECRET-STRATEGY" });
+  let raw = JSON.stringify((await A.req("/api/ig")).j);
+  ok(raw.includes("SCRIPT-1") && !raw.includes("SECRET"), "client gets the sent version only: no unsent edits, notes or unsent strategy");
+  ok((await ws(S1))[0].items[0].script === "SECRET-UNSENT", "executor keeps the working text");
+  let mine = (await A.req("/api/ig")).j.notes; ok(mine.some((n) => n.sticky && !n.read), "sticky notification waits for a decision");
+  x = await run(S1, wa, { a: "igready", id: item }); ok(x.s === 409, "tagged content in review cannot become ready");
+  x = await run(A, wa, { a: "igreqsend", id: item, f: { note: "change it" } }); ok(x.s === 200, "client asks for a revision");
+  x = await run(A, wa, { a: "igreqsend", id: item, f: { note: "again" } }); ok(x.s === 409, "no second revision while not in review");
+  ok((await S1.req("/api/ig")).j.notes.some((n) => n.link === `cal|${item}`), "executor is notified");
+  ok((await S2.req("/api/ig")).j.notes.every((n) => n.wid !== wa), "other executor gets nothing");
+  x = await run(S1, wa, { a: "igsendreview", id: item }); ok(x.s === 200, "resent");
+  x = await run(A, wa, { a: "igapprove", id: item }); ok(x.s === 200 && x.j.client.items[0].st === "approved", "client approves the script");
+  x = await run(S1, wa, { a: "igready", id: item }); ok(x.j.client.items[0].st === "approved", "tagged content still needs the final approval");
+  await run(S1, wa, { a: "igsendfinal", id: item }); await run(A, wa, { a: "igapprove", id: item });
+  x = await run(S1, wa, { a: "igready", id: item }); ok(x.j.client.items[0].st === "ready", "ready after final approval");
+  x = await run(S1, wa, { a: "igfladd", id: item, f: { name: "f", url: "javascript:alert(1)" } }); ok(x.j.client.items[0].files.length === 0, "javascript: link refused");
+  x = await run(S1, wa, { a: "igpublish", id: item, f: { url: "javascript:alert(1)" } }); ok(x.j.client.items[0].pub.url === "", "javascript: publish link dropped");
+  await run(S1, wa, { a: "igitemdel", id: item });
+  ok((await ws(A))[0].items.length === 0 && (await ws(S1))[0].items[0].removed === true, "delete is soft");
+  x = await run(S1, wa, { a: "igrestore", id: item }); ok(x.s === 200, "restore works");
+  ok((await query("SELECT count(*)::int n FROM ig_history WHERE workspace_id = $1", [wa])).rows[0].n > 5, "previous versions are kept");
+
+  // strategy round trip
+  x = await run(A, wa, { a: "igsgok", i: 0 }); ok(x.s === 409, "cannot decide on a strategy that was not sent");
+  await run(S1, wa, { a: "igstratsend" });
+  x = await run(A, wa, { a: "igsgno", i: 0, f: {} }); ok(x.j.client.strat.sec[0].st === "review", "rejection needs a reason");
+  x = await run(A, wa, { a: "igsgno", i: 0, f: { fb: "why" } }); ok(x.j.client.strat.sec[0].st === "rejected", "client rejects a section");
+
+  x = await S1.req("/api/ig", { wid: wa, cmd: { a: "igadd" } }, { origin: "https://evil.example" }); ok(x.s === 403, "foreign Origin rejected on commands");
+  x = await boss.req("/api/ig/packages", { action: "end", id: Number(wa) }); ok(x.s === 200, "CEO ends package");
+  ok((await ws(A)).length === 0 && (await ws(S1)).length === 0, "ended package closes access");
+  ok((await A.req("/api/ig")).j.notes.every((n) => n.wid !== wa), "its notifications disappear too");
+  ok((await query("SELECT 1 FROM ig_workspaces WHERE id = $1", [wa])).rowCount === 1, "data kept after ending");
+  ok((await verifyAuditChain()).ok, "audit chain still intact");
+}
+
 console.log(fails ? `\n${fails} FAILED` : "\nALL PASSED");
 process.exit(fails ? 1 : 0);
