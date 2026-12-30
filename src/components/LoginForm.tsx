@@ -120,11 +120,20 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
     });
   }
 
+  /** Choosing a suggested e-mail must not also fill the user ID below it (browsers treat that field as a second login box). */
+  function dropEchoedEmail(e: React.FormEvent<HTMLFormElement>) {
+    const form = e.currentTarget;
+    setTimeout(() => {
+      const mail = form.elements.namedItem("email") as HTMLInputElement | null, id = form.elements.namedItem("handle") as HTMLInputElement | null;
+      if (mail && id && id.value.includes("@") && id.value.toLowerCase() === mail.value.toLowerCase()) id.value = "";
+    });
+  }
+
   function onSignup(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const d = new FormData(e.currentTarget);
     const name = String(d.get("name") ?? "").trim();
-    const id = String(d.get("username") ?? "").trim();
+    const id = String(d.get("handle") ?? "").trim();
     const p = String(d.get("password") ?? "");
     const c = String(d.get("confirm") ?? "");
     const email = String(d.get("email") ?? "").trim();
@@ -298,7 +307,7 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
             </form>
           )}
 
-          <form id="signup-form" hidden={tab !== "signup"} onSubmit={onSignup} noValidate>
+          <form id="signup-form" hidden={tab !== "signup"} onSubmit={onSignup} onInput={dropEchoedEmail} onBlur={dropEchoedEmail} noValidate>
             <label htmlFor="su-name" className="mt-6 block text-sm">{t.signup.name}
               <input id="su-name" name="name" autoComplete="name" placeholder={t.signup.nameHint} className={field} />
             </label>
@@ -309,7 +318,7 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
             )}
             {<input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />}
             <label htmlFor="su-id" className="mt-5 block text-sm">{t.signup.id}
-              <input id="su-id" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder={t.signup.idHint} className={field} />
+              <input id="su-id" name="handle" autoComplete="nickname" autoCapitalize="none" spellCheck={false} placeholder={t.signup.idHint} className={field} />
             </label>
             <label htmlFor="su-password" className="mt-5 block text-sm">{t.signup.password}
               <span className="relative mt-2 block">

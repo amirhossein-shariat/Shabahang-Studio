@@ -20,7 +20,9 @@ export async function sendQueued(id: number) {
   if (!m) return;
   try {
     const from = env().smtp!.from;
-    await t.sendMail({ from: from.includes("<") ? from : { name: "شباهنگ استودیو", address: from }, to: m.to_addr, subject: m.subject, text: m.body, html: mailHtml(m.subject, m.body, env().siteUrl) });
+    // replies go to the mailbox people actually read, not to the no-reply sender
+    const domain = /@([A-Za-z0-9.-]+)/.exec(from)?.[1];
+    await t.sendMail({ from: from.includes("<") ? from : { name: "شباهنگ استودیو", address: from }, ...(domain ? { replyTo: `info@${domain}` } : {}), to: m.to_addr, subject: m.subject, text: m.body, html: mailHtml(m.subject, m.body, env().siteUrl) });
     await query("UPDATE outbox SET status='sent', sent_at=now(), tries=tries+1, last_error=NULL WHERE id=$1", [id]);
   } catch (e) {
     await query("UPDATE outbox SET status='failed', tries=tries+1, last_error=$2 WHERE id=$1", [id, String((e as Error).message).slice(0, 500)]);
