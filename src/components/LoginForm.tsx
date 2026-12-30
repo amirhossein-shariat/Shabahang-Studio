@@ -82,6 +82,7 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
       case "disabled": return E.disabled;
       case "username_taken": return E.taken;
       case "bad_email": return E.badEmail;
+      case "bad_phone": return E.badPhone;
       case "bad_code": return C.badCode;
       case "bad_id": return t.signup.badId;
       case "short": return t.signup.short;
@@ -137,12 +138,13 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
     const p = String(d.get("password") ?? "");
     const c = String(d.get("confirm") ?? "");
     const email = String(d.get("email") ?? "").trim();
-    if (!name || !id || !p || !c || !email) return setMsg("required");
+    const phone = String(d.get("phone") ?? "").trim();
+    if (!name || !id || !p || !c || !email || !phone) return setMsg("required");
     if (!/^[A-Za-z0-9._]{3,32}$/.test(id)) return setMsg("badId");
     if (p.length < 8) return setMsg("short");
     if (p !== c) return setMsg("mismatch");
     setBusy(true); setNote(null);
-    api("/api/auth/register", { name, username: id, email, password: p, lang, hp_x7: String(d.get("hp_x7") ?? "") }).then(({ status, data }) => {
+    api("/api/auth/register", { name, username: id, email, phone, password: p, lang, hp_x7: String(d.get("hp_x7") ?? "") }).then(({ status, data }) => {
       setBusy(false);
       if (data.ok) { creds.current = { username: id, password: p }; (e.target as HTMLFormElement).reset?.(); setPw(""); setCodeNote({ text: C.signupSent, ok: true }); return setStep({ kind: "verify", email }); }
       setNote({ tab: "signup", text: errText(status, data.error) });
@@ -316,6 +318,9 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
                 <input id="su-email" name="email" type="email" dir="ltr" autoComplete="email" placeholder={t.live.emailHint} className={field} />
               </label>
             )}
+            <label htmlFor="su-phone" className="mt-5 block text-sm">{t.signup.phone}
+              <input id="su-phone" name="phone" type="tel" inputMode="tel" dir="ltr" autoComplete="tel" maxLength={20} placeholder="09xx xxx xxxx" className={field} />
+            </label>
             <input name="hp_x7" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
             <label htmlFor="su-id" className="mt-5 block text-sm">{t.signup.id}
               <input id="su-id" name="handle" autoComplete="nickname" autoCapitalize="none" spellCheck={false} placeholder={t.signup.idHint} className={field} />

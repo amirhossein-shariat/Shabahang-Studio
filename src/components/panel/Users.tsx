@@ -6,7 +6,7 @@ import { Icon, btn, btnGold, card, call, faWhen, input } from "@/components/pane
 
 type Role = "client" | "staff" | "admin" | "ceo";
 type Status = "pending" | "active" | "disabled";
-type UserRow = { id: number; username: string; email: string; name: string; role: Role; status: Status; emailVerified: boolean; lastLoginAt: string | null; deleted: boolean };
+type UserRow = { id: number; username: string; email: string; name: string; role: Role; status: Status; emailVerified: boolean; phone: string | null; lastLoginAt: string | null; deleted: boolean };
 type Panel = "disable" | "temp" | "delete" | null;
 type Snack = { ok: boolean; text: string; undo?: () => void };
 type Run = (u: UserRow, action: string, extra?: Record<string, unknown>) => Promise<{ ok: boolean; temporaryPassword?: string }>;
@@ -129,6 +129,7 @@ function UserCard({ u, me, run }: { u: UserRow; me: { id: number; role: Role }; 
             <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
               <span dir="ltr" className="break-all">{u.email}</span>
               {!u.emailVerified && <span className="text-[11px] text-amber">تأیید نشده</span>}
+              {u.phone && <span dir="ltr" className="select-all text-text">{u.phone}</span>}
             </p>
           </div>
         </div>

@@ -60,13 +60,14 @@ ok(r.s === 401 && r.j.error === "invalid_totp", "TOTP code reuse (replay) reject
 // --- client signup -> verify -> pending -> approve -> login
 const cu = "cl" + sfx, cmail = `${cu}@example.test`;
 const cli = new Client();
-r = await cli.req("/api/auth/register", { name: "Client Test", username: cu, email: cmail, password: "123456789" });
+r = await cli.req("/api/auth/register", { phone: "0912 000 0000", name: "Client Test", username: cu, email: cmail, password: "123456789" });
 ok(r.s === 400, "weak password rejected");
-r = await cli.req("/api/auth/register", { name: "Client Test", username: "admin", email: "x@example.test", password: PW });
+r = await cli.req("/api/auth/register", { name: "Client Test", username: cu, email: cmail, password: PW, phone: "12345" }); ok(r.s === 400 && r.j.error === "bad_phone", "a broken mobile number is refused");
+r = await cli.req("/api/auth/register", { phone: "0912 000 0000", name: "Client Test", username: "admin", email: "x@example.test", password: PW });
 ok(r.s === 400, "reserved username rejected");
-r = await cli.req("/api/auth/register", { name: "Client Test", username: cu, email: cmail, password: PW, role: "ceo" });
+r = await cli.req("/api/auth/register", { phone: "0912 000 0000", name: "Client Test", username: cu, email: cmail, password: PW, role: "ceo" });
 ok(r.s === 200, "signup ok (role field ignored)");
-r = await cli.req("/api/auth/register", { name: "Dup", username: cu + "x", email: cmail, password: PW, lang: "en" });
+r = await cli.req("/api/auth/register", { phone: "0912 000 0000", name: "Dup", username: cu + "x", email: cmail, password: PW, lang: "en" });
 ok(r.s === 200 && r.j.ok, "duplicate e-mail not revealed");
 ok((await query("SELECT subject FROM outbox WHERE to_addr = $1 ORDER BY id DESC LIMIT 1", [cmail])).rows[0].subject.includes("already"), "owner of a duplicate address is told by e-mail") ;
 r = await cli.req("/api/auth/login", { username: cu, password: PW });

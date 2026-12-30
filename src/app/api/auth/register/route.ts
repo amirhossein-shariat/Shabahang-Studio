@@ -1,6 +1,7 @@
 import { query } from "@/server/db";
 import { hashPassword } from "@/server/crypto";
 import { record, overLimit, validUsername, passwordProblem } from "@/server/auth";
+import { cleanPhone } from "@/server/phone";
 import { asLang, mailAlreadyRegistered, mailVerification } from "@/server/accounts";
 import { audit } from "@/server/audit";
 import { clientIp, fail, guardMutation, isEmail, json, readJson, str, safe } from "@/server/http";
@@ -20,9 +21,10 @@ async function postHandler(req: Request) {
     return json({ ok: true });
   }
   const name = str(b.name, 100), username = str(b.username, 32), email = str(b.email, 254)?.toLowerCase(), password = typeof b.password === "string" ? b.password : "";
-  if (!name || !username || !email || !password) return fail(400, "required");
+  if (!name || !username || !email || !password || !str(b.phone, 30)) return fail(400, "required");
   if (!validUsername(username)) return fail(400, "bad_id");
   if (!isEmail(email)) return fail(400, "bad_email");
+  const phone = cleanPhone(b.phone); if (!phone) return fail(400, "bad_phone");
   const pp = passwordProblem(password, username); if (pp) return fail(400, pp);
   await record("signup", username.toLowerCase(), ip, true);
 
@@ -40,7 +42,7 @@ async function postHandler(req: Request) {
 
   try {
     const hash = await hashPassword(password);
-    const r = await query<{ id: string }>("INSERT INTO users (username, username_lower, email, email_lower, display_name, password_hash) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id", [username, username.toLowerCase(), email, email, name, hash]);
+    const r = await query<{ id: string }>("INSERT INTO users (username, username_lower, email, email_lower, display_name, password_hash, phone) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id", [username, username.toLowerCase(), email, email, name, hash, phone]);
     const id = Number(r.rows[0].id);
     await audit({ actorId: id, action: "signup", target: `user:${id}`, ip });
     await mailVerification(id, email, name, asLang(b.lang));
