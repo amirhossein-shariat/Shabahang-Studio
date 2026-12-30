@@ -37,6 +37,8 @@ export function organizationLd() {
     description: `${SITE_TAGLINE.fa}: برندینگ و هویت بصری، طراحی سایت و اپلیکیشن، شبکه‌های اجتماعی و محتوا.`,
     url: SITE_URL,
     logo: { "@type": "ImageObject", url: abs("/logo.png"), width: 512, height: 512 },
+    areaServed: { "@type": "Country", name: "Iran" },
+    knowsAbout: ["طراحی سایت", "طراحی لوگو", "هویت بصری", "مدیریت پیج اینستاگرام", "تولید محتوا", "ساخت ریلز", "طراحی اپلیکیشن"],
     image: abs("/logo.png"),
     email: EMAIL,
     telephone: PHONE.intl,
@@ -47,7 +49,7 @@ export function organizationLd() {
   };
 }
 export function websiteLd(lang: Lang) {
-  return { "@context": "https://schema.org", "@type": "WebSite", "@id": SITE_ID, url: SITE_URL, name: SITE_NAME[lang], inLanguage: lang === "fa" ? "fa-IR" : "en", publisher: { "@id": ORG_ID } };
+  return { "@context": "https://schema.org", "@type": "WebSite", "@id": SITE_ID, url: SITE_URL, name: SITE_NAME[lang], alternateName: [SITE_NAME[lang === "fa" ? "en" : "fa"], "Shabahang Studio", "شباهنگ"].filter((x, i, a) => x !== SITE_NAME[lang] && a.indexOf(x) === i), inLanguage: lang === "fa" ? "fa-IR" : "en", publisher: { "@id": ORG_ID } };
 }
 export function breadcrumbLd(lang: Lang, items: { name: string; page: string }[]) {
   return { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.name, item: abs(langPath(lang, x.page)) })) };

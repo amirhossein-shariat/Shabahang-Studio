@@ -3,8 +3,8 @@ import type { Dict } from "./index";
 
 const en: Dict = {
   meta: {
-    title: "Shabahang Studio | Design, Motion & Digital",
-    description: "Shabahang Studio is a design and digital studio: branding and visual identity, website and app development, and social media content with Instagram packages.",
+    title: "Shabahang Studio | Web Design, Logos & Instagram",
+    description: "Shabahang Studio designs websites and apps, logos and visual identity, and runs Instagram pages with monthly packages priced openly on the site.",
   },
   nav: { work: "Work", services: "Services", studio: "Studio", contact: "Contact", talk: "Get in touch", login: "Sign in", panel: "My panel" },
   hero: {

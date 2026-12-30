@@ -12,7 +12,7 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://shabahangs
 export const SITE_NAME = { fa: "شباهنگ استودیو", en: "Shabahang Studio" } as const;
 export const SITE_TAGLINE = { fa: "استودیوی طراحی و دیجیتال", en: "Design and digital studio" } as const;
 /** Bump this date whenever page content changes: it is the honest `lastmod` of the sitemap. */
-const CONTENT_UPDATED_BASE = "2026-12-29";
+const CONTENT_UPDATED_BASE = "2026-12-30";
 export const CONTENT_UPDATED = RELEASE_DATE > CONTENT_UPDATED_BASE ? RELEASE_DATE : CONTENT_UPDATED_BASE;
 /** Last day the published prices are valid (end of 1405 in the Solar Hijri calendar). */
 export const PRICES_VALID_UNTIL = "2027-03-20";

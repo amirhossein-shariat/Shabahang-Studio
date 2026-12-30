@@ -78,7 +78,7 @@ export default function Hero({ t, lang }: { t: Dict["hero"]; lang: string }) {
           {t.eyebrow}
         </p>
         <div className="title-in">
-          <h1 className="gold-text text-[clamp(4rem,17vw,10.5rem)] font-black leading-[1.05]">{t.title}</h1>
+          <h1 className="gold-text text-[clamp(4rem,17vw,10.5rem)] font-black leading-[1.05]">{t.title}<span className="sr-only">{lang === "fa" ? " استودیو" : " Studio"}</span></h1>
         </div>
         <p dir="ltr" className="hero-rise font-latin text-[clamp(0.9rem,2.4vw,1.5rem)] font-light tracking-[0.7em] text-gold-light" style={d(0.9)}>
           {t.sub}
