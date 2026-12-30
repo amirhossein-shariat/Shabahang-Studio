@@ -13,13 +13,13 @@ function Nav({ items, current, pick, entry }: { items: NavItem[]; current: strin
     const el = box.current?.querySelector<HTMLElement>("[aria-current=page]"), p = pill.current;
     if (!p) return;
     if (!el) { p.style.opacity = "0"; return; }
-    p.style.opacity = "1"; p.style.top = `${el.offsetTop}px`; p.style.height = `${el.offsetHeight}px`;
+    p.style.opacity = "1"; p.style.transform = `translateY(${el.offsetTop}px)`; p.style.height = `${el.offsetHeight}px`;
   });
   useEffect(() => { if (entry) box.current?.querySelector<HTMLElement>("[aria-current=page]")?.focus({ preventScroll: true }); }, [entry]);
   return (
     <nav aria-label="پنل" className="mt-4 flex-1 overflow-y-auto">
       <div className="relative">
-        <i ref={pill} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-11 rounded-xl border border-gold/50 bg-gradient-to-l from-gold/25 to-gold/5 opacity-0 shadow-[0_0_22px_-8px_rgba(232,198,130,.7)] transition-[top,height,opacity] duration-[450ms] ease-[cubic-bezier(.34,1.3,.64,1)]"><b className="absolute inset-y-2.5 start-0 w-1 rounded-full bg-gold" /></i>
+        <i ref={pill} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-11 rounded-xl border border-gold/50 bg-gradient-to-l from-gold/25 to-gold/5 opacity-0 shadow-[0_0_22px_-8px_rgba(232,198,130,.7)] transition-[transform,height,opacity] duration-500 ease-[cubic-bezier(.32,.72,0,1)]"><b className="absolute inset-y-2.5 start-0 w-1 rounded-full bg-gold" /></i>
         <div ref={box} data-slot="items" className="relative space-y-1">
           {items.map((i) => i.heading ? <p key={i.key} data-v={i.key === "h" ? "projects-h" : undefined} className="px-4 pb-1 pt-4 text-[11px] font-black text-muted">{i.heading}</p> : (
             <button key={i.key} type="button" data-v={i.key.startsWith("p:") ? "projects" : i.key} aria-current={current === i.key ? "page" : undefined} onClick={() => pick(i.key)} className={"flex w-full items-center gap-3 rounded-xl px-4 py-3 text-start text-sm font-bold " + (current === i.key ? "text-gold-light" : "text-muted hover:text-gold")}>
@@ -34,7 +34,7 @@ function Nav({ items, current, pick, entry }: { items: NavItem[]; current: strin
 
 export default function Shell({ items, current, pick, name, roleLabel, siteHref, onLogout, status, tour, setTour, children }: { items: NavItem[]; current: string; pick: (k: string) => void; name: string; roleLabel: string; siteHref: string; onLogout: () => void; status: string; tour: TourState; setTour: (s: TourState) => void; children: React.ReactNode }) {
   const [menu, setMenu] = useState<"" | "in" | "out">("");
-  const close = () => { setMenu((m) => (m ? "out" : "")); setTimeout(() => setMenu((m) => (m === "out" ? "" : m)), 220); };
+  const close = () => { setMenu((m) => (m ? "out" : "")); setTimeout(() => setMenu((m) => (m === "out" ? "" : m)), 340); };
   useEffect(() => {
     if (!menu) return;
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
@@ -42,7 +42,7 @@ export default function Shell({ items, current, pick, name, roleLabel, siteHref,
     document.body.style.overflow = "hidden";
     return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = ""; };
   }, [menu]);
-  const go = (k: string) => { pick(k); close(); window.scrollTo(0, 0); };
+  const go = (k: string) => { pick(k); window.scrollTo(0, 0); if (menu) setTimeout(close, 380); };
   // the guide points at the menu, so on a phone the drawer opens with it and closes after it
   const startTour = (s: TourState) => {
     const phone = window.matchMedia("(max-width: 767px)").matches;
@@ -70,23 +70,23 @@ export default function Shell({ items, current, pick, name, roleLabel, siteHref,
     </div>
   );
   return (
-    <div data-panel-root className="mx-auto flex min-h-svh w-full max-w-7xl flex-col gap-6 px-4 pb-16 md:flex-row md:items-start md:px-8 md:pt-4">
+    <div data-panel-root className="mx-auto flex min-h-svh w-full max-w-7xl flex-col gap-6 px-4 pb-16 md:flex-row md:items-start md:px-8 md:pb-4 md:pt-4">
       <div className="sticky top-0 z-40 -mx-4 flex items-center justify-between border-b border-white/10 bg-midnight/70 px-4 py-3 backdrop-blur-md md:hidden">
+        <button type="button" onClick={() => setMenu("in")} aria-label="منو" aria-expanded={menu === "in"} className="flex h-10 items-center gap-2 rounded-full border border-white/15 px-3"><Icon k="menu" /><Badge n={total} /></button>
         <p className="font-black text-gold">شباهنگ <span className="text-xs font-normal text-muted">{roleLabel}</span></p>
-        <button type="button" onClick={() => setMenu("in")} aria-label="منو" aria-expanded={menu === "in"} className="flex h-10 items-center gap-2 rounded-full border border-white/15 px-3"><Badge n={total} /><Icon k="menu" /></button>
       </div>
       <aside className="hidden shrink-0 md:sticky md:top-4 md:block md:h-[calc(100svh-2rem)] md:w-64">
         <div className={card + " flex h-full flex-col !p-4"}>{brand(false)}<Nav items={items} current={current} pick={go} entry={false} />{foot}</div>
       </aside>
       {menu && (
         <div className="md:hidden">
-          <div onClick={close} className={"pn-backdrop fixed inset-0 z-[61] bg-black/45 backdrop-blur-sm " + (menu === "in" ? "pn-in" : "pn-out")} />
+          <div onClick={close} className={"pn-backdrop fixed inset-0 z-[61] bg-black/60 " + (menu === "in" ? "pn-in" : "pn-out")} />
           <aside className={"pn-drawer fixed inset-y-0 start-0 z-[62] w-72 max-w-[85vw] p-3 " + (menu === "in" ? "pn-in" : "pn-out")}>
-            <div className={card + " flex h-full flex-col !bg-[#0b0e27]/95 !p-4"}>{brand(true)}<Nav items={items} current={current} pick={go} entry />{foot}</div>
+            <div className={card + " flex h-full flex-col !bg-[#0b0e27] !p-4 !backdrop-blur-none"}>{brand(true)}<Nav items={items} current={current} pick={go} entry />{foot}</div>
           </aside>
         </div>
       )}
-      <main className="min-w-0 flex-1">
+      <main className="min-w-0 flex-1 md:pb-12">
         <p role="status" aria-live="polite" className="h-5 text-xs text-muted">{status}</p>
         {children}
       </main>

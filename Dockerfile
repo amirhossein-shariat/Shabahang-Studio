@@ -10,7 +10,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # The public address is baked into canonical links, sitemap and structured data at build time
 ARG NEXT_PUBLIC_SITE_URL
-ENV NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
+ENV NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL BUILD_CPUS=1 NODE_OPTIONS=--max-old-space-size=1024
 # Build needs no secrets: the DB is only touched at request time.
 RUN DATABASE_URL=postgres://build:build@localhost/build APP_SECRET=build-time-placeholder-not-used-at-runtime-0000 npm run build
 

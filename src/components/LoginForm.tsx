@@ -22,13 +22,13 @@ type Msg = "" | "required" | "badId" | "short" | "mismatch" | "notReady" | "inva
 const CODE = {
   fa: {
     remember: "این دستگاه را ۳۰ روز به خاطر بسپار", code: "کد ۶ رقمی", verifyTitle: "کد تأیید ایمیل", resetTitle: "بازیابی رمز", newPw: "رمز جدید", newPw2: "تکرار رمز جدید",
-    verifyBtn: "تأیید", resetBtn: "ثبت رمز جدید", resend: "ارسال دوباره کد", resent: "اگر حسابی با این ایمیل ثبت شده باشد، کد تازه‌ای برایش ارسال می‌شود.", back: "بازگشت",
+    verifyBtn: "تأیید", idNotEmail: "برای ورود، شناسه کاربری خود را وارد کنید، نه ایمیل.", resetBtn: "ثبت رمز جدید", resend: "ارسال دوباره کد", resent: "اگر حسابی با این ایمیل ثبت شده باشد، کد تازه‌ای برایش ارسال می‌شود.", back: "بازگشت",
     signupSent: "کد تأیید به ایمیل شما ارسال شد و تا ۱۵ دقیقه معتبر است. اگر آن را در صندوق ورودی نمی‌بینید، پوشه اسپم (Spam) را هم بررسی کنید.", resetSent: "اگر این ایمیل در سایت ثبت شده باشد، کد بازیابی برایش ارسال می‌شود و تا ۱۵ دقیقه معتبر است. اگر آن را در صندوق ورودی نمی‌بینید، پوشه اسپم (Spam) را هم بررسی کنید.",
     badCode: "کد درست نیست یا منقضی شده است.", verifyOk: "ایمیل تأیید شد. حالا با شناسه و رمزتان وارد شوید.", resetOk: "رمز عوض شد. با رمز جدید وارد شوید.",
   },
   en: {
     remember: "Remember this device for 30 days", code: "6-digit code", verifyTitle: "Email confirmation code", resetTitle: "Reset password", newPw: "New password", newPw2: "Repeat new password",
-    verifyBtn: "Confirm", resetBtn: "Save new password", resend: "Send the code again", resent: "If an account uses this email, we will send it a new code.", back: "Back",
+    verifyBtn: "Confirm", idNotEmail: "Sign in with your user ID, not your email.", resetBtn: "Save new password", resend: "Send the code again", resent: "If an account uses this email, we will send it a new code.", back: "Back",
     signupSent: "We sent a confirmation code to your email. It is valid for 15 minutes. If you cannot find it in your inbox, please check your spam folder.", resetSent: "If this email is registered, we will send it a reset code, valid for 15 minutes. If you cannot find it in your inbox, please check your spam folder.",
     badCode: "The code is wrong or has expired.", verifyOk: "Email confirmed. You can now sign in with your ID and password.", resetOk: "Password changed. Sign in with the new one.",
   },
@@ -96,13 +96,14 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
   function onLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const d = new FormData(e.currentTarget);
-    const id = String(d.get("username") ?? "").trim();
+    const id = String(d.get("handle") ?? "").trim();
     const pw = String(d.get("password") ?? "");
     if (!id || !pw) return setMsg("required");
+    if (id.includes("@")) return setNote({ tab: "login", text: C.idNotEmail });
     setBusy(true); setNote(null);
     api("/api/auth/login", { username: id, password: pw, totp: String(d.get("totp") ?? ""), remember: d.get("remember") === "on" }).then(({ status, data }) => {
       setBusy(false);
-      if (data.ok) return router.push(`/${lang}/panel`);
+      if (data.ok) { offerToSave(id, pw); return router.push(`/${lang}/panel`); }
       if (data.error === "totp_required") { setNeedTotp(true); return; }
       if (data.error === "email_not_verified") { creds.current = { username: id, password: pw }; setCodeNote(null); setStep({ kind: "verify", email: "" }); }
       setNote({ tab: "login", text: errText(status, data.error) });
@@ -121,12 +122,27 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
     });
   }
 
+  /** Asks Chrome, Edge and Android to show "Save password?" for the ID that just signed in. Other browsers decide by themselves
+   *  from the form fields; the site never stores the password. */
+  function offerToSave(id: string, password: string) {
+    const Cred = (window as unknown as { PasswordCredential?: new (d: { id: string; password: string }) => Credential }).PasswordCredential;
+    if (Cred) void navigator.credentials.store(new Cred({ id, password })).catch(() => {});
+  }
+
+  /** An address that the browser or keyboard put here (not typed letter by letter) is taken out again: sign-in is by user ID. */
+  function dropFilledEmail(e: React.FormEvent<HTMLInputElement>) {
+    const kind = (e.nativeEvent as InputEvent).inputType;
+    if ((!kind || kind === "insertReplacementText") && e.currentTarget.value.includes("@")) e.currentTarget.value = "";
+  }
+
   /** Choosing a suggested e-mail must not also fill the user ID below it (browsers treat that field as a second login box). */
   function dropEchoedEmail(e: React.FormEvent<HTMLFormElement>) {
     const form = e.currentTarget;
     setTimeout(() => {
       const mail = form.elements.namedItem("email") as HTMLInputElement | null, id = form.elements.namedItem("handle") as HTMLInputElement | null;
       if (mail && id && id.value.includes("@") && id.value.toLowerCase() === mail.value.toLowerCase()) id.value = "";
+      const saved = form.elements.namedItem("username") as HTMLInputElement | null;
+      if (saved && id) saved.value = id.value;
     });
   }
 
@@ -169,7 +185,11 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
       const c = step.kind === "verify" ? creds.current : null;
       creds.current = null;
       if (!c) return finish();
-      api("/api/auth/login", c).then((r) => (r.data.ok ? router.push(`/${lang}/panel`) : finish()));
+      api("/api/auth/login", c).then((r) => {
+        if (!r.data.ok) return finish();
+        offerToSave(c.username, c.password);
+        router.push(`/${lang}/panel`);
+      });
     });
   }
 
@@ -229,7 +249,7 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
           </div>
 
           {step && (
-            <form onSubmit={onCode} noValidate>
+            <form method="post" onSubmit={onCode} noValidate>
               <h2 className="mt-7 text-center text-lg font-black">{step.kind === "verify" ? C.verifyTitle : C.resetTitle}</h2>
               {step.email ? <p dir="ltr" className="mt-2 text-center text-sm text-muted">{step.email}</p> : (
                 <label htmlFor="code-email" className="mt-5 block text-sm">{t.live.email}
@@ -271,9 +291,9 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
             ))}
           </div>
 
-          <form id="login-form" hidden={tab !== "login"} onSubmit={onLogin} noValidate>
-            <label htmlFor="username" className="mt-6 block text-sm">{t.login.id}
-              <input id="username" name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder={t.login.idHint} className={field} />
+          <form method="post" id="login-form" hidden={tab !== "login"} onSubmit={onLogin} noValidate>
+            <label htmlFor="login-id" className="mt-6 block text-sm">{t.login.id}
+              <input id="login-id" name="handle" onInput={dropFilledEmail} autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder={t.login.idHint} className={field} />
             </label>
             <label htmlFor="password" className="mt-5 block text-sm">{t.login.password}
               <span className="relative mt-2 block">
@@ -301,7 +321,7 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
           </form>
 
           {tab === "login" && help && (
-            <form onSubmit={onForgot} className="mt-4 rounded-xl border border-white/10 bg-black/20 p-4">
+            <form method="post" onSubmit={onForgot} className="mt-4 rounded-xl border border-white/10 bg-black/20 p-4">
               <label htmlFor="fg-email" className="block text-sm">{t.live.forgotEmail}
                 <input id="fg-email" name="email" type="email" dir="ltr" autoComplete="email" className={field} />
               </label>
@@ -309,7 +329,7 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
             </form>
           )}
 
-          <form id="signup-form" hidden={tab !== "signup"} onSubmit={onSignup} onInput={dropEchoedEmail} onBlur={dropEchoedEmail} noValidate>
+          <form method="post" id="signup-form" hidden={tab !== "signup"} onSubmit={onSignup} onInput={dropEchoedEmail} onBlur={dropEchoedEmail} noValidate>
             <label htmlFor="su-name" className="mt-6 block text-sm">{t.signup.name}
               <input id="su-name" name="name" autoComplete="name" placeholder={t.signup.nameHint} className={field} />
             </label>
@@ -325,6 +345,8 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
             <label htmlFor="su-id" className="mt-5 block text-sm">{t.signup.id}
               <input id="su-id" name="handle" autoComplete="nickname" autoCapitalize="none" spellCheck={false} placeholder={t.signup.idHint} className={field} />
             </label>
+            {/* read-only copy of the ID: the password manager saves this as the user name; autofill never writes into it */}
+            <input name="username" autoComplete="username" readOnly tabIndex={-1} aria-hidden="true" className="absolute -left-[9999px] h-px w-px opacity-0" />
             <label htmlFor="su-password" className="mt-5 block text-sm">{t.signup.password}
               <span className="relative mt-2 block">
                 <input id="su-password" name="password" type={show ? "text" : "password"} autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} className={field.replace("mt-2 ", "") + " pe-12"} />

@@ -12,6 +12,11 @@ git fetch -q origin "$branch"
 target="$(git rev-parse FETCH_HEAD)"
 [ "$(cat "$state" 2>/dev/null || true)" = "$target" ] && exit 0
 key="$target"
+# Notes and documents alone change nothing on the site: take them without a rebuild
+last="$(cat "$state" 2>/dev/null || true)"
+if [ -n "$last" ] && git diff --quiet "$last" "$target" -- . ':!docs' ':!*.md' 2>/dev/null; then
+  git merge -q --ff-only "$target"; echo "$target" > "$state"; echo "documents only, no rebuild"; exit 0
+fi
 # Give up after 3 failed attempts (network hiccups get retried, broken code does not loop forever)
 [ "$(grep -c "$key" "$failed" 2>/dev/null || true)" -ge 3 ] 2>/dev/null && exit 0
 trap 'echo "$key" >> "$failed"; echo "deploy of $key FAILED" >&2' ERR

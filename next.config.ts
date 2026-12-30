@@ -18,6 +18,8 @@ const SECURITY = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // the server builds while it is serving the site: one worker there, so the running site keeps CPU and memory
+  ...(process.env.BUILD_CPUS ? { experimental: { cpus: Number(process.env.BUILD_CPUS) } } : {}),
   serverExternalPackages: ["pg", "nodemailer"],
   poweredByHeader: false,
   compress: false, // Caddy compresses (zstd/gzip) in front of the app
