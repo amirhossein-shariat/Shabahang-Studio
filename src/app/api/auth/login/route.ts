@@ -1,7 +1,7 @@
 import { query } from "@/server/db";
 import { burnPasswordTime, checkTotp, unseal, verifyPassword } from "@/server/crypto";
 import { clientIp, fail, guardMutation, json, readJson, safe } from "@/server/http";
-import { cookieHeader, createSession, isTrustedDevice, loginLocked, record, trustDevice, type Role } from "@/server/auth";
+import { cookieHeader, createSession, isTrustedDevice, limitedAccount, loginLocked, record, trustDevice, type Role } from "@/server/auth";
 import { audit } from "@/server/audit";
 import { latinDigits } from "@/server/codes";
 
@@ -30,7 +30,7 @@ async function postHandler(req: Request) {
     return fail(401, "invalid");
   }
   if (u.status === "disabled") return fail(403, "disabled");
-  if (u.status === "pending") return fail(403, u.email_verified_at ? "pending_approval" : "email_not_verified");
+  if (u.status === "pending" && !limitedAccount(u.status, u.role, u.email_verified_at)) return fail(403, u.email_verified_at ? "pending_approval" : "email_not_verified");
 
   let trustCookie = "";
   if (u.totp_enabled_at && u.totp_secret_enc && !(await isTrustedDevice(req, uid, u.password_hash, u.totp_secret_enc))) {

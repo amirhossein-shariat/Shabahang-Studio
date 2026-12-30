@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 /** Two-factor with an authenticator app (never SMS). {action:"setup"} -> secret; {action:"enable",code}; {action:"disable",code,password} (not allowed for staff/admin/ceo). */
 async function postHandler(req: Request) {
   const bad = guardMutation(req); if (bad) return bad;
-  const u = await requireUser(req, { allowTotpSetup: true, allowPasswordChange: false }); if (u instanceof Response) return u;
+  const u = await requireUser(req, { allowTotpSetup: true, allowPasswordChange: false, allowPending: true }); if (u instanceof Response) return u;
   const ip = clientIp(req);
   if (await overLimit("totp", ip, 20, 900)) return fail(429, "too_many_requests");
   const b = await readJson(req); if (!b) return fail(400, "bad_request");

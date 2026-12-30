@@ -77,7 +77,12 @@ ok(r.s === 400 && r.j.error === "bad_code", "wrong e-mail code rejected");
 r = await cli.req("/api/auth/verify-email", { email: cmail, code: vc });
 ok(r.s === 200, "e-mail verified with code");
 r = await cli.req("/api/auth/login", { username: cu, password: PW });
-ok(r.s === 403 && r.j.error === "pending_approval", "login blocked until admin approves");
+ok(r.s === 200, "confirmed customer signs in before approval (limited)");
+r = await cli.req("/api/auth/me"); ok(r.j.user?.status === "pending", "me -> pending");
+for (const p of ["/api/projects", "/api/messages", "/api/ig", "/api/finance", "/api/admin/users"]) { r = await cli.req(p); ok(r.s === 403 && ["pending_approval", "forbidden"].includes(r.j.error), `pending customer refused on ${p}`); }
+for (const p of ["/api/projects", "/api/messages", "/api/ig", "/api/finance"]) { r = await cli.req(p, {}); ok(r.s === 403, `pending customer cannot write ${p}`); }
+{ const up = await fetch(base + "/api/files", { method: "POST", headers: { cookie: Object.entries(cli.jar).map(([k, v]) => `${k}=${v}`).join("; "), origin: base, "content-type": "application/octet-stream", "x-file-kind": "attach", "x-file-name": "a.png" }, body: new Uint8Array([137, 80, 78, 71]) }); ok(up.status === 403, "pending customer cannot upload"); }
+r = await cli.req("/api/files/1"); ok(r.s === 403, "pending customer cannot download");
 r = await cli.req("/api/auth/verify-email", { token: "nonsense" });
 ok(r.s === 400, "bad verify token rejected");
 const list = await ceo.req("/api/admin/users?status=pending&q=" + cu);

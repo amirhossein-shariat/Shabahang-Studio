@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import ServiceIcon from "./ServiceIcon";
 import { LogoMark } from "./Logo";
@@ -24,13 +24,13 @@ const CODE = {
     remember: "این دستگاه را ۳۰ روز به خاطر بسپار", code: "کد ۶ رقمی", verifyTitle: "کد تأیید ایمیل", resetTitle: "بازیابی رمز", newPw: "رمز جدید", newPw2: "تکرار رمز جدید",
     verifyBtn: "تأیید", resetBtn: "ثبت رمز جدید", resend: "ارسال دوباره‌ی کد", resent: "اگر حسابی با این ایمیل باشد، کد تازه فرستاده شد.", back: "بازگشت",
     signupSent: "کد تأیید به ایمیل شما فرستاده شد (۱۵ دقیقه اعتبار دارد). پوشه‌ی اسپم را هم ببینید.", resetSent: "اگر این ایمیل ثبت شده باشد، کد برایش فرستاده شد (۱۵ دقیقه اعتبار دارد).",
-    badCode: "کد درست نیست یا منقضی شده است.", verifyOk: "ایمیل تأیید شد. حساب برای فعال‌سازی به تیم شباهنگ رسید.", resetOk: "رمز عوض شد. با رمز جدید وارد شوید.",
+    badCode: "کد درست نیست یا منقضی شده است.", verifyOk: "ایمیل تأیید شد. حالا با شناسه و رمزتان وارد شوید.", resetOk: "رمز عوض شد. با رمز جدید وارد شوید.",
   },
   en: {
     remember: "Remember this device for 30 days", code: "6-digit code", verifyTitle: "Email confirmation code", resetTitle: "Reset password", newPw: "New password", newPw2: "Repeat new password",
     verifyBtn: "Confirm", resetBtn: "Save new password", resend: "Send the code again", resent: "If an account uses this email, a new code was sent.", back: "Back",
     signupSent: "A confirmation code was sent to your email (valid for 15 minutes). Check the spam folder too.", resetSent: "If this email is registered, a code was sent to it (valid for 15 minutes).",
-    badCode: "The code is wrong or has expired.", verifyOk: "Email confirmed. The account is now with the Shabahang team for activation.", resetOk: "Password changed. Sign in with the new one.",
+    badCode: "The code is wrong or has expired.", verifyOk: "Email confirmed. You can now sign in with your ID and password.", resetOk: "Password changed. Sign in with the new one.",
   },
 } as const;
 
@@ -45,6 +45,8 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
   const [note, setNote] = useState<{ tab: "login" | "signup"; text: string; ok?: boolean } | null>(null);
   const [needTotp, setNeedTotp] = useState(false);
   const [busy, setBusy] = useState(false);
+  /** What was just typed, kept in memory only, so a new customer lands in the panel right after confirming the e-mail. */
+  const creds = useRef<{ username: string; password: string } | null>(null);
   /** Second step after sign-up ("verify") or "forgot password" ("reset"): type the e-mailed code. */
   const [step, setStep] = useState<{ kind: "verify" | "reset"; email: string } | null>(null);
   const [codeNote, setCodeNote] = useState<{ text: string; ok?: boolean } | null>(null);
@@ -101,7 +103,7 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
       setBusy(false);
       if (data.ok) return router.push(`/${lang}/panel`);
       if (data.error === "totp_required") { setNeedTotp(true); return; }
-      if (data.error === "email_not_verified") { setCodeNote(null); setStep({ kind: "verify", email: "" }); }
+      if (data.error === "email_not_verified") { creds.current = { username: id, password: pw }; setCodeNote(null); setStep({ kind: "verify", email: "" }); }
       setNote({ tab: "login", text: errText(status, data.error) });
     });
   }
@@ -133,7 +135,7 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
     setBusy(true); setNote(null);
     api("/api/auth/register", { name, username: id, email, password: p, lang, website: String(d.get("website") ?? "") }).then(({ status, data }) => {
       setBusy(false);
-      if (data.ok) { (e.target as HTMLFormElement).reset?.(); setPw(""); setCodeNote({ text: C.signupSent, ok: true }); return setStep({ kind: "verify", email }); }
+      if (data.ok) { creds.current = { username: id, password: p }; (e.target as HTMLFormElement).reset?.(); setPw(""); setCodeNote({ text: C.signupSent, ok: true }); return setStep({ kind: "verify", email }); }
       setNote({ tab: "signup", text: errText(status, data.error) });
     });
   }
@@ -151,9 +153,12 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
     setBusy(true); setCodeNote(null);
     const done = step.kind === "verify" ? C.verifyOk : C.resetOk;
     api(step.kind === "verify" ? "/api/auth/verify-email" : "/api/auth/reset", step.kind === "verify" ? { email, code } : { email, code, password: p1 }).then(({ status, data }) => {
-      setBusy(false);
-      if (!data.ok) return setCodeNote({ text: errText(status, data.error) });
-      setStep(null); setTab("login"); setMsg(""); setNote({ tab: "login", text: done, ok: true });
+      if (!data.ok) { setBusy(false); return setCodeNote({ text: errText(status, data.error) }); }
+      const finish = () => { setBusy(false); setStep(null); setTab("login"); setMsg(""); setNote({ tab: "login", text: done, ok: true }); };
+      const c = step.kind === "verify" ? creds.current : null;
+      creds.current = null;
+      if (!c) return finish();
+      api("/api/auth/login", c).then((r) => (r.data.ok ? router.push(`/${lang}/panel`) : finish()));
     });
   }
 
@@ -233,7 +238,7 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
               <p role="status" aria-live="polite" className={"mt-4 min-h-6 text-center text-sm " + (codeNote?.ok ? "text-emerald-400" : "text-amber")}>{codeNote?.text}</p>
               <div className="mt-2 flex justify-between text-sm">
                 <button type="button" onClick={resend} disabled={busy} className="text-gold disabled:opacity-60">{C.resend}</button>
-                <button type="button" onClick={() => { setStep(null); setNote(null); }} className="text-muted hover:text-gold">{C.back}</button>
+                <button type="button" onClick={() => { creds.current = null; setStep(null); setNote(null); }} className="text-muted hover:text-gold">{C.back}</button>
               </div>
             </form>
           )}

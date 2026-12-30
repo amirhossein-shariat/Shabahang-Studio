@@ -1,6 +1,7 @@
 import nodemailer from "nodemailer";
 import { env } from "./env.ts";
 import { query } from "./db.ts";
+import { mailHtml } from "./mail-html.ts";
 
 /** Mail goes into the outbox first (nothing is lost), then is sent. Without SMTP settings it stays "queued" and is only logged. */
 let transport: ReturnType<typeof nodemailer.createTransport> | null = null;
@@ -18,7 +19,8 @@ export async function sendQueued(id: number) {
   const m = r.rows[0];
   if (!m) return;
   try {
-    await t.sendMail({ from: env().smtp!.from, to: m.to_addr, subject: m.subject, text: m.body });
+    const from = env().smtp!.from;
+    await t.sendMail({ from: from.includes("<") ? from : { name: "شباهنگ استودیو", address: from }, to: m.to_addr, subject: m.subject, text: m.body, html: mailHtml(m.subject, m.body, env().siteUrl) });
     await query("UPDATE outbox SET status='sent', sent_at=now(), tries=tries+1, last_error=NULL WHERE id=$1", [id]);
   } catch (e) {
     await query("UPDATE outbox SET status='failed', tries=tries+1, last_error=$2 WHERE id=$1", [id, String((e as Error).message).slice(0, 500)]);

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 /** Change own password (also the forced change after an admin-issued temporary password). Signs out every other device. */
 async function postHandler(req: Request) {
   const bad = guardMutation(req); if (bad) return bad;
-  const u = await requireUser(req, { allowPasswordChange: true, allowTotpSetup: true }); if (u instanceof Response) return u;
+  const u = await requireUser(req, { allowPasswordChange: true, allowTotpSetup: true, allowPending: true }); if (u instanceof Response) return u;
   const ip = clientIp(req);
   if (await overLimit("password", ip, 10, 3600)) return fail(429, "too_many_requests");
   const b = await readJson(req); if (!b) return fail(400, "bad_request");

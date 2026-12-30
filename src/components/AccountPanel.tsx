@@ -21,7 +21,7 @@ import type { Project, ProjectCommand } from "@/lib/projects";
 /** The panel: Instagram workspace (customer and executor), notifications, account, security; for admin/CEO also packages, users,
  *  contact messages and the audit log.
  *  Persian only, like the demo panels. Every action goes to /api; the server decides what is allowed. */
-type Me = { id: number; username: string; email: string; name: string; role: "client" | "staff" | "admin" | "ceo"; totp: boolean; mustChangePassword: boolean; totpRequired: boolean };
+type Me = { id: number; username: string; email: string; name: string; role: "client" | "staff" | "admin" | "ceo"; status: "pending" | "active"; totp: boolean; mustChangePassword: boolean; totpRequired: boolean };
 type UserRow = { id: number; username: string; email: string; name: string; role: Me["role"]; status: "pending" | "active" | "disabled"; emailVerified: boolean; totp: boolean; createdAt: string; lastLoginAt: string | null; deleted: boolean };
 type Msg = { id: number; name: string; reach: string; service: string | null; message: string; status: string; created_at: string };
 type Log = { id: number; at: string; actor: string | null; action: string; target: string | null; ip: string | null };
@@ -65,7 +65,15 @@ export default function AccountPanel({ lang }: { lang: string }) {
   useEffect(() => { const t = setTimeout(load, 0); return () => clearTimeout(t); }, [load]);
   useEffect(() => { if (me === null) router.replace(`/${lang}/login`); }, [me, lang, router]);
 
-  const ready = !!me && !me.mustChangePassword && !me.totpRequired;
+  // a new customer the CEO has not reviewed yet: own account only (the server refuses everything else)
+  const pending = me?.status === "pending";
+  const ready = !!me && !pending && !me.mustChangePassword && !me.totpRequired;
+  useEffect(() => {
+    if (!pending) return;
+    const back = () => { if (document.visibilityState === "visible") void load(); };
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, [pending, load]);
   const loadProjects = useCallback(async () => { const r = await call<{ projects: Project[] }>("/api/projects"); if (r.ok) setProjects(r.projects); }, []);
   const loadContacts = useCallback(async () => { const r = await call<{ contacts: Contact[] }>("/api/messages"); if (r.ok) setContacts(r.contacts); }, []);
   useEffect(() => {
@@ -110,7 +118,7 @@ export default function AccountPanel({ lang }: { lang: string }) {
 
   // the first visit of a customer offers the guide once; it can be replayed from «حساب کاربری»
   const [tour, setTourState] = useState(-1);
-  const meId = me?.id, isClient = me?.role === "client";
+  const meId = me?.id, isClient = me?.role === "client" && !pending;
   useEffect(() => {
     if (!ready || !isClient) return;
     const t = setTimeout(() => { try { if (!localStorage.getItem(`sh-tour-${meId}`)) setTourState(-2); } catch { /* storage unavailable */ } }, 600);
@@ -135,6 +143,7 @@ export default function AccountPanel({ lang }: { lang: string }) {
   const notes: NavItem = { key: "notes", label: "اعلان‌ها", icon: "notes", badge: unreadNotes };
   const messages: NavItem = { key: "messages", label: "پیام‌ها", icon: "messages", badge: unreadMsgs };
   const items: NavItem[] = locked ? [security, account]
+    : pending ? [{ key: "home", label: "پیشخوان", icon: "dash" }, account, security]
     : me.role === "client" ? [
       { key: "home", label: "پیشخوان", icon: "dash" }, messages, { key: "finance", label: "امور مالی", icon: "finance" }, notes, account, security,
       { key: "h", label: "", icon: "", heading: "پروژه‌ها" },
@@ -173,7 +182,8 @@ export default function AccountPanel({ lang }: { lang: string }) {
   return (
     <Shell items={items} current={cur} pick={pick} name={me.name} roleLabel={ROLE[me.role]} siteHref={`/${lang}`} onLogout={() => void logout()} status={status} tour={tour} setTour={setTour}>
       {locked && <p role="alert" className="mb-6 rounded-xl border border-amber/50 bg-amber/10 p-4 text-sm leading-7">{me.mustChangePassword ? "رمز شما موقت است؛ ابتدا رمز جدید انتخاب کنید." : "برای نقش شما، تأیید دومرحله‌ای با برنامه‌ی احراز هویت اجباری است؛ ابتدا آن را فعال کنید."}</p>}
-      {!locked && cur === "home" && (!store.loaded || !projects ? loading
+      {!locked && pending && cur === "home" && <PendingHome name={me.name} lang={lang} />}
+      {!locked && !pending && cur === "home" && (!store.loaded || !projects ? loading
         : me.role === "client" ? <ClientHome name={me.name} pack={pack} projects={list} notes={store.notes} contacts={contacts} go={go} renew={() => go("order")} above={<>{hasIg && board("await")}<PayCard go={go} /></>} below={hasIg ? board("boxes") : null} />
         : manager ? <CeoHome projects={list} unread={unreadMsgs} receipts={receipts} go={go} ceo={me.role === "ceo"} />
         : <>{hasIg && board("home")}<StaffWork projects={list} unread={unreadMsgs} go={go} title={!hasIg} /></>)}
@@ -189,13 +199,33 @@ export default function AccountPanel({ lang }: { lang: string }) {
       {!locked && cur === "order" && <Order contacts={contacts} toast={notice} go={go} renewing={pack?.title ?? ""} />}
       {!locked && cur === "notes" && <Notes store={store} open={(n) => { const [kind, id] = (n.link ?? "").split("|"); if (kind === "project") { if (!n.read) void store.readNotes(n.id); void loadProjects(); go("projects", id); return; } if (kind === "finance" || kind === "receipts") { if (!n.read) void store.readNotes(n.id); go(kind); return; } openNote(store, n, role); setTab(role === "staff" ? "clients" : "ig"); setVersion((v) => v + 1); }} />}
       {!locked && cur === "packages" && <><Head title="پکیج‌های اینستاگرام" /><Packages onChanged={() => void store.load()} /></>}
-      {cur === "account" && <><Head title="حساب کاربری" /><Account me={me} onAll={() => logout(true)} onTour={locked || me.role === "ceo" ? undefined : () => { window.scrollTo(0, 0); setTour(0); }} /></>}
+      {cur === "account" && <><Head title="حساب کاربری" /><Account me={me} onAll={() => logout(true)} onTour={locked || pending || me.role === "ceo" ? undefined : () => { window.scrollTo(0, 0); setTour(0); }} /></>}
       {cur === "security" && <><Head title="امنیت" /><Security me={me} reload={load} /></>}
       {!locked && cur === "users" && <><Head title="کاربران و حساب‌ها" /><Users me={me} /></>}
       {!locked && cur === "contact" && <><Head title="پیام‌های تماس" /><Messages /></>}
       {!locked && cur === "audit" && <><Head title="لاگ ممیزی" /><Audit /></>}
       {toast && <p role="status" className="fixed inset-x-4 bottom-6 z-[90] mx-auto w-fit max-w-md rounded-2xl border border-gold/50 bg-[#12163f] px-5 py-3 text-center text-sm shadow-2xl">{toast}</p>}
     </Shell>
+  );
+}
+
+function PendingHome({ name, lang }: { name: string; lang: string }) {
+  const links = [
+    ["خدمات ما", "همه‌ی کارهایی که برای برند شما انجام می‌دهیم", "services"],
+    ["پکیج‌های اینستاگرام", "مدیریت پیج، ریلز و محتوا با قیمت", "services/growth"],
+    ["طراحی سایت", "پکیج‌های ساخت و پشتیبانی سایت", "services/website"],
+    ["تماس با ما", "پیش از فعال‌سازی هم پاسخ‌گو هستیم", "contact"],
+  ] as const;
+  return (
+    <section>
+      <Head title={`سلام ${name}، خوش آمدید`} />
+      <p role="status" className="mt-4 rounded-2xl border border-gold/40 bg-gold/5 p-5 text-sm leading-8">حساب شما ساخته شد و در انتظار بررسی مدیریت است. پس از تأیید، سفارش پروژه، پیام‌ها و امور مالی برایتان باز می‌شود و نتیجه را با ایمیل خبر می‌دهیم.</p>
+      <ul className="mt-5 grid gap-4 md:grid-cols-2">
+        {links.map(([title, text, path]) => (
+          <li key={path}><a href={`/${lang}/${path}`} className={card + " block h-full transition hover:border-gold/60"}><span className="font-black text-gold">{title}</span><span className="mt-2 block text-sm leading-7 text-muted">{text}</span></a></li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

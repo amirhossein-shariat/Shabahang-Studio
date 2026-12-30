@@ -33,18 +33,22 @@ function cookieValue(req: Request, name = COOKIE()): string | null {
   return null;
 }
 
-type Row = { sid: string; id: string; username: string; email: string; display_name: string; role: Role; status: SessionUser["status"]; totp_enabled_at: Date | null; must_change_password: boolean; last_seen_at: Date };
+type Row = { sid: string; id: string; username: string; email: string; display_name: string; role: Role; status: SessionUser["status"]; totp_enabled_at: Date | null; must_change_password: boolean; last_seen_at: Date; email_verified_at: Date | null };
+
+/** A customer who confirmed their e-mail but has not been reviewed by the CEO yet: may sign in, but sees only their own account.
+ *  Every API route refuses them unless it says allowPending (deny by default). */
+export const limitedAccount = (status: string, role: Role, verifiedAt: Date | null) => status === "pending" && role === "client" && !!verifiedAt;
 
 /** The signed-in user for this request, or null. Checks expiry, idle time, revocation, account status. */
 export async function currentUser(req: Request): Promise<SessionUser | null> {
   const token = cookieValue(req);
   if (!token || token.length > 100) return null;
   const r = await query<Row>(
-    `SELECT s.id AS sid, u.id, u.username, u.email, u.display_name, u.role, u.status, u.totp_enabled_at, u.must_change_password, s.last_seen_at
+    `SELECT s.id AS sid, u.id, u.username, u.email, u.display_name, u.role, u.status, u.totp_enabled_at, u.must_change_password, u.email_verified_at, s.last_seen_at
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > now() AND u.deleted_at IS NULL`, [sha256(token)]);
   const x = r.rows[0];
-  if (!x || x.status !== "active") return null;
+  if (!x || !(x.status === "active" || limitedAccount(x.status, x.role, x.email_verified_at))) return null;
   const idle = LIFE(x.role).idle;
   if (Date.now() - x.last_seen_at.getTime() > idle * 1000) { await query("UPDATE sessions SET revoked_at = now() WHERE id = $1", [x.sid]); return null; }
   if (Date.now() - x.last_seen_at.getTime() > 60_000) await query("UPDATE sessions SET last_seen_at = now() WHERE id = $1", [x.sid]);
@@ -77,9 +81,10 @@ export const revokeUserSessions = async (userId: number, exceptSessionId?: numbe
 };
 
 /** Gate for protected API routes. Privileged roles must have two-factor on before they can use anything sensitive. */
-export async function requireUser(req: Request, opts: { roles?: Role[]; allowPasswordChange?: boolean; allowTotpSetup?: boolean } = {}): Promise<SessionUser | Response> {
+export async function requireUser(req: Request, opts: { roles?: Role[]; allowPasswordChange?: boolean; allowTotpSetup?: boolean; allowPending?: boolean } = {}): Promise<SessionUser | Response> {
   const u = await currentUser(req);
   if (!u) return fail(401, "unauthorized");
+  if (u.status === "pending" && !opts.allowPending) return fail(403, "pending_approval");
   if (opts.roles && !opts.roles.includes(u.role)) return fail(403, "forbidden");
   if (u.mustChangePassword && !opts.allowPasswordChange) return fail(403, "password_change_required");
   if (PRIVILEGED.includes(u.role) && !u.totpEnabled && !opts.allowTotpSetup) return fail(403, "totp_setup_required");

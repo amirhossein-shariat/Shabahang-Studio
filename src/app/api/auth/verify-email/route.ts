@@ -3,6 +3,7 @@ import { asLang, consumeToken, mailVerification } from "@/server/accounts";
 import { checkCode, latinDigits } from "@/server/codes";
 import { audit } from "@/server/audit";
 import { alertOwner } from "@/server/notify";
+import { env } from "@/server/env";
 import { clientIp, fail, guardMutation, isEmail, json, readJson, str, safe } from "@/server/http";
 import { overLimit, record } from "@/server/auth";
 
@@ -33,7 +34,7 @@ async function postHandler(req: Request) {
   const r = await query<{ username: string; display_name: string; status: string }>("UPDATE users SET email_verified_at = COALESCE(email_verified_at, now()), updated_at = now() WHERE id = $1 RETURNING username, display_name, status", [uid]);
   await audit({ actorId: uid, action: "email_verified", target: `user:${uid}`, ip });
   const u = r.rows[0];
-  if (u?.status === "pending") alertOwner("ثبت‌نام جدید منتظر تأیید", `${u.display_name} (${u.username}) ایمیل خود را تأیید کرد و منتظر فعال‌سازی توسط ادمین است.`);
+  if (u?.status === "pending") alertOwner("ثبت‌نام جدید منتظر بررسی", `${u.display_name} (${u.username}) ایمیل خود را تأیید کرد. تا تعیین تکلیف شما فقط حساب خودش را می‌بیند.\nبررسی در پنل: ${env().siteUrl}/fa/panel`);
   return json({ ok: true });
 }
 

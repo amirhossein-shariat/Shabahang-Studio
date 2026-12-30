@@ -3,9 +3,8 @@ import { query, tx } from "@/server/db";
 import { hashPassword } from "@/server/crypto";
 import { requireUser, revokeUserSessions, type Role } from "@/server/auth";
 import { audit } from "@/server/audit";
-import { queueMail } from "@/server/mail";
+import { mailApproved } from "@/server/accounts";
 import { clientIp, fail, guardMutation, json, readJson, safe } from "@/server/http";
-import { env } from "@/server/env";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +42,7 @@ async function postHandler(req: Request, ctx: { params: Promise<{ id: string }> 
       if (!t.email_verified_at) return fail(409, "email_not_verified");
       await query("UPDATE users SET status = 'active', updated_at = now() WHERE id = $1", [id]);
       await log("account_approved");
-      void queueMail(t.email, "حساب شما فعال شد | شباهنگ استودیو", `سلام ${t.display_name}،\n\nحساب شما فعال شد. از این لینک وارد شوید:\n${env().siteUrl}/fa/login`).catch(() => {});
+      void mailApproved(t.email, t.display_name).catch(() => {});
       break;
     case "disable":
       await tx(async (c) => { await c.query("UPDATE users SET status = 'disabled', updated_at = now() WHERE id = $1", [id]); await c.query("UPDATE sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL", [id]); await audit({ actorId: me.id, action: "account_disabled", target: `user:${id}`, ip }, c); });
