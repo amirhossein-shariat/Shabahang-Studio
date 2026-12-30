@@ -14,6 +14,7 @@ import { ClientHome, StaffWork, CeoHome, Order } from "@/components/panel/Home";
 import { Head, btnGold } from "@/components/panel/ui";
 import { ClientFinance, Receipts, Accounts, Money, PayCard } from "@/components/panel/Finance";
 import OwnerInvoices from "@/components/panel/OwnerInvoices";
+import Users from "@/components/panel/Users";
 import PageManager from "@/components/panel/PageManager";
 import type { Invoice } from "@/lib/finance";
 import type { Project, ProjectCommand } from "@/lib/projects";
@@ -22,7 +23,6 @@ import type { Project, ProjectCommand } from "@/lib/projects";
  *  contact messages and the audit log.
  *  Persian only, like the demo panels. Every action goes to /api; the server decides what is allowed. */
 type Me = { id: number; username: string; email: string; name: string; role: "client" | "staff" | "admin" | "ceo"; status: "pending" | "active"; totp: boolean; mustChangePassword: boolean; totpRequired: boolean };
-type UserRow = { id: number; username: string; email: string; name: string; role: Me["role"]; status: "pending" | "active" | "disabled"; emailVerified: boolean; totp: boolean; createdAt: string; lastLoginAt: string | null; deleted: boolean };
 type Msg = { id: number; name: string; reach: string; service: string | null; message: string; status: string; created_at: string };
 type Log = { id: number; at: string; actor: string | null; action: string; target: string | null; ip: string | null };
 
@@ -30,7 +30,6 @@ const field = "mt-2 w-full rounded-xl border border-white/15 bg-white/[0.04] px-
 const card = "rounded-2xl border border-white/10 bg-white/[0.03] p-6";
 const btn = "rounded-full border border-gold/60 px-5 py-2 text-sm font-bold text-gold transition hover:bg-gold hover:text-midnight disabled:opacity-50";
 const ROLE = { client: "کارفرما", staff: "مجری", admin: "ادمین", ceo: "مدیرعامل" } as const;
-const STATUS = { pending: "منتظر تأیید", active: "فعال", disabled: "غیرفعال" } as const;
 const ERR: Record<string, string> = {
   wrong_password: "رمز فعلی درست نیست.", weak: "این رمز ضعیف یا رایج است.", short: "رمز باید حداقل ۸ نویسه باشد.", same_password: "رمز جدید باید با قبلی فرق کند.", invalid_totp: "کد درست نیست.",
   forbidden: "اجازه‌ی این کار را ندارید.", ceo_only: "فقط مدیرعامل می‌تواند این کار را بکند.", not_on_yourself: "این کار روی حساب خودتان ممکن نیست.", email_not_verified: "ایمیل این کاربر هنوز تأیید نشده؛ ابتدا «تأیید دستی ایمیل» را بزنید.",
@@ -341,72 +340,6 @@ function Security({ me, reload }: { me: Me; reload: () => Promise<void> }) {
       </section>
       {note && <p role="status" aria-live="polite" className={"text-sm md:col-span-2 " + (note.ok ? "text-emerald-400" : "text-amber")}>{note.text}</p>}
     </div>
-  );
-}
-
-function Users({ me }: { me: Me }) {
-  const [rows, setRows] = useState<UserRow[]>([]);
-  const [status, setStatus] = useState("");
-  const [q, setQ] = useState("");
-  const [deleted, setDeleted] = useState(false);
-  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
-  const load = useCallback(async () => {
-    const r = await call<{ users: UserRow[] }>(`/api/admin/users?status=${status}&q=${encodeURIComponent(q)}${deleted ? "&deleted=1" : ""}`);
-    if (r.ok) setRows(r.users);
-  }, [status, q, deleted]);
-  useEffect(() => { const t = setTimeout(load, 0); return () => clearTimeout(t); }, [load]);
-
-  async function act(u: UserRow, action: string, extra: Record<string, unknown> = {}) {
-    if (action === "delete" && !confirm(`حساب «${u.username}» حذف نرم شود؟ (قابل بازیابی است)`)) return;
-    if (action === "disable" && !confirm(`حساب «${u.username}» غیرفعال و از همه‌ی دستگاه‌ها خارج شود؟`)) return;
-    const r = await call<{ temporaryPassword?: string }>(`/api/admin/users/${u.id}`, { action, ...extra });
-    if (r.ok) setNote({ ok: true, text: r.temporaryPassword ? `رمز موقت (فقط یک‌بار نمایش داده می‌شود): ${r.temporaryPassword}` : "انجام شد." }); else setNote({ ok: false, text: say(r.error) });
-    void load();
-  }
-  const can = (u: UserRow) => u.id !== me.id && (me.role === "ceo" || (u.role !== "admin" && u.role !== "ceo"));
-
-  return (
-    <section>
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="text-sm">جست‌وجو<input value={q} onChange={(e) => setQ(e.target.value)} className={field + " !mt-1 w-56"} placeholder="شناسه، نام یا ایمیل" /></label>
-        <label className="text-sm">وضعیت
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className={field + " select-field !mt-1 w-40"}><option value="" className="bg-midnight">همه</option>{(["pending", "active", "disabled"] as const).map((s) => <option key={s} value={s} className="bg-midnight">{STATUS[s]}</option>)}</select>
-        </label>
-        {me.role === "ceo" && <label className="flex items-center gap-2 pb-3 text-sm"><input type="checkbox" checked={deleted} onChange={(e) => setDeleted(e.target.checked)} />حذف‌شده‌ها</label>}
-      </div>
-      {note && <p role="status" aria-live="polite" className={"mt-4 break-all text-sm " + (note.ok ? "text-emerald-400" : "text-amber")}>{note.text}</p>}
-      <ul className="mt-6 space-y-3">
-        {rows.length === 0 && <li className="text-sm text-muted">موردی نیست.</li>}
-        {rows.map((u) => (
-          <li key={u.id} className={card + " !p-5"}>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="font-black">{u.name} <span dir="ltr" className="font-latin text-sm font-normal text-muted">@{u.username}</span></p>
-                <p dir="ltr" className="mt-1 text-start text-xs text-muted">{u.email}{u.emailVerified ? " ✓" : " (تأییدنشده)"}</p>
-              </div>
-              <p className="text-xs text-muted">{ROLE[u.role]} · <span className={u.status === "active" ? "text-emerald-400" : u.status === "pending" ? "text-gold" : "text-amber"}>{STATUS[u.status]}</span> · ورود: {fmt(u.lastLoginAt)}</p>
-            </div>
-            {can(u) && (
-              <div className="mt-4 flex flex-wrap gap-2">
-                {u.deleted ? <button className={btn} onClick={() => act(u, "restore")}>بازیابی</button> : (
-                  <>
-                    {!u.emailVerified && <button className={btn} onClick={() => act(u, "verify_email")}>تأیید دستی ایمیل</button>}
-                    {u.status === "pending" && <button className={btn} onClick={() => act(u, "approve")}>فعال‌سازی حساب</button>}
-                    {u.status === "active" && <button className={btn} onClick={() => act(u, "disable")}>غیرفعال</button>}
-                    {u.status === "disabled" && <button className={btn} onClick={() => act(u, "enable")}>فعال دوباره</button>}
-                    <button className={btn} onClick={() => act(u, "temp_password")}>رمز موقت</button>
-                    <select aria-label="تغییر نقش" value={u.role} onChange={(e) => act(u, "set_role", { role: e.target.value })} className="select-field rounded-full border border-white/20 bg-transparent px-3 py-2 text-sm">
-                      {(["client", "staff", ...(me.role === "ceo" ? ["admin", "ceo"] : [])] as const).map((r) => <option key={r} value={r} className="bg-midnight">{ROLE[r as Me["role"]]}</option>)}
-                    </select>
-                    {me.role === "ceo" && <button className={btn} onClick={() => act(u, "delete")}>حذف (نرم)</button>}
-                  </>
-                )}
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 
