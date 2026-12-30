@@ -1,6 +1,6 @@
 "use client";
-/* «کاربران و حساب‌ها»: one horizontal card per account. The role is only shown here; access is an on/off switch, one-off
- * jobs are labelled buttons, and every question or result opens inside the card it belongs to. The server decides what is allowed (src/app/api/admin/users). */
+/* «کاربران و حساب‌ها»: one horizontal card per account. Each value has its own kind of control (role: a small menu of names;
+ * access: on/off switch; one-off jobs: labelled buttons). Tapping the card itself opens nothing. The server decides what is allowed (src/app/api/admin/users). */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon, btn, btnGold, card, call, faWhen, input } from "@/components/panel/ui";
 
@@ -9,7 +9,7 @@ type Status = "pending" | "active" | "disabled";
 type UserRow = { id: number; username: string; email: string; name: string; role: Role; status: Status; emailVerified: boolean; lastLoginAt: string | null; deleted: boolean };
 type Panel = "disable" | "temp" | "delete" | null;
 type Snack = { ok: boolean; text: string; undo?: () => void };
-type Run = (u: UserRow, action: string) => Promise<{ ok: boolean; temporaryPassword?: string }>;
+type Run = (u: UserRow, action: string, extra?: Record<string, unknown>) => Promise<{ ok: boolean; temporaryPassword?: string }>;
 
 const ROLES: Record<Role, { label: string; tone: string }> = {
   client: { label: "کارفرما", tone: "border-gold/50 bg-gold/10 text-gold-light" },
@@ -22,7 +22,7 @@ const ERR: Record<string, string> = {
   forbidden: "اجازه‌ی این کار را ندارید.", ceo_only: "فقط مدیرعامل می‌تواند این کار را بکند.", not_on_yourself: "این کار روی حساب خودتان ممکن نیست.",
   email_not_verified: "ایمیل این کاربر هنوز تأیید نشده؛ اول «تأیید ایمیل» را بزنید.", too_many_requests: "درخواست‌ها زیاد بود؛ کمی بعد دوباره امتحان کنید.",
 };
-const DONE: Record<string, string> = { approve: "حساب تأیید شد.", disable: "دسترسی بسته شد.", enable: "دسترسی باز شد.", verify_email: "ایمیل تأیید شد.", restore: "حساب بازیابی شد. دسترسی‌اش هنوز بسته است." };
+const DONE: Record<string, string> = { approve: "حساب تأیید شد.", disable: "دسترسی بسته شد.", enable: "دسترسی باز شد.", verify_email: "ایمیل تأیید شد.", set_role: "نقش تغییر کرد.", restore: "حساب بازیابی شد. دسترسی‌اش هنوز بسته است." };
 
 export default function Users({ me }: { me: { id: number; role: Role } }) {
   const [rows, setRows] = useState<UserRow[] | null>(null);
@@ -39,8 +39,8 @@ export default function Users({ me }: { me: { id: number; role: Role } }) {
   useEffect(() => { const t = setTimeout(load, q ? 250 : 0); return () => clearTimeout(t); }, [load, q]);
   useEffect(() => { if (!snack) return; const t = setTimeout(() => setSnack(null), snack.undo ? 10000 : 4000); return () => clearTimeout(t); }, [snack]);
 
-  const run: Run = async (u, action) => {
-    const r = await call<{ temporaryPassword?: string }>(`/api/admin/users/${u.id}`, { action });
+  const run: Run = async (u, action, extra = {}) => {
+    const r = await call<{ temporaryPassword?: string }>(`/api/admin/users/${u.id}`, { action, ...extra });
     if (!r.ok) setSnack({ ok: false, text: ERR[r.error ?? ""] ?? "انجام نشد. دوباره امتحان کنید." });
     else if (action === "delete") {
       // undo puts the account back exactly as usable as it was
@@ -90,24 +90,26 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function UserCard({ u, me, run }: { u: UserRow; me: { id: number; role: Role }; run: Run }) {
   const [panel, setPanel] = useState<Panel>(null);
   const [busy, setBusy] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [password, setPassword] = useState("");
   const [copied, setCopied] = useState(false);
   const self = u.id === me.id;
   const editable = !self && (me.role === "ceo" || (u.role !== "admin" && u.role !== "ceo"));
   const live = editable && !u.deleted;
+  const choices: Role[] = me.role === "ceo" ? ["client", "staff", "admin", "ceo"] : ["client", "staff"];
 
-  async function go(action: string) {
+  async function go(action: string, extra?: Record<string, unknown>) {
     setBusy(true);
-    const r = await run(u, action);
+    const r = await run(u, action, extra);
     setBusy(false);
     if (!r.ok) return;
     if (r.temporaryPassword) { setPassword(r.temporaryPassword); setCopied(false); }
     setPanel(null);
   }
-  const open = (p: Panel) => { setPassword(""); setPanel(panel === p ? null : p); };
+  const open = (p: Panel) => { setMenu(false); setPassword(""); setPanel(panel === p ? null : p); };
 
   return (
-    <li data-user={u.username} className={card + (u.deleted || u.status === "disabled" ? " !border-white/10" : u.status === "pending" ? " !border-gold/50" : "")}>
+    <li data-user={u.username} className={card + (menu ? " relative z-30" : "") + (u.deleted || u.status === "disabled" ? " !border-white/10" : u.status === "pending" ? " !border-gold/50" : "")}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <span aria-hidden="true" className={"flex h-11 w-11 shrink-0 items-center justify-center rounded-full border text-base font-black " + ROLES[u.role].tone}>{[...u.name.trim()][0] ?? "؟"}</span>
@@ -127,7 +129,9 @@ function UserCard({ u, me, run }: { u: UserRow; me: { id: number; role: Role }; 
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-t border-white/10 pt-3 lg:flex-nowrap lg:justify-start lg:border-t-0 lg:pt-0">
           <div className="lg:w-32">
             <Field label="نقش">
-              <span className={"inline-flex items-center rounded-xl border px-3 py-2 text-xs font-bold " + ROLES[u.role].tone}>{ROLES[u.role].label}</span>
+              {live
+                ? <RoleMenu user={u} choices={choices} busy={busy} onPick={(r) => void go("set_role", { role: r })} onOpen={() => { setPanel(null); setPassword(""); }} open={menu} setOpen={setMenu} />
+                : <span className={"inline-flex items-center rounded-xl border px-3 py-2 text-xs font-bold " + ROLES[u.role].tone}>{ROLES[u.role].label}</span>}
             </Field>
           </div>
           <div className="lg:w-32">
@@ -183,6 +187,40 @@ function UserCard({ u, me, run }: { u: UserRow; me: { id: number; role: Role }; 
         </div>
       )}
     </li>
+  );
+}
+
+function RoleMenu({ user, choices, busy, open, setOpen, onOpen, onPick }: { user: UserRow; choices: Role[]; busy: boolean; open: boolean; setOpen: (v: boolean) => void; onOpen: () => void; onPick: (r: Role) => void }) {
+  const [next, setNext] = useState<Role | null>(null); // a second tap confirms: a role change signs the person out
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", away); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
+  }, [open, setOpen]);
+  return (
+    <div ref={box} className="relative">
+      <button type="button" aria-haspopup="true" aria-expanded={open} aria-label={`نقش: ${ROLES[user.role].label}؛ تغییر`} disabled={busy} onClick={() => { setNext(null); if (!open) onOpen(); setOpen(!open); }} className={"inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold disabled:opacity-50 " + ROLES[user.role].tone}>{ROLES[user.role].label}<Icon k="chevron" className="h-3.5 w-3.5" /></button>
+      {open && (
+        <div className="absolute start-0 top-full z-10 mt-1.5 w-44 rounded-xl border border-gold/40 bg-[#12163f] p-1.5 shadow-2xl">
+          {next ? (
+            <div className="p-1.5">
+              <p className="text-xs leading-6">نقش به «{ROLES[next].label}» تغییر کند؟</p>
+              <div className="mt-2 flex gap-2">
+                <button type="button" autoFocus onClick={() => { setOpen(false); onPick(next); }} className={btnGold + " !px-4 !py-2"}>بله</button>
+                <button type="button" onClick={() => setOpen(false)} className={btn}>نه</button>
+              </div>
+            </div>
+          ) : choices.map((r) => (
+            <button key={r} type="button" aria-current={r === user.role} onClick={() => (r === user.role ? setOpen(false) : setNext(r))} className={"flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-start text-xs font-bold " + (r === user.role ? "bg-gold/10 text-gold-light" : "text-text hover:bg-white/10")}>
+              {ROLES[r].label}{r === user.role && <Icon k="check" className="h-3.5 w-3.5" />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

@@ -1,5 +1,4 @@
 import type { Locale } from "./index";
-import { published } from "../data/published";
 
 export type Row = { group?: string; label: string; v: [string, string, string] };
 export type Pkg = { title: string; sub: string; levels: [string, string, string]; rows: Row[]; priceNote: string };
@@ -78,6 +77,5 @@ const en: ServicesDict = {
   back: "Back to home",
 };
 
-export const SERVICES_BASE = { fa, en };
-const dict = published("services", SERVICES_BASE);
+const dict = { fa, en };
 export const getServicesDict = (l: Locale) => dict[l];

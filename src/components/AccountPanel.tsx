@@ -15,7 +15,6 @@ import { Head, btnGold } from "@/components/panel/ui";
 import { ClientFinance, Receipts, Accounts, Money, PayCard } from "@/components/panel/Finance";
 import OwnerInvoices from "@/components/panel/OwnerInvoices";
 import Users from "@/components/panel/Users";
-import PageManager from "@/components/panel/PageManager";
 import type { Invoice } from "@/lib/finance";
 import type { Project, ProjectCommand } from "@/lib/projects";
 
@@ -152,7 +151,7 @@ export default function AccountPanel({ lang }: { lang: string }) {
     ] : manager ? [
       { key: "home", label: "پیشخوان", icon: "dash" },
       { key: "users", label: "کاربران و حساب‌ها", icon: "users" },
-      ...(me.role === "ceo" ? [{ key: "invoices", label: "فاکتورها", icon: "invoices" }, { key: "pages", label: "مدیریت صفحات", icon: "pages" }] : []),
+      ...(me.role === "ceo" ? [{ key: "invoices", label: "فاکتورها", icon: "invoices" }] : []),
       { key: "receipts", label: "رسیدها و پرداخت‌ها", icon: "receipts", badge: receipts },
       ...(me.role === "ceo" ? [{ key: "accounts", label: "کارت‌ها و حساب‌های بانکی", icon: "accounts" }] : []),
       { key: "projects", label: "پروژه‌ها", icon: "projects" },
@@ -194,7 +193,6 @@ export default function AccountPanel({ lang }: { lang: string }) {
       {!locked && cur === "accounts" && <Accounts toast={notice} />}
       {!locked && cur === "invoices" && <OwnerInvoices />}
       {!locked && cur === "money" && <Money />}
-      {!locked && cur === "pages" && <PageManager />}
       {!locked && cur === "order" && <Order contacts={contacts} toast={notice} go={go} renewing={pack?.title ?? ""} />}
       {!locked && cur === "notes" && <Notes store={store} open={(n) => { const [kind, id] = (n.link ?? "").split("|"); if (kind === "project") { if (!n.read) void store.readNotes(n.id); void loadProjects(); go("projects", id); return; } if (kind === "finance" || kind === "receipts") { if (!n.read) void store.readNotes(n.id); go(kind); return; } openNote(store, n, role); setTab(role === "staff" ? "clients" : "ig"); setVersion((v) => v + 1); }} />}
       {!locked && cur === "packages" && <><Head title="پکیج‌های اینستاگرام" /><Packages onChanged={() => void store.load()} /></>}

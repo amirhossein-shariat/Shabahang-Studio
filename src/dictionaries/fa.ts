@@ -1,4 +1,3 @@
-import { published } from "../data/published";
 import type { Dict } from "./index";
 
 const fa: Dict = {
@@ -42,4 +41,4 @@ const fa: Dict = {
   footer: { rights: "شباهنگ استودیو. همه‌ی حقوق محفوظ است." },
 };
 export const faBase = fa;
-export default published("dictFa", fa);
+export default fa;

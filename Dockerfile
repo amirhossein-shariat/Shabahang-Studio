@@ -8,8 +8,6 @@ FROM node:22-bookworm-slim AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-# Texts published from the panel («مدیریت صفحات»), written on the server by deploy/auto-update.sh
-RUN if [ -f content/published.json ]; then cp content/published.json src/data/published.json; fi
 # The public address is baked into canonical links, sitemap and structured data at build time
 ARG NEXT_PUBLIC_SITE_URL
 ENV NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL

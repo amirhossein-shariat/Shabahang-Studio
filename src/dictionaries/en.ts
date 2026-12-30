@@ -1,4 +1,3 @@
-import { published } from "../data/published";
 import type { Dict } from "./index";
 
 const en: Dict = {
@@ -42,4 +41,4 @@ const en: Dict = {
   footer: { rights: "Shabahang Studio. All rights reserved." },
 };
 export const enBase = en;
-export default published("dictEn", en);
+export default en;

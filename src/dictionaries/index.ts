@@ -1,14 +1,11 @@
-import { published } from "../data/published";
 export const locales = ["fa", "en"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "fa";
 export const hasLocale = (l: string): l is Locale =>
   (locales as readonly string[]).includes(l);
 
-export const EMAIL_BASE: string = "info@shabahangstudio.ir";
-export const EMAIL = published("email", EMAIL_BASE);
-export const PHONE_BASE: { display: string; intl: string } = { display: "0912 867 2522", intl: "+989128672522" };
-export const PHONE = published("phone", PHONE_BASE);
+export const EMAIL: string = "info@shabahangstudio.ir";
+export const PHONE: { display: string; intl: string } = { display: "0912 867 2522", intl: "+989128672522" };
 
 export type Dict = {
   meta: { title: string; description: string };

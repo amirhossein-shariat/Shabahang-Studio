@@ -4,7 +4,6 @@
  * Prices are in `currency` units (million toman). Monthly and total prices are always computed from
  * `basePrice`, the duration's `discountPercent` and `setupFee`; never typed by hand.
  */
-import { published } from "./published";
 export type L = { fa: string; en: string };
 export type Feature = { label: L; /** small grey line under the label (optional) */ sub?: L; value: L; /** true = not included in this plan (shown muted) */ off?: boolean };
 export type Plan = {
@@ -63,7 +62,7 @@ export type PackagesConfig = {
 
 const f = (faL: string, enL: string, fa: string, en: string, off = false): Feature => ({ label: { fa: faL, en: enL }, value: { fa, en }, off });
 
-export const INSTAGRAM_PACKAGES_BASE: PackagesConfig = {
+export const INSTAGRAM_PACKAGES: PackagesConfig = {
   enabled: true,
   kicker: { fa: "اینستاگرام", en: "Instagram" },
   title: { fa: "پکیج‌های اینستاگرام", en: "Instagram packages" },
@@ -168,7 +167,6 @@ export const INSTAGRAM_PACKAGES_BASE: PackagesConfig = {
     validity: { fa: "قیمت‌ها تا پایان سال ۱۴۰۵ معتبر است.", en: "Prices are valid until the end of 1405 (Solar Hijri)." },
   },
 };
-export const INSTAGRAM_PACKAGES: PackagesConfig = published("instagram", INSTAGRAM_PACKAGES_BASE);
 
 /** Website packages (support and build): same shape and same price list design as the Instagram ones. */
 const w = (faL: string, enL: string, faS: string, enS: string, vals: [string, string][]): Feature[] => {
@@ -190,7 +188,7 @@ const supportRows: Feature[][] = [
 ];
 const col = (rows: Feature[][], i: number) => rows.map((r) => r[i]);
 
-export const WEBSITE_SUPPORT_PACKAGES_BASE: PackagesConfig = {
+export const WEBSITE_SUPPORT_PACKAGES: PackagesConfig = {
   enabled: true,
   kicker: { fa: "پشتیبانی سایت", en: "Website support" },
   title: { fa: "پکیج‌های پشتیبانی سایت", en: "Website support packages" },
@@ -245,7 +243,6 @@ export const WEBSITE_SUPPORT_PACKAGES_BASE: PackagesConfig = {
     validity: { fa: "قیمت‌ها تا پایان سال ۱۴۰۵ معتبر است.", en: "Prices are valid until the end of 1405 (Solar Hijri)." },
   },
 };
-export const WEBSITE_SUPPORT_PACKAGES: PackagesConfig = published("support", WEBSITE_SUPPORT_PACKAGES_BASE);
 
 /** Website build packages: fixed one-time price per plan, same shape and price list design as the others. */
 const buildRows: Feature[][] = [
@@ -264,7 +261,7 @@ const buildRows: Feature[][] = [
   w("آموزش و تحویل", "Training and handover", "", "", [["ویدیوی آموزش پنل + سورس کد", "Panel training video + source code"], ["جلسه‌ی آموزش + سورس کد", "Training session + source code"], ["جلسه‌ی آموزش + مستندات فنی + سورس کد", "Training session + technical documentation + source code"]]),
 ];
 
-export const WEBSITE_BUILD_PACKAGES_BASE: PackagesConfig = {
+export const WEBSITE_BUILD_PACKAGES: PackagesConfig = {
   enabled: true,
   slug: "website-build",
   kicker: { fa: "ساخت سایت", en: "Website build" },
@@ -320,7 +317,6 @@ export const WEBSITE_BUILD_PACKAGES_BASE: PackagesConfig = {
     validity: { fa: "قیمت‌ها تا پایان سال ۱۴۰۵ معتبر است.", en: "Prices are valid until the end of 1405 (Solar Hijri)." },
   },
 };
-export const WEBSITE_BUILD_PACKAGES: PackagesConfig = published("build", WEBSITE_BUILD_PACKAGES_BASE);
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
