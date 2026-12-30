@@ -142,7 +142,7 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
     if (p.length < 8) return setMsg("short");
     if (p !== c) return setMsg("mismatch");
     setBusy(true); setNote(null);
-    api("/api/auth/register", { name, username: id, email, password: p, lang, website: String(d.get("website") ?? "") }).then(({ status, data }) => {
+    api("/api/auth/register", { name, username: id, email, password: p, lang, hp_x7: String(d.get("hp_x7") ?? "") }).then(({ status, data }) => {
       setBusy(false);
       if (data.ok) { creds.current = { username: id, password: p }; (e.target as HTMLFormElement).reset?.(); setPw(""); setCodeNote({ text: C.signupSent, ok: true }); return setStep({ kind: "verify", email }); }
       setNote({ tab: "signup", text: errText(status, data.error) });
@@ -316,7 +316,7 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
                 <input id="su-email" name="email" type="email" dir="ltr" autoComplete="email" placeholder={t.live.emailHint} className={field} />
               </label>
             )}
-            {<input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />}
+            <input name="hp_x7" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
             <label htmlFor="su-id" className="mt-5 block text-sm">{t.signup.id}
               <input id="su-id" name="handle" autoComplete="nickname" autoCapitalize="none" spellCheck={false} placeholder={t.signup.idHint} className={field} />
             </label>

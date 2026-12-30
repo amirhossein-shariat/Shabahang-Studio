@@ -23,7 +23,7 @@ export default function ContactForm({ t, email }: { t: ContactDict["form"]; emai
       // Save on our server; if that fails, fall back to the e-mail draft so the visitor never loses the message.
       setBusy(true);
       const f = e.currentTarget;
-      const payload = { name, reach, service: String(d.get("service") ?? ""), message: String(d.get("message") ?? ""), website: String(d.get("website") ?? ""), lang: document.documentElement.lang };
+      const payload = { name, reach, service: String(d.get("service") ?? ""), message: String(d.get("message") ?? ""), hp_x7: String(d.get("hp_x7") ?? ""), lang: document.documentElement.lang };
       fetch("/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) })
         .then((r) => r.json().catch(() => ({})).then((j) => ({ ok: r.ok && j.ok })))
         .catch(() => ({ ok: false }))
@@ -58,7 +58,7 @@ export default function ContactForm({ t, email }: { t: ContactDict["form"]; emai
       <label htmlFor="message" className="mt-5 block text-sm">{t.message}
         <textarea id="message" name="message" rows={5} className={field} />
       </label>
-      <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
+      <input name="hp_x7" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" data-bwignore="true" data-form-type="other" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
       <div className="mt-7 flex flex-col items-center">
         <button type="submit" disabled={busy} className="rounded-full bg-gold px-10 py-3.5 text-sm font-bold text-midnight transition hover:bg-gold-light disabled:opacity-60">{t.submit}</button>
         <div aria-live="polite" className="mt-4 w-full text-center text-sm">

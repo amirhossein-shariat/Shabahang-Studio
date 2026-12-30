@@ -124,7 +124,7 @@ r = await lk.req("/api/auth/login", { username: cu, password: NEW }); ok(r.s ===
 // --- contact + honeypot
 r = await new Client().req("/api/contact", { name: "A", reach: "a@example.test", message: "hello there", service: "website" }); ok(r.s === 200, "contact saved");
 const before = (await query("SELECT count(*)::int n FROM contact_messages")).rows[0].n;
-r = await new Client().req("/api/contact", { name: "Bot", reach: "b@example.test", message: "spam spam", website: "http://spam" }); 
+r = await new Client().req("/api/contact", { name: "Bot", reach: "b@example.test", message: "spam spam", hp_x7: "http://spam" }); 
 ok(r.s === 200 && (await query("SELECT count(*)::int n FROM contact_messages")).rows[0].n === before, "honeypot swallowed silently");
 r = await ceo.req("/api/admin/messages"); ok(r.s === 200 && r.j.messages.length > 0, "CEO reads messages");
 

@@ -13,7 +13,12 @@ async function postHandler(req: Request) {
   const ip = clientIp(req);
   if (await overLimit("signup", ip, 5, 3600)) return fail(429, "too_many_requests", {}, { "Retry-After": "3600" });
   const b = await readJson(req); if (!b) return fail(400, "bad_request");
-  if (typeof b.website === "string" && b.website) return json({ ok: true }); // honeypot: pretend success
+  if (typeof b.hp_x7 === "string" && b.hp_x7) {
+    // Trap field filled: pretend success, but leave a trace so a wrongly caught person can be seen (rate limit above bounds it)
+    await record("signup", null, ip, false);
+    await audit({ actorId: null, action: "signup_trapped", target: str(b.email, 254)?.toLowerCase() ?? undefined, ip });
+    return json({ ok: true });
+  }
   const name = str(b.name, 100), username = str(b.username, 32), email = str(b.email, 254)?.toLowerCase(), password = typeof b.password === "string" ? b.password : "";
   if (!name || !username || !email || !password) return fail(400, "required");
   if (!validUsername(username)) return fail(400, "bad_id");
