@@ -37,6 +37,13 @@ export default function Users({ me }: { me: { id: number; role: Role } }) {
     if (mine === latest.current && r.ok) setRows(r.users); // an older, slower answer never replaces a newer one
   }, [filter, q]);
   useEffect(() => { const t = setTimeout(load, q ? 250 : 0); return () => clearTimeout(t); }, [load, q]);
+  // a new sign-up shows up by itself, while this tab is on screen
+  useEffect(() => {
+    const again = () => { if (document.visibilityState === "visible") void load(); };
+    const poll = setInterval(again, 10000);
+    document.addEventListener("visibilitychange", again);
+    return () => { clearInterval(poll); document.removeEventListener("visibilitychange", again); };
+  }, [load]);
   useEffect(() => { if (!snack) return; const t = setTimeout(() => setSnack(null), snack.undo ? 10000 : 4000); return () => clearTimeout(t); }, [snack]);
 
   const run: Run = async (u, action, extra = {}) => {
@@ -121,7 +128,7 @@ function UserCard({ u, me, run }: { u: UserRow; me: { id: number; role: Role }; 
             </p>
             <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
               <span dir="ltr" className="break-all">{u.email}</span>
-              <span className={"inline-flex items-center gap-1 text-[11px] " + (u.emailVerified ? "text-emerald-400" : "text-amber")}>{u.emailVerified && <Icon k="check" className="h-3 w-3" />}{u.emailVerified ? "تأیید شده" : "تأیید نشده"}</span>
+              {!u.emailVerified && <span className="text-[11px] text-amber">تأیید نشده</span>}
             </p>
           </div>
         </div>

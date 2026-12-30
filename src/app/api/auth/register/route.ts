@@ -28,10 +28,12 @@ async function postHandler(req: Request) {
 
   const taken = await query("SELECT 1 FROM users WHERE username_lower = $1", [username.toLowerCase()]);
   if (taken.rowCount) return fail(409, "username_taken");
-  const dupMail = await query<{ username: string; display_name: string; deleted_at: Date | null }>("SELECT username, display_name, deleted_at FROM users WHERE email_lower = $1", [email]);
+  const dupMail = await query<{ id: string; username: string; display_name: string; deleted_at: Date | null }>("SELECT id, username, display_name, deleted_at FROM users WHERE email_lower = $1", [email]);
   const owner = dupMail.rows[0];
   if (owner) {
     // Same answer as a new sign-up (the address is not revealed); only its owner is told by e-mail.
+    // No new card appears for this, so it leaves a line in the audit log.
+    await audit({ actorId: null, action: "signup_duplicate_email", target: `user:${owner.id}`, ip });
     if (!owner.deleted_at) await mailAlreadyRegistered(email, owner.display_name, owner.username, asLang(b.lang));
     return json({ ok: true });
   }
