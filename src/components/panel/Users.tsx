@@ -19,7 +19,7 @@ const ROLES: Record<Role, { label: string; tone: string }> = {
 };
 const FILTERS = [["", "همه"], ["pending", "منتظر تأیید"], ["active", "فعال"], ["disabled", "غیرفعال"], ["deleted", "حذف‌شده‌ها"]] as const;
 const ERR: Record<string, string> = {
-  forbidden: "اجازه‌ی این کار را ندارید.", ceo_only: "فقط مدیرعامل می‌تواند این کار را بکند.", not_on_yourself: "این کار روی حساب خودتان ممکن نیست.",
+  forbidden: "اجازه این کار را ندارید.", ceo_only: "فقط مدیرعامل می‌تواند این کار را بکند.", not_on_yourself: "این کار روی حساب خودتان ممکن نیست.",
   email_not_verified: "ایمیل این کاربر هنوز تأیید نشده؛ اول «تأیید ایمیل» را بزنید.", too_many_requests: "درخواست‌ها زیاد بود؛ کمی بعد دوباره امتحان کنید.",
 };
 const DONE: Record<string, string> = { approve: "حساب تأیید شد.", disable: "دسترسی بسته شد.", enable: "دسترسی باز شد.", verify_email: "ایمیل تأیید شد.", set_role: "نقش تغییر کرد.", restore: "حساب بازیابی شد. دسترسی‌اش هنوز بسته است." };
@@ -180,7 +180,7 @@ function UserCard({ u, me, run }: { u: UserRow; me: { id: number; role: Role }; 
       )}
       {!editable && !self && <p className="mt-3 text-[11px] text-muted">این حساب را فقط مدیرعامل می‌تواند تغییر دهد.</p>}
 
-      {live && panel === "disable" && <Ask text="دسترسی بسته شود؟ کاربر از همه‌ی دستگاه‌ها خارج می‌شود و تا دوباره روشنش نکنید نمی‌تواند وارد شود. اطلاعاتش می‌ماند." yes="بله، غیرفعال شود" busy={busy} onYes={() => void go("disable")} onNo={() => setPanel(null)} />}
+      {live && panel === "disable" && <Ask text="دسترسی بسته شود؟ کاربر از همه دستگاه‌ها خارج می‌شود و تا دوباره روشنش نکنید نمی‌تواند وارد شود. اطلاعاتش می‌ماند." yes="بله، غیرفعال شود" busy={busy} onYes={() => void go("disable")} onNo={() => setPanel(null)} />}
       {live && panel === "temp" && <Ask text="رمز فعلی کاربر باطل می‌شود و یک رمز موقت ساخته می‌شود که باید در ورود بعدی عوضش کند." yes="ساخت رمز موقت" busy={busy} onYes={() => void go("temp_password")} onNo={() => setPanel(null)} />}
       {live && panel === "delete" && <Ask text="این حساب از فهرست برداشته می‌شود. چیزی پاک نمی‌شود و از «حذف‌شده‌ها» قابل بازیابی است؛ ایمیل و شناسه‌اش هم رزرو می‌ماند." yes="حذف حساب" busy={busy} onYes={() => void go("delete")} onNo={() => setPanel(null)} />}
 

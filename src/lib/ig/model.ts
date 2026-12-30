@@ -55,14 +55,14 @@ export const KIND: Record<IgKind, { fa: string; ch: string; q: "reel" | "post" |
   reel: { fa: "ریلز", ch: "R", q: "reel" }, post: { fa: "پست ثابت", ch: "P", q: "post" }, carousel: { fa: "کروسل", ch: "C", q: "post" },
   story: { fa: "استوری", ch: "S", q: "story" }, motion: { fa: "استوری موشن", ch: "M", q: "motion" },
 };
-export const QUOTA_FA = { reel: "ریلز", post: "پست / کروسل", story: "استوری", motion: "استوری موشن", shoot: "جلسه‌ی فیلم‌برداری" };
+export const QUOTA_FA = { reel: "ریلز", post: "پست / کروسل", story: "استوری", motion: "استوری موشن", shoot: "جلسه فیلم‌برداری" };
 export const PLAN_Q: Record<IgClient["plan"], Record<keyof typeof QUOTA_FA, number>> = {
   bronze: { reel: 4, post: 4, story: 8, motion: 0, shoot: 0 },
   silver: { reel: 6, post: 6, story: 15, motion: 2, shoot: 1 },
   gold: { reel: 10, post: 8, story: 25, motion: 4, shoot: 2 },
 };
 export const PLAN_FA = { bronze: "بسته برنزی", silver: "بسته نقره‌ای", gold: "بسته طلایی" };
-export const ST_FA: Record<IgStatus, string> = { draft: "پیش‌نویس", review: "منتظر تأیید", revision: "اصلاح درخواست‌شده", approved: "تأییدشده", ready: "آماده‌ی انتشار", published: "منتشرشده" };
+export const ST_FA: Record<IgStatus, string> = { draft: "پیش‌نویس", review: "منتظر تأیید", revision: "اصلاح درخواست‌شده", approved: "تأییدشده", ready: "آماده انتشار", published: "منتشرشده" };
 export const ST_CLIENT: Record<IgStatus, string> = { ...ST_FA, review: "منتظر تأیید شما", revision: "در حال اصلاح" };
 export const ST_CLS: Record<IgStatus, string> = {
   draft: "border-white/25 text-muted", review: "border-gold/60 text-gold", revision: "border-[#a89bff]/55 text-[#b8aeff]",
@@ -76,11 +76,11 @@ export const ST_CELL: Record<IgStatus, string> = {
 };
 export const ORDER: IgStatus[] = ["review", "revision", "approved", "ready", "published", "draft"];
 
-export const STAGE_FA: Record<IgStage, string> = { script: "سناریو", final: "نسخه‌ی نهایی" };
+export const STAGE_FA: Record<IgStage, string> = { script: "سناریو", final: "نسخه نهایی" };
 export const TAG_FA = { special: "تخصصی", offer: "قیمت/پیشنهاد" };
 export const FREE_REV = 2;
-export const PREP_Q = ["نام کسب‌وکار و حوزه‌ی فعالیت", "مخاطب هدف", "آدرس پیج فعلی (در صورت وجود)", "رقبای اصلی", "لحن دلخواه پیج", "هدف اصلی از اینستاگرام", "محتوای ممنوع یا حساس", "اطلاعات تماس و ساعت کاری برای بیو"];
-export const SG_HINT = ["مثلاً جذب مشتری جدید، اعتمادسازی، رزرو.", "با معیار قابل اندازه‌گیری: بازدید غیرفالوور، ذخیره، ارسال، فالو، تماس.", "۱ یا ۲ پرسونا، به‌همراه سؤال‌هایی که واقعاً می‌پرسند.", "چرا این کسب‌وکار و نه رقبا، در یک یا دو جمله.", "۳ تا ۵ ستون، هر کدام به سهم درصدی (پیش‌فرض: آموزشی ۴۰، اعتمادساز ۳۰، سرگرمی ۲۰، پیشنهاد ۱۰).", "خلاصه‌ی کوتاه.", "عبارت‌های جست‌وجو همراه با شهر.", "چند ریلز، پست و استوری در هفته و در چه روزهایی، طبق پکیج.", "موضوعات ممنوع، و محتوایی که تأیید کارشناس می‌خواهد."];
+export const PREP_Q = ["نام کسب‌وکار و حوزه فعالیت", "مخاطب هدف", "آدرس پیج فعلی (در صورت وجود)", "رقبای اصلی", "لحن دلخواه پیج", "هدف اصلی از اینستاگرام", "محتوای ممنوع یا حساس", "اطلاعات تماس و ساعت کاری برای بیو"];
+export const SG_HINT = ["مثلاً جذب مشتری جدید، اعتمادسازی، رزرو.", "با معیار قابل اندازه‌گیری: بازدید غیرفالوور، ذخیره، ارسال، فالو، تماس.", "۱ یا ۲ پرسونا، به‌همراه سؤال‌هایی که واقعاً می‌پرسند.", "چرا این کسب‌وکار و نه رقبا، در یک یا دو جمله.", "۳ تا ۵ ستون، هر کدام به سهم درصدی (پیش‌فرض: آموزشی ۴۰، اعتمادساز ۳۰، سرگرمی ۲۰، پیشنهاد ۱۰).", "خلاصه کوتاه.", "عبارت‌های جست‌وجو همراه با شهر.", "چند ریلز، پست و استوری در هفته و در چه روزهایی، طبق پکیج.", "موضوعات ممنوع، و محتوایی که تأیید کارشناس می‌خواهد."];
 export const SG_TITLE = ["هدف کسب‌وکار از اینستاگرام", "اهداف ۳ ماهه", "مخاطب", "تمایز", "ستون‌های محتوایی", "لحن و هویت بصری", "کلمات کلیدی، نام نمایشی و بیو", "ریتم انتشار", "خطوط قرمز"];
 export const SG_ST_FA: Record<StratSt, string> = { draft: "پیش‌نویس", review: "منتظر تأیید", revision: "اصلاح درخواست‌شده", approved: "تأییدشده" };
 export const CHECK = ["بررسی کسب‌وکار و رقبای اصلی", "تنظیم پروفایل پیج (نام، بیو، لینک و دکمه‌های تماس)", "طراحی قالب‌های اختصاصی پست، استوری و کاور ریلز", "طراحی کاور هایلایت‌ها", "تعیین ستون‌های محتوایی و لحن پیج", "نوشتن پاسخ‌های آماده (نقره‌ای و طلایی)"];

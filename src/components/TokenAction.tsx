@@ -7,9 +7,9 @@ import Link from "next/link";
 const field = "mt-2 w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-text placeholder:text-muted transition-colors focus:border-gold";
 const T = {
   fa: {
-    verifyTitle: "تأیید ایمیل", verifyText: "برای تکمیل ثبت‌نام روی دکمه‌ی زیر بزنید.", verifyBtn: "تأیید ایمیل", verifyOk: "ایمیل شما تأیید شد. حساب برای فعال‌سازی به تیم شباهنگ رسید و پس از فعال شدن ایمیل می‌گیرید.",
+    verifyTitle: "تأیید ایمیل", verifyText: "برای تکمیل ثبت‌نام روی دکمه زیر بزنید.", verifyBtn: "تأیید ایمیل", verifyOk: "ایمیل شما تأیید شد. حساب برای فعال‌سازی به تیم شباهنگ رسید و پس از فعال شدن ایمیل می‌گیرید.",
     resetTitle: "انتخاب رمز جدید", resetPw: "رمز جدید", resetPw2: "تکرار رمز جدید", resetBtn: "ثبت رمز جدید", resetOk: "رمز شما عوض شد. با رمز جدید وارد شوید.",
-    bad: "این لینک نامعتبر یا منقضی شده است.", weak: "این رمز ضعیف یا بسیار رایج است.", short: "رمز باید حداقل ۸ نویسه باشد.", mismatch: "رمز و تکرار آن یکسان نیستند.", net: "ارتباط با سرور برقرار نشد.", login: "رفتن به صفحه‌ی ورود",
+    bad: "این لینک نامعتبر یا منقضی شده است.", weak: "این رمز ضعیف یا بسیار رایج است.", short: "رمز باید حداقل ۸ نویسه باشد.", mismatch: "رمز و تکرار آن یکسان نیستند.", net: "ارتباط با سرور برقرار نشد.", login: "رفتن به صفحه ورود",
   },
   en: {
     verifyTitle: "Verify your email", verifyText: "Press the button below to finish signing up.", verifyBtn: "Verify email", verifyOk: "Your email is verified. The account is now with the Shabahang team for activation, and you will get an email when it is active.",

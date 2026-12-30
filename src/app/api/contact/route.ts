@@ -22,7 +22,7 @@ async function postHandler(req: Request) {
   if (!name || !reach) return fail(400, "required");
   await record("contact", null, ip, true);
   const r = await query<{ id: string }>("INSERT INTO contact_messages (name, reach, service, message, lang, ip) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id", [name, reach, service, message || "(بدون متن)", b.lang === "en" ? "en" : "fa", ip]);
-  alertOwner(`پیام جدید از فرم تماس: ${name}`, `راه تماس: ${reach}\nموضوع: ${service ?? "-"}\n\n${message}\n\n(شماره‌ی پیام: ${r.rows[0].id})`);
+  alertOwner(`پیام جدید از فرم تماس: ${name}`, `راه تماس: ${reach}\nموضوع: ${service ?? "-"}\n\n${message}\n\n(شماره پیام: ${r.rows[0].id})`);
   return json({ ok: true });
 }
 

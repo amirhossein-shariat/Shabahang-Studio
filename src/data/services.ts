@@ -31,7 +31,7 @@ export const PILLARS: Pillar[] = [
     line: { fa: "به کسب‌وکارت یک چهره بده", en: "Give your business a face." },
     summary: { fa: "لوگو، هویت بصری، کاتالوگ، بسته‌بندی گرافیکی و موشن لوگو.", en: "Logo, visual identity, catalogues, packaging graphics and logo motion." },
     model: { fa: "پروژه‌ای", en: "Project" },
-    intro: { fa: "از نشان تا همه‌ی چیزهایی که مشتری از برند شما می‌بیند، با یک زبان بصری یک‌دست.", en: "From the mark to everything customers see of your brand, in one consistent visual language." },
+    intro: { fa: "از نشان تا همه چیزهایی که مشتری از برند شما می‌بیند، با یک زبان بصری یک‌دست.", en: "From the mark to everything customers see of your brand, in one consistent visual language." },
     subs: [
       s("pen", "لوگو و هویت بصری", "Logo & visual identity", "نشان، رنگ‌ها و فونت‌ها برای اینکه برندتان در همه‌جا یکی دیده شود.", "Mark, colours and type so your brand looks the same everywhere."),
       s("book", "کاتالوگ و مواد چاپی", "Catalogues & print", "کاتالوگ محصول و مواد چاپی با هویت برند.", "Product catalogues and printed material in your brand identity."),
@@ -43,7 +43,7 @@ export const PILLARS: Pillar[] = [
     id: "website", enabled: true, icon: "globe",
     name: { fa: "طراحی سایت", en: "Website Design" },
     line: { fa: "آنلاین شو", en: "Get online." },
-    summary: { fa: "ساخت سایت با پکیج‌های قیمت ثابت و پشتیبانی ماهانه‌ی سایت.", en: "Website build in fixed-price packages, plus monthly website support." },
+    summary: { fa: "ساخت سایت با پکیج‌های قیمت ثابت و پشتیبانی ماهانه سایت.", en: "Website build in fixed-price packages, plus monthly website support." },
     model: { fa: "پکیج قیمت ثابت + پشتیبانی ماهانه", en: "Fixed-price package + monthly support" },
     intro: { fa: "دو راه: ساخت سایت جدید با قیمت ثابت، یا پشتیبانی ماهانه برای سایتی که دارید. هر کدام را انتخاب کنید تا پکیج‌هایش را ببینید.", en: "Two ways in: build a new website at a fixed price, or get monthly support for the site you already have. Pick one to see its packages." },
     subs: [
@@ -57,9 +57,9 @@ export const PILLARS: Pillar[] = [
     id: "app", enabled: true, icon: "layers",
     name: { fa: "طراحی اپلیکیشن", en: "App Design" },
     line: { fa: "اپ مخصوص کسب‌وکار تو", en: "An app made for your business." },
-    summary: { fa: "اپلیکیشن و پنل سفارشی مطابق فرایند کار شما؛ قیمت پس از مشاوره‌ی رایگان.", en: "Custom apps and panels built around how you work; priced after a free consultation." },
+    summary: { fa: "اپلیکیشن و پنل سفارشی مطابق فرایند کار شما؛ قیمت پس از مشاوره رایگان.", en: "Custom apps and panels built around how you work; priced after a free consultation." },
     model: { fa: "پروژه‌ای", en: "Project" },
-    intro: { fa: "اپلیکیشن و پنل مدیریتی مطابق فرایند کار شما. ساخت و پشتیبانی را از همین‌جا ببینید و برای قیمت، مشاوره‌ی رایگان بگیرید.", en: "Apps and admin panels built around how you work. See build and support below and get a free consultation for the price." },
+    intro: { fa: "اپلیکیشن و پنل مدیریتی مطابق فرایند کار شما. ساخت و پشتیبانی را از همین‌جا ببینید و برای قیمت، مشاوره رایگان بگیرید.", en: "Apps and admin panels built around how you work. See build and support below and get a free consultation for the price." },
     subs: [
       s("layers", "اپلیکیشن سفارشی", "Custom apps", "نرم‌افزار و اپلیکیشن مطابق فرایند کار شما.", "Software and apps built around how you work."),
       s("grid", "پنل مدیریتی سفارشی", "Custom admin panels", "پنل مدیریتی مطابق فرایند کار شما.", "Admin panels built around how you work."),
@@ -71,14 +71,14 @@ export const PILLARS: Pillar[] = [
     line: { fa: "دیده شو", en: "Get seen." },
     summary: { fa: "مدیریت اینستاگرام، ریلز، طراحی و تولید محتوا با پکیج ماهانه.", en: "Instagram management, reels, design and content production in monthly packages." },
     model: { fa: "پکیج ماهانه", en: "Monthly package" },
-    intro: { fa: "همراهی ماهانه برای اینکه پیج شما برنامه‌ی مشخص و محتوای حرفه‌ای داشته باشد. پکیج‌ها را در پایین ببینید.", en: "Monthly support so your page has a clear plan and professional content. See the packages below." },
+    intro: { fa: "همراهی ماهانه برای اینکه پیج شما برنامه مشخص و محتوای حرفه‌ای داشته باشد. پکیج‌ها را در پایین ببینید.", en: "Monthly support so your page has a clear plan and professional content. See the packages below." },
     subs: [
-      s("calendar", "استراتژی و تقویم محتوا", "Strategy & content calendar", "برنامه‌ی ماهانه‌ی محتوا و بازبینی دوره‌ای.", "A monthly content plan with regular reviews."),
-      s("film", "ریلز: سناریو، فیلمبرداری و تدوین", "Reels: script, filming, editing", "از شات‌لیست تا ریلز آماده‌ی انتشار.", "From shot list to a reel ready to post."),
+      s("calendar", "استراتژی و تقویم محتوا", "Strategy & content calendar", "برنامه ماهانه محتوا و بازبینی دوره‌ای.", "A monthly content plan with regular reviews."),
+      s("film", "ریلز: سناریو، فیلمبرداری و تدوین", "Reels: script, filming, editing", "از شات‌لیست تا ریلز آماده انتشار.", "From shot list to a reel ready to post."),
       s("image", "پست، کروسل و استوری", "Posts, carousels & stories", "طراحی پست ثابت، کروسل، استوری و استوری موشن.", "Static posts, carousels, stories and motion stories."),
-      s("text", "کپشن، هشتگ و هایلایت", "Captions, hashtags & highlights", "متن همه‌ی محتوا و طراحی هایلایت و کاور.", "Copy for all content, plus highlight and cover design."),
+      s("text", "کپشن، هشتگ و هایلایت", "Captions, hashtags & highlights", "متن همه محتوا و طراحی هایلایت و کاور.", "Copy for all content, plus highlight and cover design."),
       s("headset", "پاسخ‌های آماده", "Ready replies", "پاسخ‌های آماده برای سؤالات پرتکرار، در پکیج‌های نقره‌ای و طلایی.", "Ready replies for frequent questions, in Silver and Gold."),
-      s("activity", "گزارش و مشاوره", "Reports & advice", "گزارش دوره‌ای و جلسه‌ی مشاوره با مدیر اکانت.", "Periodic reports and advice sessions."),
+      s("activity", "گزارش و مشاوره", "Reports & advice", "گزارش دوره‌ای و جلسه مشاوره با مدیر اکانت.", "Periodic reports and advice sessions."),
     ],
   },
   {
@@ -103,21 +103,21 @@ export const PILLARS: Pillar[] = [
     line: { fa: "ایده‌ات رو محصول کن", en: "Turn your idea into a product." },
     summary: { fa: "طراحی صنعتی، مدل‌سازی و رندر، نمونه‌سازی و پرینت سه‌بعدی.", en: "Industrial design, modelling and rendering, prototyping and 3D printing." },
     model: { fa: "پروژه‌ای", en: "Project" },
-    intro: { fa: "از ایده تا نمونه‌ی قابل لمس.", en: "From an idea to something you can hold." },
+    intro: { fa: "از ایده تا نمونه قابل لمس.", en: "From an idea to something you can hold." },
     subs: [
       s("box", "طراحی صنعتی", "Industrial design", "طراحی فرم و عملکرد محصول.", "Designing the form and function of a product."),
       s("grid", "مدل‌سازی و رندر", "Modelling & rendering", "مدل سه‌بعدی و تصاویر رندر محصول.", "3D models and product renders."),
-      s("layers", "نمونه‌سازی و پرینت سه‌بعدی", "Prototyping & 3D printing", "ساخت نمونه‌ی اولیه برای ارزیابی.", "Building a first prototype for evaluation."),
+      s("layers", "نمونه‌سازی و پرینت سه‌بعدی", "Prototyping & 3D printing", "ساخت نمونه اولیه برای ارزیابی.", "Building a first prototype for evaluation."),
     ],
   },
 ];
 
 export const SERVICES_UI = {
   inside: { fa: "زیرخدمات", en: "What's inside" },
-  how: { fa: "نحوه‌ی همکاری", en: "How we work together" },
+  how: { fa: "نحوه همکاری", en: "How we work together" },
   jump: { fa: "پرش به بخش", en: "Jump to a section" },
   price: { fa: "[قیمت]", en: "[price]" },
-  projectNote: { fa: "قیمت هر پروژه با توجه به دامنه‌ی کار تعیین می‌شود.", en: "Each project is priced by scope." },
+  projectNote: { fa: "قیمت هر پروژه با توجه به دامنه کار تعیین می‌شود.", en: "Each project is priced by scope." },
   cta: { fa: "درخواست مشاوره", en: "Request a consultation" },
   homeMore: { fa: "زیرخدمات و پکیج‌ها", en: "Sub-services & packages" },
 };

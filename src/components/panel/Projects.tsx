@@ -30,7 +30,7 @@ export default function Projects({ role, userId, projects, open, setOpen, reload
   if (p) return <Detail key={p.id} p={p} role={role} userId={userId} back={() => setOpen("")} send={send} reload={reload} toast={toast} goOrder={goOrder} />;
   return (
     <section className="pn-view">
-      <Head title="پروژه‌ها" sub={role === "client" ? "پروژه‌های شما" : manager ? "همه‌ی پروژه‌ها" : "پروژه‌های واگذارشده به شما"} />
+      <Head title="پروژه‌ها" sub={role === "client" ? "پروژه‌های شما" : manager ? "همه پروژه‌ها" : "پروژه‌های واگذارشده به شما"} />
       {manager && <Manage reload={reload} toast={toast} />}
       {projects.length === 0 ? <Empty>{role === "client" ? "هنوز پروژه‌ای برای شما ثبت نشده است." : "پروژه‌ای وجود ندارد."}</Empty> : (
         <div className="grid gap-5 md:grid-cols-2">
@@ -78,7 +78,7 @@ function Manage({ reload, toast }: { reload: () => void; toast: (t: string) => v
   useEffect(() => { const t = setTimeout(load, 0); return () => clearTimeout(t); }, [load]);
   return (
     <div className={card + " mb-5"}>
-      <button type="button" className={btn} aria-expanded={show} onClick={() => setShow(!show)}>{show ? "بستن" : "+ پروژه‌ی جدید"}</button>
+      <button type="button" className={btn} aria-expanded={show} onClick={() => setShow(!show)}>{show ? "بستن" : "+ پروژه جدید"}</button>
       {show && admin && <ProjectForm admin={admin} label="ساخت پروژه" submit={async (v) => {
         const r = await call("/api/projects/admin", { action: "create", ...v });
         toast(r.ok ? "پروژه ساخته شد." : "ساخته نشد. ورودی‌ها را بررسی کنید.");
@@ -181,11 +181,11 @@ function StageEditor({ p, run }: { p: Project; run: (c: ProjectCommand) => Promi
               <input defaultValue={s.n} maxLength={60} aria-label="نام مرحله" className={input + " !w-auto flex-1"} onBlur={(e) => { const t = e.target.value.trim(); if (t && t !== s.n) void run({ a: "stageRename", id: s.id, t }); }} />
               <button type="button" className={btn} disabled={i === 0} aria-label="بالا" onClick={() => void run({ a: "stageMove", id: s.id, d: -1 })}>↑</button>
               <button type="button" className={btn} disabled={i === p.stages.length - 1} aria-label="پایین" onClick={() => void run({ a: "stageMove", id: s.id, d: 1 })}>↓</button>
-              <button type="button" className={btn} onClick={() => { if (confirm(`مرحله‌ی «${s.n}» حذف شود؟`)) void run({ a: "stageDel", id: s.id }); }}>حذف</button>
+              <button type="button" className={btn} onClick={() => { if (confirm(`مرحله «${s.n}» حذف شود؟`)) void run({ a: "stageDel", id: s.id }); }}>حذف</button>
             </div>
           ))}
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (name.trim()) void run({ a: "stageAdd", t: name }).then((ok) => ok && setName("")); }}>
-            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="مرحله‌ی تازه" aria-label="مرحله‌ی تازه" className={input + " flex-1"} />
+            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="مرحله تازه" aria-label="مرحله تازه" className={input + " flex-1"} />
             <button type="submit" className={btn}>افزودن</button>
           </form>
         </div>
@@ -328,7 +328,7 @@ function Assign({ p, reload, toast, back }: { p: Project; reload: () => void; to
         if (r.ok) reload();
         return !!r.ok;
       }} />}
-      {show && <button type="button" className={btn + " mt-4"} onClick={async () => { if (!confirm(`پروژه‌ی «${p.title}» حذف نرم شود؟ (قابل بازیابی است)`)) return; const r = await call("/api/projects/admin", { action: "delete", id: Number(p.id) }); if (r.ok) { back(); reload(); } }}>حذف پروژه</button>}
+      {show && <button type="button" className={btn + " mt-4"} onClick={async () => { if (!confirm(`پروژه «${p.title}» حذف نرم شود؟ (قابل بازیابی است)`)) return; const r = await call("/api/projects/admin", { action: "delete", id: Number(p.id) }); if (r.ok) { back(); reload(); } }}>حذف پروژه</button>}
     </div>
   );
 }

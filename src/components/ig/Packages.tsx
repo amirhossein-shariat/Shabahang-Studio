@@ -89,7 +89,7 @@ function Form({ clients, executors, initial, onSave, onCancel }: { clients?: Per
       <fieldset className="sm:col-span-2">
         <legend>مجری‌ها</legend>
         <div className="mt-2 flex flex-wrap gap-3">{executors.map((x) => <label key={x.id} className="flex items-center gap-2 rounded-full border border-white/15 px-3 py-2"><input type="checkbox" name="staff" value={x.id} defaultChecked={initial?.staff.includes(x.id)} />{x.name}</label>)}</div>
-        <p className="mt-2 text-xs text-muted">ادمین و مدیرعامل همیشه به همه‌ی پکیج‌ها دسترسی دارند.</p>
+        <p className="mt-2 text-xs text-muted">ادمین و مدیرعامل همیشه به همه پکیج‌ها دسترسی دارند.</p>
       </fieldset>
       <div className="flex gap-2 sm:col-span-2"><button type="submit" className={btn}>ثبت</button><button type="button" className={btn} onClick={onCancel}>انصراف</button></div>
     </form>

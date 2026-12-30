@@ -72,7 +72,7 @@ export default function Messages({ userId, role, onContacts, startWith }: { user
   const lastId = msgs.at(-1)?.id ?? 0;
   useEffect(() => { const el = box.current; if (el) el.scrollTop = el.scrollHeight; }, [lastId, curId, pair]);
 
-  const sub = ceo ? (tab === "staff" ? "گفت‌وگوهای شما با مجریان" : tab === "client" ? "پیام‌های شما با کارفرمایان" : "همه‌ی گفت‌وگوهای مجریان و کارفرمایان (فقط خواندنی)") : undefined;
+  const sub = ceo ? (tab === "staff" ? "گفت‌وگوهای شما با مجریان" : tab === "client" ? "پیام‌های شما با کارفرمایان" : "همه گفت‌وگوهای مجریان و کارفرمایان (فقط خواندنی)") : undefined;
   const pick = (fn: () => void) => { setMsgs([]); fn(); };
   const thread = watch ? !!pair : !!cur;
 

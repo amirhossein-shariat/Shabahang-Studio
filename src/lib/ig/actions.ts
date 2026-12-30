@@ -83,7 +83,7 @@ export function apply(cl: IgClient, actor: Actor, cmd: Command, now = new Date()
         const p = cl.ob.replies[index(cmd.i, cl.ob.replies.length)]; if (!p || p.removed || p.st !== "review") return no("state");
         const fb = line(f.fb, 2000); if (a === "igrepno" && !fb) return skip("برای رد کردن، دلیل را بنویسید.");
         p.st = a === "igrepok" ? "approved" : "rejected"; p.fb = fb; p.ss = false; log(`${a === "igrepok" ? "تأیید" : "رد"} پاسخ آماده`);
-        tell("staff", `کارفرما پاسخ آماده‌ی «${p.sq}» را ${a === "igrepok" ? "تأیید کرد" : "رد کرد"}${fb ? `: ${fb}` : ""}`, "replies|"); r.toast = a === "igrepok" ? "تأیید شد." : "رد شد؛ مجری مطلع می‌شود."; return r;
+        tell("staff", `کارفرما پاسخ آماده «${p.sq}» را ${a === "igrepok" ? "تأیید کرد" : "رد کرد"}${fb ? `: ${fb}` : ""}`, "replies|"); r.toast = a === "igrepok" ? "تأیید شد." : "رد شد؛ مجری مطلع می‌شود."; return r;
       }
       case "igrepchg": {
         const p = cl.ob.replies[index(cmd.i, cl.ob.replies.length)]; if (!p || p.removed || (p.st !== "approved" && p.st !== "rejected")) return no("state");
@@ -105,7 +105,7 @@ export function apply(cl: IgClient, actor: Actor, cmd: Command, now = new Date()
       const seq = Math.max(0, ...cl.items.map((x) => x.seq)) + 1, q = KIND[kind].q;
       const [y, m] = date.split("-").map(Number);
       const extra = used(cl, q, y, m, false) >= PLAN_Q[cl.plan][q];
-      const n: IgItem = { id: uid("i"), seq, code: mkCode(kind, date, seq), kind, title, date, st: "draft", stage: "script", tags: [], script: "", shots: [], overlay: "", caption: "", hashtags: "", files: [], versions: [{ n: 1, at, note: "نسخه‌ی اول" }], sent: null, rev: { script: 0, final: 0 }, seen: true, over: false, extra, reqNote: "", thread: [], notes: [], hist: [], pub: null };
+      const n: IgItem = { id: uid("i"), seq, code: mkCode(kind, date, seq), kind, title, date, st: "draft", stage: "script", tags: [], script: "", shots: [], overlay: "", caption: "", hashtags: "", files: [], versions: [{ n: 1, at, note: "نسخه اول" }], sent: null, rev: { script: 0, final: 0 }, seen: true, over: false, extra, reqNote: "", thread: [], notes: [], hist: [], pub: null };
       hist(n, "ساخت محتوا", false); cl.items.push(n); r.created = n.id; r.toast = extra ? "افزوده شد؛ این مورد خارج از سقف پکیج است." : "محتوا افزوده شد."; return r;
     }
     case "igsendreview": case "igsendfinal": {
@@ -119,9 +119,9 @@ export function apply(cl: IgClient, actor: Actor, cmd: Command, now = new Date()
     case "igwithdraw": if (!it || it.st !== "review") return no("state"); it.st = "draft"; hist(it, "پس‌گرفتن از کارفرما", false); ask(`«${it.code}» از کارفرما پس گرفته شد.`, "cal|"); return r;
     case "igready":
       if (!it || (it.st !== "draft" && it.st !== "approved")) return no("state");
-      if (!canReady(it)) return skip("این محتوا برچسب دارد و باید نسخه‌ی نهایی‌اش را کارفرما تأیید کند.");
+      if (!canReady(it)) return skip("این محتوا برچسب دارد و باید نسخه نهایی‌اش را کارفرما تأیید کند.");
       if (!it.sent) it.sent = { stage: it.stage, at, script: it.script, overlay: it.overlay, caption: it.caption, hashtags: it.hashtags, files: it.files.filter((x) => !x.removed).map((x) => ({ ...x })) };
-      it.st = "ready"; hist(it, "آماده‌ی انتشار"); ask(`«${it.code}» آماده‌ی انتشار شد.`, `cal|${it.id}`); return r;
+      it.st = "ready"; hist(it, "آماده انتشار"); ask(`«${it.code}» آماده انتشار شد.`, `cal|${it.id}`); return r;
     case "igpublish":
       if (!it || it.st !== "ready") return no("state");
       it.st = "published"; it.pub = { url: httpsUrl(f.url), at, s48: stats0(), s7: stats0() }; hist(it, "منتشر شد"); ask(`«${it.code}» منتشر شد.`, `cal|${it.id}`); return r;
@@ -137,7 +137,7 @@ export function apply(cl: IgClient, actor: Actor, cmd: Command, now = new Date()
       it.files.push({ name, url, final: false }); hist(it, `افزودن فایل «${name}»`, false); return r;
     }
     case "igfldel": { const x = it?.files[index(cmd.i, it.files.length)]; if (!it || !x) return no("bad"); x.removed = true; hist(it, `حذف نرم فایل «${x.name}»`, false); return r; }
-    case "igveradd": if (!it || it.versions.length >= MAX_LIST) return no("bad"); it.versions.push({ n: it.versions.length + 1, at, note: line(f.ver) || "نسخه‌ی جدید" }); hist(it, "ثبت نسخه‌ی کاری", false); return r;
+    case "igveradd": if (!it || it.versions.length >= MAX_LIST) return no("bad"); it.versions.push({ n: it.versions.length + 1, at, note: line(f.ver) || "نسخه جدید" }); hist(it, "ثبت نسخه کاری", false); return r;
     case "igitemdel": if (!it) return no("bad"); it.removed = true; hist(it, "حذف نرم محتوا", false); r.toast = "حذف شد؛ از «حذف‌شده‌ها» قابل بازگردانی است."; if (it.sent && it.st !== "draft") ask(`«${it.code}» از تقویم حذف شد.`, "cal|"); return r;
     case "igrestore": { const x = cl.items.find((y) => y.id === id); if (!x || !x.removed) return no("bad"); x.removed = false; hist(x, "بازگردانی محتوا", false); return r; }
     case "ignoteadd": { if (!it || it.notes.length >= 300) return no("bad"); const t = line(f.note, 2000); if (!t) return skip(); it.notes.push({ id: uid("n"), t, at, who: actor.name }); log("یادداشت داخلی روی محتوا", it.code); return r; }
@@ -153,7 +153,7 @@ export function apply(cl: IgClient, actor: Actor, cmd: Command, now = new Date()
     case "igstratsend": {
       const s = cl.strat, prev = s.sent?.doc; let n = 0;
       for (let i = 0; i < 9; i++) { if (s.sec[i].st === "approved" && prev && secVal(prev, i) === secVal(s.doc, i)) continue; s.sec[i] = { st: "review" as Dec, fb: "" }; n++; }
-      if (!n) return skip("تغییری نسبت به نسخه‌ی تأییدشده نیست.");
+      if (!n) return skip("تغییری نسبت به نسخه تأییدشده نیست.");
       const v = s.versions.length + 1; if (s.st === "approved") s.rev = 0;
       s.sent = { n: v, at, doc: structuredClone(s.doc) }; s.versions.push({ n: v, at, doc: structuredClone(s.doc), st: `ارسال برای تأیید (${nf.format(n)} بخش)` }); s.st = "review"; s.seen = false; s.over = false;
       log(`ارسال استراتژی (نسخه ${v}) برای کارفرما`); ask(`استراتژی محتوایی (نسخه ${nf.format(v)}، ${nf.format(n)} بخش) برای تأیید کارفرما ارسال شد.`, "strategy|"); return r;
@@ -176,8 +176,8 @@ export function apply(cl: IgClient, actor: Actor, cmd: Command, now = new Date()
     }
     case "igckadd": { const tt = line(f.title); if (!tt) return skip("عنوان مورد را بنویسید."); if (cl.ob.check.length >= 200) return no("limit"); cl.ob.check.push({ id: uid("k"), t: tt, done: false, removed: false }); cl.ob.done = false; log("افزودن مورد چک‌لیست راه‌اندازی"); ask(`مورد «${tt}» به چک‌لیست راه‌اندازی افزوده شد.`, "setup|"); return r; }
     case "igckdel": { const k = cl.ob.check.find((x) => x.id === id); if (!k) return no("bad"); k.removed = true; log(`حذف نرم مورد چک‌لیست: «${k.t}»`); cl.ob.done = chks(cl).length > 0 && chks(cl).every((x) => x.done); ask(`مورد «${k.t}» از چک‌لیست راه‌اندازی حذف شد.`, "setup|"); return r; }
-    case "igshadd": { if (cl.shoots.length >= 300) return no("limit"); const j = today(now); cl.shoots.push({ id: uid("s"), date: keyOf(j.jy, j.jm, j.jd), time: "۱۰:۰۰", place: "", prep: "", shots: "", shown: false, done: false }); log("افزودن جلسه‌ی فیلم‌برداری"); return r; }
-    case "igshdel": { const s = cl.shoots.find((x) => x.id === id); if (!s) return no("bad"); s.removed = true; log("حذف نرم جلسه‌ی فیلم‌برداری"); return r; }
+    case "igshadd": { if (cl.shoots.length >= 300) return no("limit"); const j = today(now); cl.shoots.push({ id: uid("s"), date: keyOf(j.jy, j.jm, j.jd), time: "۱۰:۰۰", place: "", prep: "", shots: "", shown: false, done: false }); log("افزودن جلسه فیلم‌برداری"); return r; }
+    case "igshdel": { const s = cl.shoots.find((x) => x.id === id); if (!s) return no("bad"); s.removed = true; log("حذف نرم جلسه فیلم‌برداری"); return r; }
     case "igrptadd": { if (cl.reports.length >= 300) return no("limit"); const t = today(now); cl.reports.push({ id: uid("r"), date: at, period: `${MONTHS[t.jm - 1]} ${nf.format(t.jy).replace(/٬/g, "")}`, views: 0, saves: 0, shares: 0, follows: 0, note: "", sent: false }); return r; }
     case "igrptsend": { const x = cl.reports.find((y) => y.id === id && !y.removed); if (!x) return no("bad"); x.sent = !x.sent; if (x.sent) x.seen = false; log(x.sent ? "ارسال گزارش برای کارفرما" : "پس‌گرفتن گزارش", x.period); if (x.sent) ask(`گزارش «${x.period}» برای کارفرما ارسال شد.`, `rep|r:${x.id}`); return r; }
     case "igrptdel": { const x = cl.reports.find((y) => y.id === id); if (!x) return no("bad"); x.removed = true; log("حذف نرم گزارش", x.period); return r; }
@@ -195,7 +195,7 @@ function field(cl: IgClient, path: string, value: unknown, r: Result, x: Ctx): R
   if (k === "ck") {
     const c = cl.ob.check.find((y) => y.id === a); if (!c) return no();
     c.done = on; x.log(`چک‌لیست راه‌اندازی: «${c.t}» ${on ? "انجام شد" : "برگشت"}`);
-    const all = chks(cl).every((y) => y.done); cl.ob.done = all; x.ask(all ? "همه‌ی موردهای راه‌اندازی پیج انجام شد." : `چک‌لیست راه‌اندازی: «${c.t}» ${on ? "انجام شد" : "برگشت"}.`, "setup|"); return r;
+    const all = chks(cl).every((y) => y.done); cl.ob.done = all; x.ask(all ? "همه موردهای راه‌اندازی پیج انجام شد." : `چک‌لیست راه‌اندازی: «${c.t}» ${on ? "انجام شد" : "برگشت"}.`, "setup|"); return r;
   }
   if (k === "ckt") { const c = cl.ob.check.find((y) => y.id === a); if (!c) return no(); c.t = text(value); return r; }
   if (k === "obon") { cl.ob.enabled = on; x.log(on ? "فعال‌سازی تب راه‌اندازی برای کارفرما" : "پنهان کردن تب راه‌اندازی از کارفرما"); return r; }
@@ -211,7 +211,7 @@ function field(cl: IgClient, path: string, value: unknown, r: Result, x: Ctx): R
   }
   if (k === "sh") {
     const s = cl.shoots.find((y) => y.id === a); if (!s) return no();
-    if (b === "shown" || b === "done") { s[b] = on; x.log(`جلسه‌ی فیلم‌برداری: ${b === "shown" ? "نمایش به کارفرما" : "انجام شد"}`); if (b === "shown" && on) x.ask("جلسه‌ی فیلم‌برداری برای کارفرما نمایش داده شد.", "pack|"); return r; }
+    if (b === "shown" || b === "done") { s[b] = on; x.log(`جلسه فیلم‌برداری: ${b === "shown" ? "نمایش به کارفرما" : "انجام شد"}`); if (b === "shown" && on) x.ask("جلسه فیلم‌برداری برای کارفرما نمایش داده شد.", "pack|"); return r; }
     if (b === "date") { const dk = parseDate(line(value, 20)); if (!dk) return { ...r, changed: false, toast: "تاریخ را مثل ۱۴۰۵/۰۹/۱۵ بنویسید." }; s.date = dk; return r; }
     if (b === "time" || b === "place" || b === "prep" || b === "shots") { s[b] = text(value, b === "time" ? 40 : 3000); return r; }
     return no();

@@ -24,7 +24,7 @@ type VMode = { filler: boolean; compact: boolean; grow: boolean };
 
 const V_DEFAULTS: VSettings = {
   designerName: "امیرحسین شریعت", designerPhone: "09128672522", cardNumber: "[شماره کارت]", bank: "[نام بانک]", accountName: "[نام صاحب حساب]", sheba: "IR[شماره شبا]",
-  providerLabel: "ارائه‌دهنده خدمات", currency: "ریال", noteFooter: "کلیه‌ی مبالغ به ریال می‌باشد.",
+  providerLabel: "ارائه‌دهنده خدمات", currency: "ریال", noteFooter: "کلیه مبالغ به ریال می‌باشد.",
 };
 const V_NAVY = "#14304f";
 const V_GREEN = "#4cb582";
@@ -197,7 +197,7 @@ export function mountInvoices(el: HTMLElement): () => void {
   /* ---------- list ---------- */
   function paintList() {
     const names = new Map<string, number>(); list.forEach((i) => { const k = vNorm(i.customerName); names.set(k, (names.get(k) ?? 0) + 1); });
-    const sel = q<HTMLSelectElement>("[data-i=names]"); if (sel) { sel.innerHTML = `<option value="">همه‌ی فاکتورها (${vFa(list.length)})</option>` + [...names.entries()].sort((a, b) => a[0].localeCompare(b[0], "fa")).map(([n, c]) => `<option value="${vh(n)}" ${n === nameFilter ? "selected" : ""}>${vh(n || "بدون نام")} (${vFa(c)})</option>`).join(""); if (nameFilter && !names.has(nameFilter)) nameFilter = ""; }
+    const sel = q<HTMLSelectElement>("[data-i=names]"); if (sel) { sel.innerHTML = `<option value="">همه فاکتورها (${vFa(list.length)})</option>` + [...names.entries()].sort((a, b) => a[0].localeCompare(b[0], "fa")).map(([n, c]) => `<option value="${vh(n)}" ${n === nameFilter ? "selected" : ""}>${vh(n || "بدون نام")} (${vFa(c)})</option>`).join(""); if (nameFilter && !names.has(nameFilter)) nameFilter = ""; }
     const qs = toLatinDigits(vNorm(query)).toLowerCase();
     const shown = list.filter((i) => (!nameFilter || vNorm(i.customerName) === nameFilter) && (!qs || toLatinDigits(`${i.number} ${i.customerName} ${i.customerPhone} ${i.date}`).toLowerCase().includes(qs)));
     const unpaid = shown.filter((i) => !i.paid).reduce((n, i) => n + vCalc(i).pay, 0);
@@ -315,7 +315,7 @@ export function mountInvoices(el: HTMLElement): () => void {
   function openSettings() {
     const d = q<HTMLDialogElement>("[data-set]"); if (!d) return;
     const f = (k: keyof VSettings, lab: string, ltr = false) => `<label class="block text-xs text-muted">${lab}<input name="${k}" ${ltr ? 'dir="ltr"' : ""} value="${vh(settings[k])}" class="${field} mt-1"></label>`;
-    d.innerHTML = `<form method="dialog" class="grid gap-3"><h2 class="text-lg font-black">تنظیمات فاکتور</h2>${f("providerLabel", "عنوان ارائه‌دهنده")}${f("designerName", "نام")}${f("designerPhone", "تلفن", true)}${f("cardNumber", "شماره کارت", true)}${f("bank", "بانک")}${f("accountName", "نام صاحب حساب")}${f("sheba", "شماره شبا", true)}${f("currency", "واحد پول")}<label class="block text-xs text-muted">جمله‌ی ثابت یادداشت<textarea name="noteFooter" rows="2" class="${field} mt-1">${vh(settings.noteFooter)}</textarea></label><div class="flex gap-2"><button value="ok" data-sok class="${btnGold}">ذخیره</button><button value="cancel" class="${btn}">بستن</button></div></form>`;
+    d.innerHTML = `<form method="dialog" class="grid gap-3"><h2 class="text-lg font-black">تنظیمات فاکتور</h2>${f("providerLabel", "عنوان ارائه‌دهنده")}${f("designerName", "نام")}${f("designerPhone", "تلفن", true)}${f("cardNumber", "شماره کارت", true)}${f("bank", "بانک")}${f("accountName", "نام صاحب حساب")}${f("sheba", "شماره شبا", true)}${f("currency", "واحد پول")}<label class="block text-xs text-muted">جمله ثابت یادداشت<textarea name="noteFooter" rows="2" class="${field} mt-1">${vh(settings.noteFooter)}</textarea></label><div class="flex gap-2"><button value="ok" data-sok class="${btnGold}">ذخیره</button><button value="cancel" class="${btn}">بستن</button></div></form>`;
     d.showModal();
   }
 
@@ -331,7 +331,7 @@ export function mountInvoices(el: HTMLElement): () => void {
     if (!t.closest("[data-pb],[data-i=name]")) paintPb(false);
     if (!t.closest("[data-dp],[data-i=date]") && dp) { dp = null; paintDp(); }
     const paid = g("data-paid"); if (paid) { e.stopPropagation(); return void togglePaid(paid.dataset.paid!, (paid as HTMLInputElement).checked); }
-    const cp = g("data-copy"); if (cp) { e.stopPropagation(); const src = list.find((x) => x.id === cp.dataset.copy); if (src && confirmDiscard()) { const c = JSON.parse(JSON.stringify(src)) as VInv; delete c.id; delete c.number; delete c.createdAt; delete c.updatedAt; c.paid = false; c.date = vToday(); load(c, true); toast("کپی ساخته شد؛ با ذخیره شماره‌ی تازه می‌گیرد."); } return; }
+    const cp = g("data-copy"); if (cp) { e.stopPropagation(); const src = list.find((x) => x.id === cp.dataset.copy); if (src && confirmDiscard()) { const c = JSON.parse(JSON.stringify(src)) as VInv; delete c.id; delete c.number; delete c.createdAt; delete c.updatedAt; c.paid = false; c.date = vToday(); load(c, true); toast("کپی ساخته شد؛ با ذخیره شماره تازه می‌گیرد."); } return; }
     const rm = g("data-rm"); if (rm) { e.stopPropagation(); const id = rm.dataset.rm!; if (confirm("این فاکتور حذف شود؟ (حذف نرم است و داده نابود نمی‌شود)")) { void store.remove(id).then(async () => { if (cur.id === id) { cur = vBlank(); dirty = false; saveDraft(); fillForm(); } await refresh(); toast("حذف شد."); }); } return; }
     const op = g("data-open"); if (op) { const rec = list.find((x) => x.id === op.dataset.open); if (rec && rec.id !== cur.id && confirmDiscard()) load(rec); return; }
     const act = g("data-i")?.dataset.i;
@@ -409,7 +409,7 @@ export function mountInvoices(el: HTMLElement): () => void {
     } catch { toast("خواندن اطلاعات ممکن نشد."); }
     if (!alive) return;
     let draft: VInv | null = null; try { const d = localStorage.getItem("sh-inv-draft"); draft = d ? (JSON.parse(d) as VInv) : null; } catch { /* ignore */ }
-    if (draft) { cur = draft; dirty = true; toast("پیش‌نویس ذخیره‌نشده‌ی قبلی بازیابی شد."); }
+    if (draft) { cur = draft; dirty = true; toast("پیش‌نویس ذخیره‌نشده قبلی بازیابی شد."); }
     fillForm(); paintList();
     if (document.fonts?.ready) void document.fonts.ready.then(() => alive && paintPreview());
   })();

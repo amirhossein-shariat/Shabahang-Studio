@@ -14,18 +14,18 @@ export function buildLlms(full: boolean): string {
   L.push(`> ${SITE_TAGLINE.en} offering ${pillars.map((p) => p.name.en).join(", ")}. | ${SITE_TAGLINE.fa}: ${pillars.map((p) => p.name.fa).join("، ")}.`, "");
   L.push(`Site: ${SITE_URL} · Languages: Persian (fa, default), English (en) · Content last updated: ${CONTENT_UPDATED} · Currency: toman (Iran).`, "");
   L.push("## Pages", "");
-  L.push(`- [Home / صفحه‌ی اصلی](${SITE_URL}/fa): ${SITE_TAGLINE.fa}.`, `- [Services overview / خدمات](${SITE_URL}/fa/services): ${PAGE_SEO.services.description.fa}`);
+  L.push(`- [Home / صفحه اصلی](${SITE_URL}/fa): ${SITE_TAGLINE.fa}.`, `- [Services overview / خدمات](${SITE_URL}/fa/services): ${PAGE_SEO.services.description.fa}`);
   for (const p of pillars) L.push(`- [${p.name.en} / ${p.name.fa}](${SITE_URL}/fa/services/${p.id}) ([EN](${SITE_URL}/en/services/${p.id})): ${p.summary.en} ${p.summary.fa}`);
-  L.push(`- [About / درباره‌ی ما](${SITE_URL}/fa/about)`, `- [Contact / تماس](${SITE_URL}/fa/contact): phone ${PHONE.display}, ${EMAIL}, replies 9:00–21:00.`, "");
+  L.push(`- [About / درباره ما](${SITE_URL}/fa/about)`, `- [Contact / تماس](${SITE_URL}/fa/contact): phone ${PHONE.display}, ${EMAIL}, replies 9:00–21:00.`, "");
   L.push("## Services", "");
-  for (const p of pillars) { L.push(`### ${p.name.en} / ${p.name.fa}`, `${p.intro.en}`, `${p.intro.fa}`, `How it is bought / نحوه‌ی همکاری: ${p.model.en} / ${p.model.fa}`, ""); for (const s of p.subs) L.push(`- ${s.name.en} / ${s.name.fa}: ${s.text.en} ${s.text.fa}`); L.push(""); }
+  for (const p of pillars) { L.push(`### ${p.name.en} / ${p.name.fa}`, `${p.intro.en}`, `${p.intro.fa}`, `How it is bought / نحوه همکاری: ${p.model.en} / ${p.model.fa}`, ""); for (const s of p.subs) L.push(`- ${s.name.en} / ${s.name.fa}: ${s.text.en} ${s.text.fa}`); L.push(""); }
   L.push("## Instagram packages (Bronze, Silver, Gold) / پکیج‌های اینستاگرام", "");
-  L.push(`Prices in toman, total for the whole contract period, setup fee excluded. Valid until the end of 1405 (2027-03-20). / مبلغ کل هر دوره به تومان، بدون هزینه‌ی راه‌اندازی؛ معتبر تا پایان ۱۴۰۵.`, "");
+  L.push(`Prices in toman, total for the whole contract period, setup fee excluded. Valid until the end of 1405 (2027-03-20). / مبلغ کل هر دوره به تومان، بدون هزینه راه‌اندازی؛ معتبر تا پایان ۱۴۰۵.`, "");
   L.push("| Plan | " + P.durations.map((d) => `${d.label.en} (${d.discountPercent}% off)`).join(" | ") + " |", "|---|" + P.durations.map(() => "---|").join(""));
   for (const pl of P.plans) L.push(`| ${pl.name.en} / ${pl.name.fa} | ` + P.durations.map((d) => nf(priceFor(pl, d).total)).join(" | ") + " |");
-  L.push("", `Setup fee / هزینه‌ی راه‌اندازی: ${nf(P.terms.setupAmount)} toman, one-time; free on a 6-month contract.`, "");
+  L.push("", `Setup fee / هزینه راه‌اندازی: ${nf(P.terms.setupAmount)} toman, one-time; free on a 6-month contract.`, "");
   L.push("## Website design packages / پکیج‌های طراحی سایت", "");
-  L.push("Build (one-time fixed price, toman) / ساخت (مبلغ کل پروژه): " + WB.plans.map((pl) => `${pl.name.en} / ${pl.name.fa} ${nf(pl.basePrice)}`).join(" · "), "Support (monthly base price, toman; 3 and 6 month contracts get 6% and 12% off) / پشتیبانی (قیمت پایه‌ی ماهانه): " + WS.plans.map((pl) => `${pl.name.en} / ${pl.name.fa} ${nf(pl.basePrice)}`).join(" · "), `Prices valid until the end of 1405 (2027-03-20). Details: ${SITE_URL}/fa/services/website`, "");
+  L.push("Build (one-time fixed price, toman) / ساخت (مبلغ کل پروژه): " + WB.plans.map((pl) => `${pl.name.en} / ${pl.name.fa} ${nf(pl.basePrice)}`).join(" · "), "Support (monthly base price, toman; 3 and 6 month contracts get 6% and 12% off) / پشتیبانی (قیمت پایه ماهانه): " + WS.plans.map((pl) => `${pl.name.en} / ${pl.name.fa} ${nf(pl.basePrice)}`).join(" · "), `Prices valid until the end of 1405 (2027-03-20). Details: ${SITE_URL}/fa/services/website`, "");
   if (full) {
     for (const [C, nm] of [[WB, "Website build / ساخت سایت"], [WS, "Website support / پشتیبانی سایت"]] as const) { L.push(`### ${nm}`, ""); for (const pl of C.plans) { L.push(`**${pl.name.en} / ${pl.name.fa}**:`); for (const f of pl.features) L.push(`- ${f.label.en} / ${f.label.fa}: ${f.off ? "not included / " : ""}${f.value.en} / ${f.value.fa}`); L.push(""); } }
     L.push("### What each plan includes / امکانات هر پکیج", "");

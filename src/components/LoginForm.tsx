@@ -22,14 +22,14 @@ type Msg = "" | "required" | "badId" | "short" | "mismatch" | "notReady" | "inva
 const CODE = {
   fa: {
     remember: "این دستگاه را ۳۰ روز به خاطر بسپار", code: "کد ۶ رقمی", verifyTitle: "کد تأیید ایمیل", resetTitle: "بازیابی رمز", newPw: "رمز جدید", newPw2: "تکرار رمز جدید",
-    verifyBtn: "تأیید", resetBtn: "ثبت رمز جدید", resend: "ارسال دوباره‌ی کد", resent: "اگر حسابی با این ایمیل باشد، کد تازه فرستاده شد.", back: "بازگشت",
-    signupSent: "کد تأیید به ایمیل شما فرستاده شد (۱۵ دقیقه اعتبار دارد). پوشه‌ی اسپم را هم ببینید.", resetSent: "اگر این ایمیل ثبت شده باشد، کد برایش فرستاده شد (۱۵ دقیقه اعتبار دارد).",
+    verifyBtn: "تأیید", resetBtn: "ثبت رمز جدید", resend: "ارسال دوباره کد", resent: "اگر حسابی با این ایمیل ثبت شده باشد، کد تازه‌ای برایش ارسال می‌شود.", back: "بازگشت",
+    signupSent: "کد تأیید به ایمیل شما ارسال شد و تا ۱۵ دقیقه معتبر است. اگر آن را در صندوق ورودی نمی‌بینید، پوشه اسپم (Spam) را هم بررسی کنید.", resetSent: "اگر این ایمیل در سایت ثبت شده باشد، کد بازیابی برایش ارسال می‌شود و تا ۱۵ دقیقه معتبر است. اگر آن را در صندوق ورودی نمی‌بینید، پوشه اسپم (Spam) را هم بررسی کنید.",
     badCode: "کد درست نیست یا منقضی شده است.", verifyOk: "ایمیل تأیید شد. حالا با شناسه و رمزتان وارد شوید.", resetOk: "رمز عوض شد. با رمز جدید وارد شوید.",
   },
   en: {
     remember: "Remember this device for 30 days", code: "6-digit code", verifyTitle: "Email confirmation code", resetTitle: "Reset password", newPw: "New password", newPw2: "Repeat new password",
-    verifyBtn: "Confirm", resetBtn: "Save new password", resend: "Send the code again", resent: "If an account uses this email, a new code was sent.", back: "Back",
-    signupSent: "A confirmation code was sent to your email (valid for 15 minutes). Check the spam folder too.", resetSent: "If this email is registered, a code was sent to it (valid for 15 minutes).",
+    verifyBtn: "Confirm", resetBtn: "Save new password", resend: "Send the code again", resent: "If an account uses this email, we will send it a new code.", back: "Back",
+    signupSent: "We sent a confirmation code to your email. It is valid for 15 minutes. If you cannot find it in your inbox, please check your spam folder.", resetSent: "If this email is registered, we will send it a reset code, valid for 15 minutes. If you cannot find it in your inbox, please check your spam folder.",
     badCode: "The code is wrong or has expired.", verifyOk: "Email confirmed. You can now sign in with your ID and password.", resetOk: "Password changed. Sign in with the new one.",
   },
 } as const;

@@ -11,7 +11,7 @@ type Toast = (t: string) => void;
 const UNIT_CLS: Record<UnitSt, string> = { unpaid: "border-amber/50 text-amber", pending: "border-violet/60 text-[#b8aeff]", paid: "border-emerald-400/60 text-emerald-400", rejected: "border-red-400/60 text-red-300" };
 const Chip = ({ st }: { st: UnitSt }) => <span className={"shrink-0 rounded-full border px-3 py-1 text-[11px] font-bold " + UNIT_CLS[st]}>{UNIT_FA[st]}</span>;
 const MONEY = (n: number) => `${nf.format(n)} میلیون تومان`;
-const ERR: Record<string, string> = { state: "وضعیت این مورد عوض شده است.", last: "حداقل یک کارت باید فعال بماند.", forbidden: "اجازه‌ی این کار را ندارید.", bad_request: "ورودی‌ها را بررسی کنید.", no_client: "کارفرما پیدا نشد." };
+const ERR: Record<string, string> = { state: "وضعیت این مورد عوض شده است.", last: "حداقل یک کارت باید فعال بماند.", forbidden: "اجازه این کار را ندارید.", bad_request: "ورودی‌ها را بررسی کنید.", no_client: "کارفرما پیدا نشد." };
 const num = (s: string) => Number(s.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٫]/g, ".").replace(/[^\d.]/g, "")) || 0;
 
 function useFinance(toast: Toast) {
@@ -57,7 +57,7 @@ function PayForm({ i, u, account, post, close, toast }: { i: Invoice; u: Unit; a
   }
   return (
     <div className="mt-3 rounded-xl border border-white/10 bg-black/20 p-4">
-      <p className="text-sm font-bold">نحوه‌ی پرداخت</p>
+      <p className="text-sm font-bold">نحوه پرداخت</p>
       <div className="mt-2 flex flex-wrap gap-2">{i.methods.map((m) => <button key={m} type="button" aria-pressed={method === m} onClick={() => setMethod(m)} className={"rounded-full border px-4 py-1.5 text-xs font-bold " + (method === m ? "border-gold bg-gold/15 text-gold-light" : "border-white/15 text-muted")}>{m}</button>)}</div>
       {!method ? <p className="mt-3 text-xs text-muted">یکی از روش‌ها را انتخاب کنید.</p> : (
         <div className="mt-3 grid gap-3">
@@ -112,7 +112,7 @@ export function ClientFinance({ userId, toast }: { userId: number; toast: Toast 
                 );
               })}
             </div>
-            <button type="button" onClick={() => setView(i)} className={btn + " mt-4"}>مشاهده‌ی فاکتور</button>
+            <button type="button" onClick={() => setView(i)} className={btn + " mt-4"}>مشاهده فاکتور</button>
           </div>
         </div>
       ))}
@@ -131,7 +131,7 @@ export function ClientFinance({ userId, toast }: { userId: number; toast: Toast 
 
 type Draft = { client: number; title: string; terms: Terms; methods: string[]; accountId: number; lines: { t: string; amt: string }[]; units: { label: string; amount: string; due: string; note: string }[] };
 const DRAFT = "sh-invoice-draft";
-const blank = (): Draft => ({ client: 0, title: "", terms: "cash", methods: [...METHODS.slice(0, 3)], accountId: 0, lines: [{ t: "", amt: "" }], units: [{ label: "تسویه‌ی نقدی", amount: "", due: "", note: "" }] });
+const blank = (): Draft => ({ client: 0, title: "", terms: "cash", methods: [...METHODS.slice(0, 3)], accountId: 0, lines: [{ t: "", amt: "" }], units: [{ label: "تسویه نقدی", amount: "", due: "", note: "" }] });
 
 function NewInvoice({ data, post, close }: { data: Data; post: Post; close: () => void }) {
   const [d, set] = useState<Draft>(() => { try { return { ...blank(), ...JSON.parse(localStorage.getItem(DRAFT) ?? "{}") }; } catch { return blank(); } });
@@ -223,7 +223,7 @@ export function Accounts({ toast }: { toast: Toast }) {
   return (
     <section className="pn-view">
       <Head title="کارت‌ها و حساب‌های بانکی" sub="چند حساب ثبت کنید و برای هر فاکتور یا هر کارفرما هر زمان خواستید تغییر دهید." />
-      <label className="mb-5 block max-w-xs text-xs text-muted">حساب پیش‌فرض برای<select value={client} onChange={(e) => setClient(Number(e.target.value))} className="mt-1 w-full rounded-xl border border-white/15 bg-midnight px-3 py-2 text-sm text-text"><option value={0}>همه‌ی کارفرمایان</option>{data.clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+      <label className="mb-5 block max-w-xs text-xs text-muted">حساب پیش‌فرض برای<select value={client} onChange={(e) => setClient(Number(e.target.value))} className="mt-1 w-full rounded-xl border border-white/15 bg-midnight px-3 py-2 text-sm text-text"><option value={0}>همه کارفرمایان</option>{data.clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
       <div className="grid gap-5">
         {data.accounts.map((a) => (
           <div key={a.id} className={card + (a.on ? "" : " opacity-60")}>

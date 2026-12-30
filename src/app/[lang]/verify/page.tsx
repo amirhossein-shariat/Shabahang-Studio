@@ -10,7 +10,7 @@ import TokenAction from "@/components/TokenAction";
 export async function generateMetadata({ params }: PageProps<"/[lang]/verify">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  return pageMeta({ lang, page: "verify", title: lang === "fa" ? "شباهنگ استودیو" : "Shabahang Studio", description: lang === "fa" ? "صفحه‌ی خصوصی حساب کاربری." : "Private account page.", noindex: true });
+  return pageMeta({ lang, page: "verify", title: lang === "fa" ? "شباهنگ استودیو" : "Shabahang Studio", description: lang === "fa" ? "صفحه خصوصی حساب کاربری." : "Private account page.", noindex: true });
 }
 
 /** Private page opened from an e-mail link. noindex, also listed in robots.ts. */

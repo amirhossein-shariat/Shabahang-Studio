@@ -31,7 +31,7 @@ const btn = "rounded-full border border-gold/60 px-5 py-2 text-sm font-bold text
 const ROLE = { client: "کارفرما", staff: "مجری", admin: "ادمین", ceo: "مدیرعامل" } as const;
 const ERR: Record<string, string> = {
   wrong_password: "رمز فعلی درست نیست.", weak: "این رمز ضعیف یا رایج است.", short: "رمز باید حداقل ۸ نویسه باشد.", same_password: "رمز جدید باید با قبلی فرق کند.", invalid_totp: "کد درست نیست.",
-  forbidden: "اجازه‌ی این کار را ندارید.", ceo_only: "فقط مدیرعامل می‌تواند این کار را بکند.", not_on_yourself: "این کار روی حساب خودتان ممکن نیست.", email_not_verified: "ایمیل این کاربر هنوز تأیید نشده؛ ابتدا «تأیید دستی ایمیل» را بزنید.",
+  forbidden: "اجازه این کار را ندارید.", ceo_only: "فقط مدیرعامل می‌تواند این کار را بکند.", not_on_yourself: "این کار روی حساب خودتان ممکن نیست.", email_not_verified: "ایمیل این کاربر هنوز تأیید نشده؛ ابتدا «تأیید دستی ایمیل» را بزنید.",
   too_many_requests: "درخواست‌ها زیاد بود؛ کمی بعد دوباره امتحان کنید.", totp_mandatory: "برای این نقش، دو‌مرحله‌ای اجباری است.",
 };
 const fmt = (s: string | null) => (s ? new Date(s).toLocaleString("fa-IR", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Tehran" }) : "—");
@@ -179,7 +179,7 @@ export default function AccountPanel({ lang }: { lang: string }) {
 
   return (
     <Shell items={items} current={cur} pick={pick} name={me.name} roleLabel={ROLE[me.role]} siteHref={`/${lang}`} onLogout={() => void logout()} status={status} tour={tour} setTour={setTour}>
-      {locked && <p role="alert" className="mb-6 rounded-xl border border-amber/50 bg-amber/10 p-4 text-sm leading-7">{me.mustChangePassword ? "رمز شما موقت است؛ ابتدا رمز جدید انتخاب کنید." : "برای نقش شما، تأیید دومرحله‌ای با برنامه‌ی احراز هویت اجباری است؛ ابتدا آن را فعال کنید."}</p>}
+      {locked && <p role="alert" className="mb-6 rounded-xl border border-amber/50 bg-amber/10 p-4 text-sm leading-7">{me.mustChangePassword ? "رمز شما موقت است؛ ابتدا رمز جدید انتخاب کنید." : "برای نقش شما، تأیید دومرحله‌ای با برنامه احراز هویت اجباری است؛ ابتدا آن را فعال کنید."}</p>}
       {!locked && pending && cur === "home" && <PendingHome name={me.name} lang={lang} />}
       {!locked && !pending && cur === "home" && (!store.loaded || !projects ? loading
         : me.role === "client" ? <ClientHome name={me.name} pack={pack} projects={list} notes={store.notes} contacts={contacts} go={go} renew={() => go("order")} above={<>{hasIg && board("await")}<PayCard go={go} /></>} below={hasIg ? board("boxes") : null} />
@@ -208,7 +208,7 @@ export default function AccountPanel({ lang }: { lang: string }) {
 
 function PendingHome({ name, lang }: { name: string; lang: string }) {
   const links = [
-    ["خدمات ما", "همه‌ی کارهایی که برای برند شما انجام می‌دهیم", "services"],
+    ["خدمات ما", "همه کارهایی که برای برند شما انجام می‌دهیم", "services"],
     ["پکیج‌های اینستاگرام", "مدیریت پیج، ریلز و محتوا با قیمت", "services/growth"],
     ["طراحی سایت", "پکیج‌های ساخت و پشتیبانی سایت", "services/website"],
     ["تماس با ما", "پیش از فعال‌سازی هم پاسخ‌گو هستیم", "contact"],
@@ -263,12 +263,12 @@ function Account({ me, onAll, onTour }: { me: Me; onAll: () => void; onTour?: ()
     <section className={card}>
       <h2 className="font-black">اطلاعات حساب</h2>
       <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-        <div><dt className="text-muted">شناسه‌ی کاربری</dt><dd dir="ltr" className="mt-1 text-start font-latin">{me.username}</dd></div>
+        <div><dt className="text-muted">شناسه کاربری</dt><dd dir="ltr" className="mt-1 text-start font-latin">{me.username}</dd></div>
         <div><dt className="text-muted">ایمیل</dt><dd dir="ltr" className="mt-1 text-start font-latin">{me.email}</dd></div>
         <div><dt className="text-muted">نقش</dt><dd className="mt-1">{ROLE[me.role]}</dd></div>
         <div><dt className="text-muted">تأیید دومرحله‌ای</dt><dd className="mt-1">{me.totp ? "فعال" : "غیرفعال"}</dd></div>
       </dl>
-      <button type="button" className={btn + " mt-4"} onClick={onAll}>خروج از همه‌ی دستگاه‌ها</button>
+      <button type="button" className={btn + " mt-4"} onClick={onAll}>خروج از همه دستگاه‌ها</button>
     </section>
     {onTour && <section className={card}><h2 className="font-black">آموزش</h2><p className="mt-1 text-sm text-muted">راهنمای ۵ مرحله‌ای با نشان دادن تب‌ها؛ هر زمان می‌توانید دوباره ببینید.</p><button type="button" onClick={onTour} className={btnGold + " mt-3"}>شروع آموزش</button></section>}
     </div>
@@ -314,7 +314,7 @@ function Security({ me, reload }: { me: Me; reload: () => Promise<void> }) {
         </form>
       </section>
       <section className={card}>
-        <h2 className="font-black">تأیید دومرحله‌ای (برنامه‌ی احراز هویت)</h2>
+        <h2 className="font-black">تأیید دومرحله‌ای (برنامه احراز هویت)</h2>
         <p className="mt-2 text-sm leading-7 text-muted">با برنامه‌هایی مثل Google Authenticator یا Aegis؛ بدون پیامک.</p>
         {me.totp ? (
           me.role === "client" ? (
@@ -328,7 +328,7 @@ function Security({ me, reload }: { me: Me; reload: () => Promise<void> }) {
         ) : setup ? (
           <form onSubmit={enableTotp} className="mt-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={setup.qr} alt="کد QR برای افزودن حساب به برنامه‌ی احراز هویت" width={220} height={220} className="rounded-xl bg-white p-2" />
+            <img src={setup.qr} alt="کد QR برای افزودن حساب به برنامه احراز هویت" width={220} height={220} className="rounded-xl bg-white p-2" />
             <p className="mt-3 text-xs text-muted">یا کلید را دستی وارد کنید:</p>
             <code dir="ltr" className="mt-1 block break-all rounded-lg bg-black/30 p-2 text-start text-sm">{setup.secret}</code>
             <label htmlFor="code" className="mt-4 block text-sm">کد ۶ رقمی برنامه<input id="code" name="code" inputMode="numeric" dir="ltr" autoComplete="one-time-code" required className={field} /></label>

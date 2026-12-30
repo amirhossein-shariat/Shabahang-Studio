@@ -18,7 +18,7 @@ export function ClientHome({ name, pack, projects, notes, contacts, go, renew, a
   const approvals = projects.flatMap((p) => p.deliveries.filter((d) => d.st === "await").map((d) => ({ p, d })));
   return (
     <section className="pn-view">
-      <Head title={`سلام، ${name}`} sub="خلاصه‌ی وضعیت شما." />
+      <Head title={`سلام، ${name}`} sub="خلاصه وضعیت شما." />
       {above}
       {approvals.length > 0 && <div className={card + " mb-5 !border-gold/40"}><h2 className="font-black">منتظر تأیید شما</h2><div className="mt-3 grid gap-2">{approvals.map(({ p, d }) => <button key={d.id} type="button" onClick={() => go("projects", p.id)} className={row + " flex items-center justify-between gap-3 text-start text-sm"}><span><b>{d.title}</b><span className="block text-xs text-muted">{p.title}</span></span><span className="text-gold">‹</span></button>)}</div></div>}
       <div className="grid gap-5 lg:grid-cols-2">
@@ -36,7 +36,7 @@ export function ClientHome({ name, pack, projects, notes, contacts, go, renew, a
                 <span className="flex items-start justify-between gap-3"><span className="font-bold">{p.title}</span><span className="shrink-0 text-xs text-muted">{nf.format(p.stages.filter((s) => s.done).length)} از {nf.format(p.stages.length)} مرحله</span></span><Bar pct={progress(p)} />
               </button>
             ))}
-            {!pack && active.length === 0 && <><Empty>پکیج یا پروژه‌ی فعالی ندارید.</Empty><button type="button" onClick={() => go("order")} className={btnGold + " justify-self-center"}>سفارش جدید</button></>}
+            {!pack && active.length === 0 && <><Empty>پکیج یا پروژه فعالی ندارید.</Empty><button type="button" onClick={() => go("order")} className={btnGold + " justify-self-center"}>سفارش جدید</button></>}
           </div>
         </div>
         <div className={card}>
@@ -45,7 +45,7 @@ export function ClientHome({ name, pack, projects, notes, contacts, go, renew, a
             {notes.slice(0, 3).map((n) => <p key={n.id} className="flex items-start gap-2 rounded-lg border border-white/[0.12] bg-black/25 px-3 py-2 text-xs"><i aria-hidden="true" className={"mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full " + (n.read ? "bg-white/25" : "bg-gold")} /><span className={"flex-1 " + (n.read ? "text-muted" : "")}>{n.text}</span></p>)}
             {notes.length === 0 && <p className="text-xs text-muted">اعلان تازه‌ای نیست.</p>}
           </div>
-          <button type="button" onClick={() => go("notes")} className="mt-3 text-xs font-bold text-gold">همه‌ی اعلان‌ها ‹</button>
+          <button type="button" onClick={() => go("notes")} className="mt-3 text-xs font-bold text-gold">همه اعلان‌ها ‹</button>
         </div>
         <div className={card}>
           <h2 className="flex items-center gap-2 font-black"><span className="text-gold"><Icon k="messages" /></span>پیام‌ها</h2>
@@ -70,11 +70,11 @@ export function StaffWork({ projects, unread, go, title }: { projects: Project[]
       {title && <Head title="کارتابل" sub="کارهای امروز شما در یک نگاه." />}
       <div className="grid !grid-cols-2 gap-5">
         <button type="button" onClick={() => go("messages")} className={card + " text-start hover:border-gold/50"}><p className="text-3xl font-black text-gold-light">{nf.format(unread)}</p><p className="mt-1 text-sm text-muted">پیام خوانده‌نشده</p></button>
-        <button type="button" onClick={() => go("projects")} className={card + " text-start hover:border-gold/50"}><p className="text-3xl font-black text-gold-light">{nf.format(open.length)}</p><p className="mt-1 text-sm text-muted">پروژه‌ی در حال انجام</p></button>
+        <button type="button" onClick={() => go("projects")} className={card + " text-start hover:border-gold/50"}><p className="text-3xl font-black text-gold-light">{nf.format(open.length)}</p><p className="mt-1 text-sm text-muted">پروژه در حال انجام</p></button>
       </div>
       <div className="mt-4 grid gap-5 md:grid-cols-2">
         <div className={card}><h2 className="font-black">درخواست‌های ویرایش</h2><div className="mt-3 grid gap-2">{edits.length === 0 ? <Empty>همه‌چیز مرتب است.</Empty> : edits.map(({ p, d }) => <button key={d.id} type="button" onClick={() => go("projects", p.id)} className={row + " text-start text-sm"}><b>{d.title}</b><span className="block text-xs text-muted">{p.clientName} · {p.title}</span><span className="block text-xs text-amber">{d.note}</span></button>)}</div></div>
-        <div className={card}><h2 className="font-black">پروژه‌های در جریان</h2><div className="mt-3 grid gap-2">{open.length === 0 ? <Empty>پروژه‌ای در جریان نیست.</Empty> : open.map((p) => <button key={p.id} type="button" onClick={() => go("projects", p.id)} className={row + " text-start text-sm"}><b>{p.title}</b><span className="block text-xs text-muted">{p.clientName} · مرحله‌ی «{p.stages.find((s) => !s.done)?.n}»</span><Bar pct={progress(p)} /></button>)}</div></div>
+        <div className={card}><h2 className="font-black">پروژه‌های در جریان</h2><div className="mt-3 grid gap-2">{open.length === 0 ? <Empty>پروژه‌ای در جریان نیست.</Empty> : open.map((p) => <button key={p.id} type="button" onClick={() => go("projects", p.id)} className={row + " text-start text-sm"}><b>{p.title}</b><span className="block text-xs text-muted">{p.clientName} · مرحله «{p.stages.find((s) => !s.done)?.n}»</span><Bar pct={progress(p)} /></button>)}</div></div>
       </div>
     </section>
   );

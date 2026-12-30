@@ -74,7 +74,7 @@ export async function createProject(actor: SessionUser, ip: string, clientId: nu
     const id = String(r.rows[0].id);
     await setStaff(c, id, p.staff);
     await audit({ actorId: actor.id, action: "پروژه: ساخته شد", target: `project:${id} user:${clientId}`, ip }, c);
-    await addNotes(c, id, clientId, actor, [{ to: "client", t: `پروژه‌ی «${p.title}» برای شما ساخته شد.` }]);
+    await addNotes(c, id, clientId, actor, [{ to: "client", t: `پروژه «${p.title}» برای شما ساخته شد.` }]);
     return { result: "ok" as const, id };
   });
 }

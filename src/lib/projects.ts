@@ -39,7 +39,7 @@ export function applyProject(p: ProjectDoc, title: string, actor: { role: "clien
   const stage = () => p.stages.find((s) => s.id === c.id);
   const delivery = () => p.deliveries.find((d) => d.id === c.id && !d.removed);
   switch (c.a) {
-    case "stageToggle": { const s = stage(); if (!s) return no("state"); s.done = !s.done; out.audit = `مرحله ${s.done ? "انجام شد" : "دوباره باز شد"}: ${s.n}`; out.notes.push({ to: "client", t: `مرحله‌ی «${s.n}» در «${title}» به‌روز شد.` }); return out; }
+    case "stageToggle": { const s = stage(); if (!s) return no("state"); s.done = !s.done; out.audit = `مرحله ${s.done ? "انجام شد" : "دوباره باز شد"}: ${s.n}`; out.notes.push({ to: "client", t: `مرحله «${s.n}» در «${title}» به‌روز شد.` }); return out; }
     case "stageAdd": { const n = text(c.t, 60); if (!n) return no("bad_request"); if (p.stages.length >= 20) return no("limit"); p.stages.push({ id: newId(), n, done: false }); out.audit = `مرحله افزوده شد: ${n}`; return out; }
     case "stageRename": { const s = stage(), n = text(c.t, 60); if (!s || !n) return no("bad_request"); s.n = n; out.audit = `نام مرحله عوض شد: ${n}`; return out; }
     case "stageDel": { const s = stage(); if (!s) return no("state"); if (p.stages.length <= 1) return no("limit"); p.stages = p.stages.filter((x) => x !== s); out.audit = `مرحله حذف شد: ${s.n}`; return out; }

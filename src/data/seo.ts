@@ -22,7 +22,7 @@ export const PAGE_SEO: Record<"services" | PillarId, { title: L; description: L 
   services: {
     title: { fa: "خدمات شباهنگ استودیو: برندینگ، طراحی سایت و اینستاگرام", en: "Services: branding, web and Instagram | Shabahang Studio" },
     description: {
-      fa: "خدمات شباهنگ استودیو: برندینگ و هویت بصری، طراحی سایت، طراحی اپلیکیشن، و شبکه‌های اجتماعی و محتوا با پکیج‌های ماهانه‌ی اینستاگرام.",
+      fa: "خدمات شباهنگ استودیو: برندینگ و هویت بصری، طراحی سایت، طراحی اپلیکیشن، و شبکه‌های اجتماعی و محتوا با پکیج‌های ماهانه اینستاگرام.",
       en: "Shabahang Studio's services: branding and visual identity, website design, app design, and social media content with monthly Instagram packages.",
     },
   },
@@ -43,14 +43,14 @@ export const PAGE_SEO: Record<"services" | PillarId, { title: L; description: L 
   website: {
     title: { fa: "طراحی سایت: پکیج ساخت سایت و پشتیبانی | شباهنگ", en: "Website design: build and support packages | Shabahang" },
     description: {
-      fa: "پکیج‌های ساخت سایت معرفی، شرکتی و فروشگاهی با قیمت ثابت و ضمانت رفع باگ، به‌علاوه‌ی پکیج‌های پشتیبانی ماهانه‌ی سایت برنزی، نقره‌ای و طلایی.",
+      fa: "پکیج‌های ساخت سایت معرفی، شرکتی و فروشگاهی با قیمت ثابت و ضمانت رفع باگ، به‌علاوه پکیج‌های پشتیبانی ماهانه سایت برنزی، نقره‌ای و طلایی.",
       en: "Fixed-price packages to build a presentation, company or store website with a bug-fix warranty, plus Bronze, Silver and Gold monthly website support.",
     },
   },
   app: {
     title: { fa: "طراحی اپلیکیشن و پنل سفارشی | شباهنگ استودیو", en: "Custom app and admin panel design | Shabahang Studio" },
     description: {
-      fa: "طراحی و ساخت اپلیکیشن و پنل مدیریتی سفارشی مطابق فرایند کار شما، همراه با پشتیبانی. قیمت پس از مشاوره‌ی رایگان و بر اساس نیاز اعلام می‌شود.",
+      fa: "طراحی و ساخت اپلیکیشن و پنل مدیریتی سفارشی مطابق فرایند کار شما، همراه با پشتیبانی. قیمت پس از مشاوره رایگان و بر اساس نیاز اعلام می‌شود.",
       en: "Design and build of custom apps and admin panels around how you work, with support. The price is shared after a free consultation, based on your needs.",
     },
   },

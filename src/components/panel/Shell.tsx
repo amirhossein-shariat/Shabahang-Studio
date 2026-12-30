@@ -65,7 +65,7 @@ export default function Shell({ items, current, pick, name, roleLabel, siteHref,
   );
   const foot = (
     <div className="mt-3 flex gap-2 border-t border-white/10 pt-3 text-xs font-bold">
-      <Link href={siteHref} className="flex-1 rounded-xl border border-white/15 px-3 py-2 text-center text-muted hover:text-gold">صفحه‌ی اصلی سایت</Link>
+      <Link href={siteHref} className="flex-1 rounded-xl border border-white/15 px-3 py-2 text-center text-muted hover:text-gold">صفحه اصلی سایت</Link>
       <button type="button" onClick={onLogout} className="rounded-xl border border-white/15 px-4 py-2 text-muted hover:text-gold">خروج</button>
     </div>
   );
