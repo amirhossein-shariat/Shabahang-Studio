@@ -379,6 +379,34 @@ ok(!!home.headers.get("x-content-type-options"), "nosniff header present");
   ok((await own(boss, "PUT", "invoices", { items: [] })).j.number === 2, "a number is never reused");
   ok((await own(boss, "GET", "contacts")).j === null && (await own(boss, "PUT", "contacts", [{ name: "x" }])).s === 200 && (await own(boss, "GET", "contacts")).j.length === 1, "contacts are stored");
 
+  /* --- profile photo and «online» --- */
+  {
+    const hdr = (c, extra = {}) => ({ cookie: Object.entries(c.jar).map(([k, v]) => `${k}=${v}`).join("; "), origin: base, ...extra });
+    const jpeg = (w, h) => new Uint8Array([0xff, 0xd8, 0xff, 0xc0, 0, 11, 8, h >> 8, h & 255, w >> 8, w & 255, 1, 1, 17, 0, 0xff, 0xd9]);
+    const put = (c, bytes, extra) => fetch(base + "/api/avatar", { method: "POST", headers: hdr(c, { "content-type": "application/octet-stream", ...extra }), body: bytes });
+    const see = (c, id) => fetch(`${base}/api/avatar?u=${id}`, { headers: hdr(c) });
+    ok((await put(A, new TextEncoder().encode("<svg onload=alert(1)>"))).status === 415, "a photo must really be a JPEG");
+    ok((await put(A, jpeg(5000, 5000))).status === 415, "oversized pictures are refused");
+    ok((await put(A, new Uint8Array(300 * 1024))).status === 413, "heavy photos are refused");
+    ok((await put(A, jpeg(400, 400), { origin: "https://evil.example" })).status === 403, "foreign Origin cannot set a photo");
+    ok((await put(A, jpeg(400, 400))).status === 200, "photo saved");
+    const r = await see(A, A.id); ok(r.status === 200 && r.headers.get("content-type") === "image/jpeg", "owner sees the photo");
+    ok((await see(S1, A.id)).status === 200 && (await see(boss, A.id)).status === 200, "linked executor and CEO see it");
+    ok((await see(B, A.id)).status === 404 && (await fetch(`${base}/api/avatar?u=${A.id}`)).status === 401, "strangers and signed-out visitors do not");
+    ok((await A.req("/api/auth/me")).j.user.avatar > 0, "own account knows its photo");
+    const contact = async () => (await S1.req("/api/messages")).j.contacts.find((c) => c.id === A.id);
+    await query("UPDATE users SET last_active_at = NULL WHERE id = $1", [A.id]);
+    ok((await contact()).online === false && (await contact()).avatar > 0, "offline until the panel reports");
+    await query("UPDATE sessions SET last_seen_at = now() - interval '10 minutes' WHERE user_id = $1", [A.id]);
+    ok((await A.req("/api/presence", {})).s === 200, "presence reported");
+    ok((await query("SELECT count(*)::int n FROM sessions WHERE user_id = $1 AND revoked_at IS NULL AND last_seen_at > now() - interval '5 minutes'", [A.id])).rows[0].n === 0, "presence does not keep an idle session alive");
+    ok((await contact()).online === true, "shown online");
+    await query("UPDATE users SET last_active_at = now() - interval '3 minutes' WHERE id = $1", [A.id]);
+    ok((await contact()).online === false, "goes offline by itself");
+    ok((await fetch(base + "/api/avatar", { method: "DELETE", headers: hdr(A) })).status === 200 && (await see(A, A.id)).status === 404, "photo removed");
+    ok((await query("SELECT count(*)::int n FROM files WHERE owner_id = $1 AND kind = 'avatar'", [A.id])).rows[0].n === 1, "the old photo is kept");
+  }
+
   ok((await boss.req("/api/content")).s === 404 && (await query("SELECT to_regclass('content_releases') AS t")).rows[0].t === null, "page management is gone");
 
   x = await boss.req("/api/projects/admin", { action: "delete", id: Number(pa) }); ok(x.s === 200, "CEO removes a project");

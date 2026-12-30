@@ -1,5 +1,6 @@
 "use client";
 /* Shared look of the panel (the same classes and icons as the approved demo). */
+import { useState } from "react";
 
 export const card = "rounded-2xl border border-white/[0.15] bg-[#161b4a]/35 p-5 shadow-[0_10px_28px_-16px_rgba(0,0,0,0.7)] backdrop-blur-sm";
 export const btn = "rounded-full border border-gold/50 px-4 py-2 text-xs font-bold text-gold transition hover:bg-gold hover:text-midnight disabled:opacity-50";
@@ -74,3 +75,20 @@ export const Badge = ({ n }: { n: number }) => (n ? <span className="inline-flex
 export const Empty = ({ children }: { children: React.ReactNode }) => <p className="rounded-xl border border-dashed border-white/15 p-5 text-center text-sm text-muted">{children}</p>;
 export const Head = ({ title, sub }: { title: React.ReactNode; sub?: React.ReactNode }) => (<div className="mb-5"><h1 className="text-2xl font-black md:text-3xl">{title}</h1>{sub && <p className="mt-1 text-sm text-muted">{sub}</p>}</div>);
 export const Bar = ({ pct }: { pct: number }) => (<div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="pn-grow h-full rounded-full bg-gradient-to-l from-gold to-gold-light" style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} /></div>);
+
+/* the dot sits on the circle itself: 14.6% in from the corner is the circle's edge at 45°, minus half the dot */
+const ON_EDGE = { bottom: "calc(14.6% - min(14%, 0.5rem))", insetInlineEnd: "calc(14.6% - min(14%, 0.5rem))" };
+
+/** A round photo (or the first letter of the name); with `online` given, the Telegram-style dot at the bottom. */
+export function Avatar({ id, name, photo, online, size = "h-11 w-11 text-base", tone = "border-white/20 bg-white/10 text-text" }: { id: number; name: string; photo: number | null; online?: boolean; size?: string; tone?: string }) {
+  const [broken, setBroken] = useState(0); // the photo that failed to load
+  return (
+    <span className={"relative inline-flex shrink-0 " + size}>
+      {photo && broken !== photo
+        // eslint-disable-next-line @next/next/no-img-element
+        ? <img src={`/api/avatar?u=${id}&v=${photo}`} alt="" onError={() => setBroken(photo)} className="h-full w-full rounded-full border border-white/20 object-cover" />
+        : <span aria-hidden="true" className={"flex h-full w-full items-center justify-center rounded-full border font-black " + tone}>{[...name.trim()][0] ?? "؟"}</span>}
+      {online !== undefined && <i role="img" aria-label={online ? "آنلاین" : "آفلاین"} title={online ? "آنلاین" : "آفلاین"} data-online={online} style={ON_EDGE} className={"absolute h-[28%] max-h-4 w-[28%] max-w-4 rounded-full border-2 border-[#12163f] " + (online ? "bg-emerald-400" : "bg-slate-400")} />}
+    </span>
+  );
+}

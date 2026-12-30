@@ -2,11 +2,11 @@
 /* «کاربران و حساب‌ها»: one horizontal card per account. Each value has its own kind of control (role: a small menu of names;
  * access: on/off switch; one-off jobs: labelled buttons). Tapping the card itself opens nothing. The server decides what is allowed (src/app/api/admin/users). */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Icon, btn, btnGold, card, call, faWhen, input } from "@/components/panel/ui";
+import { Avatar, Icon, btn, btnGold, card, call, faWhen, input } from "@/components/panel/ui";
 
 type Role = "client" | "staff" | "admin" | "ceo";
 type Status = "pending" | "active" | "disabled";
-type UserRow = { id: number; username: string; email: string; name: string; role: Role; status: Status; emailVerified: boolean; phone: string | null; lastLoginAt: string | null; deleted: boolean };
+type UserRow = { id: number; username: string; email: string; name: string; role: Role; status: Status; emailVerified: boolean; phone: string | null; avatar: number | null; lastLoginAt: string | null; deleted: boolean };
 type Panel = "disable" | "temp" | "delete" | null;
 type Snack = { ok: boolean; text: string; undo?: () => void };
 type Run = (u: UserRow, action: string, extra?: Record<string, unknown>) => Promise<{ ok: boolean; temporaryPassword?: string }>;
@@ -91,7 +91,7 @@ export default function Users({ me }: { me: { id: number; role: Role } }) {
 const quiet = "inline-flex items-center gap-2 rounded-xl border border-white/15 px-3 py-2 text-xs font-bold text-text hover:border-gold/60 hover:text-gold disabled:opacity-50";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div className="min-w-0"><p className="mb-1.5 text-[11px] text-muted">{label}</p><div className="flex min-h-9 items-center">{children}</div></div>;
+  return <div className="min-w-0 text-center"><p className="mb-1.5 text-[11px] text-muted">{label}</p><div className="flex min-h-9 items-center justify-center">{children}</div></div>;
 }
 
 function UserCard({ u, me, run }: { u: UserRow; me: { id: number; role: Role }; run: Run }) {
@@ -119,18 +119,18 @@ function UserCard({ u, me, run }: { u: UserRow; me: { id: number; role: Role }; 
     <li data-user={u.username} className={card + (menu ? " relative z-30" : "") + (u.deleted || u.status === "disabled" ? " !border-white/10" : u.status === "pending" ? " !border-gold/50" : "")}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          <span aria-hidden="true" className={"flex h-11 w-11 shrink-0 items-center justify-center rounded-full border text-base font-black " + ROLES[u.role].tone}>{[...u.name.trim()][0] ?? "؟"}</span>
+          <Avatar id={u.id} name={u.name} photo={u.avatar} tone={ROLES[u.role].tone} />
           <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="font-black">{u.name}</span>
-              <span dir="ltr" className="font-latin text-xs text-muted">@{u.username}</span>
               {self && <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold">حساب شما</span>}
             </p>
-            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-              <span dir="ltr" className="break-all">{u.email}</span>
-              {!u.emailVerified && <span className="text-[11px] text-amber">تأیید نشده</span>}
-              {u.phone && <span dir="ltr" className="select-all text-text">{u.phone}</span>}
-            </p>
+            {/* one detail per line, all starting from the same edge */}
+            <div className="mt-1 text-xs leading-5 text-muted">
+              <p><span dir="ltr" className="font-latin">@{u.username}</span></p>
+              <p className="break-all"><span dir="ltr">{u.email}</span>{!u.emailVerified && <span className="ms-2 text-[11px] text-amber">تأیید نشده</span>}</p>
+              {u.phone && <p><span dir="ltr" className="select-all text-text">{u.phone}</span></p>}
+            </div>
           </div>
         </div>
 

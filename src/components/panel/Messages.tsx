@@ -1,9 +1,9 @@
 "use client";
 /* «پیام‌ها»: threads and bubbles. The CEO also sees customer ↔ executor threads, read-only. */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { card, input, nf, faWhen, call, draft, upload, Badge, Empty, Head, Icon } from "./ui";
+import { card, input, nf, faWhen, call, draft, upload, Avatar, Badge, Empty, Head, Icon } from "./ui";
 
-export type Contact = { id: number; name: string; role: "client" | "staff" | "admin" | "ceo"; unread: number; last: string | null };
+export type Contact = { id: number; name: string; role: "client" | "staff" | "admin" | "ceo"; unread: number; last: string | null; avatar: number | null; online: boolean };
 type ChatMsg = { id: number; from: number; body: string; at: string; seen: boolean; file: { id: number; name: string; mime: string } | null };
 type Watched = { a: number; aName: string; b: number; bName: string };
 type Reply = { contacts: Contact[]; messages: ChatMsg[]; watched: Watched[] };
@@ -88,11 +88,11 @@ export default function Messages({ userId, role, onContacts, startWith }: { user
         <div className="grid gap-5 md:grid-cols-[17rem_minmax(0,1fr)]">
           <div className="flex max-h-56 flex-col gap-2 overflow-y-auto md:max-h-[32rem]">
             {watch ? watched.map((w) => <button key={`${w.a}-${w.b}`} type="button" onClick={() => pick(() => setPair(w))} className={"rounded-xl border px-4 py-3 text-start text-sm " + (pair?.a === w.a && pair?.b === w.b ? "border-gold/60 bg-gold/10" : "border-white/10")}>{w.aName} ⟷ {w.bName}</button>)
-              : list.map((c) => <button key={c.id} type="button" onClick={() => pick(() => setSel(c.id))} className={"flex w-full shrink-0 items-center justify-between gap-2 rounded-xl border px-4 py-3 text-start text-sm " + (c.id === curId ? "border-gold/60 bg-gold/10" : "border-white/10")}><Who name={c.name} role={c.role} /><Badge n={c.id === curId ? 0 : c.unread} /></button>)}
+              : list.map((c) => <button key={c.id} type="button" onClick={() => pick(() => setSel(c.id))} className={"flex w-full shrink-0 items-center justify-between gap-2 rounded-xl border px-4 py-3 text-start text-sm " + (c.id === curId ? "border-gold/60 bg-gold/10" : "border-white/10")}><span className="flex min-w-0 items-center gap-3"><Avatar id={c.id} name={c.name} photo={c.avatar} online={c.online} size="h-10 w-10 text-sm" /><Who name={c.name} role={c.role} /></span><Badge n={c.id === curId ? 0 : c.unread} /></button>)}
           </div>
           {!thread ? <Empty>یک گفت‌وگو را انتخاب کنید.</Empty> : (
             <div className={card + " flex min-h-[24rem] flex-col"}>
-              <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-white/10 pb-3 text-sm">{watch && pair ? <><Who name={pair.aName} role="client" /> ⟷ <Who name={pair.bName} role="staff" /></> : cur && <Who name={cur.name} role={cur.role} />}</div>
+              <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-white/10 pb-3 text-sm">{watch && pair ? <><Who name={pair.aName} role="client" /> ⟷ <Who name={pair.bName} role="staff" /></> : cur && <><Avatar id={cur.id} name={cur.name} photo={cur.avatar} online={cur.online} size="h-10 w-10 text-sm" /><span className="flex flex-col gap-0.5"><Who name={cur.name} role={cur.role} /><span className={"text-[11px] " + (cur.online ? "text-emerald-400" : "text-muted")}>{cur.online ? "آنلاین" : "آفلاین"}</span></span></>}</div>
               <div ref={box} className="max-h-[50svh] flex-1 space-y-2 overflow-y-auto">
                 {msgs.length === 0 && <p className="py-8 text-center text-sm text-muted">هنوز پیامی نیست.</p>}
                 {msgs.map((m) => {

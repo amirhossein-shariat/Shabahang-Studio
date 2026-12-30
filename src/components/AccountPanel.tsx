@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
 import IgBoard, { type IgView } from "@/components/ig/IgBoard";
@@ -11,7 +11,8 @@ import Shell, { type NavItem } from "@/components/panel/Shell";
 import Projects from "@/components/panel/Projects";
 import MessagesView, { type Contact } from "@/components/panel/Messages";
 import { ClientHome, StaffWork, CeoHome, Order } from "@/components/panel/Home";
-import { Head, btnGold } from "@/components/panel/ui";
+import { Head, btnGold, Avatar, Icon } from "@/components/panel/ui";
+import { squarePhoto } from "@/lib/square-photo";
 import { ClientFinance, Receipts, Accounts, Money, PayCard } from "@/components/panel/Finance";
 import OwnerInvoices from "@/components/panel/OwnerInvoices";
 import Users from "@/components/panel/Users";
@@ -21,7 +22,7 @@ import type { Project, ProjectCommand } from "@/lib/projects";
 /** The panel: Instagram workspace (customer and executor), notifications, account, security; for admin/CEO also packages, users,
  *  contact messages and the audit log.
  *  Persian only, like the demo panels. Every action goes to /api; the server decides what is allowed. */
-type Me = { id: number; username: string; email: string; name: string; role: "client" | "staff" | "admin" | "ceo"; status: "pending" | "active"; totp: boolean; mustChangePassword: boolean; totpRequired: boolean };
+type Me = { id: number; username: string; email: string; name: string; role: "client" | "staff" | "admin" | "ceo"; status: "pending" | "active"; totp: boolean; mustChangePassword: boolean; totpRequired: boolean; phone: string | null; avatar: number | null };
 type Msg = { id: number; name: string; reach: string; service: string | null; message: string; status: string; created_at: string };
 type Log = { id: number; at: string; actor: string | null; action: string; target: string | null; ip: string | null };
 
@@ -72,6 +73,15 @@ export default function AccountPanel({ lang }: { lang: string }) {
     document.addEventListener("visibilitychange", back);
     return () => document.removeEventListener("visibilitychange", back);
   }, [pending, load]);
+  // tells the others «I am here» while the panel is on screen (the dot on the photo)
+  useEffect(() => {
+    if (!ready) return;
+    const here = () => { if (document.visibilityState === "visible") void call("/api/presence", {}); };
+    here();
+    const beat = setInterval(here, 30000);
+    document.addEventListener("visibilitychange", here);
+    return () => { clearInterval(beat); document.removeEventListener("visibilitychange", here); };
+  }, [ready]);
   const loadProjects = useCallback(async () => { const r = await call<{ projects: Project[] }>("/api/projects"); if (r.ok) setProjects(r.projects); }, []);
   const loadContacts = useCallback(async () => { const r = await call<{ contacts: Contact[] }>("/api/messages"); if (r.ok) setContacts(r.contacts); }, []);
   useEffect(() => {
@@ -196,7 +206,7 @@ export default function AccountPanel({ lang }: { lang: string }) {
       {!locked && cur === "order" && <Order contacts={contacts} toast={notice} go={go} renewing={pack?.title ?? ""} />}
       {!locked && cur === "notes" && <Notes store={store} open={(n) => { const [kind, id] = (n.link ?? "").split("|"); if (kind === "project") { if (!n.read) void store.readNotes(n.id); void loadProjects(); go("projects", id); return; } if (kind === "finance" || kind === "receipts") { if (!n.read) void store.readNotes(n.id); go(kind); return; } openNote(store, n, role); setTab(role === "staff" ? "clients" : "ig"); setVersion((v) => v + 1); }} />}
       {!locked && cur === "packages" && <><Head title="پکیج‌های اینستاگرام" /><Packages onChanged={() => void store.load()} /></>}
-      {cur === "account" && <><Head title="حساب کاربری" /><Account me={me} onAll={() => logout(true)} onTour={locked || pending || me.role === "ceo" ? undefined : () => { window.scrollTo(0, 0); setTour(0); }} /></>}
+      {cur === "account" && <><Head title="حساب کاربری" /><Account me={me} canPhoto={ready} reload={load} onAll={() => logout(true)} onTour={locked || pending || me.role === "ceo" ? undefined : () => { window.scrollTo(0, 0); setTour(0); }} /></>}
       {cur === "security" && <><Head title="امنیت" /><Security me={me} reload={load} /></>}
       {!locked && cur === "users" && <><Head title="کاربران و حساب‌ها" /><Users me={me} /></>}
       {!locked && cur === "contact" && <><Head title="پیام‌های تماس" /><Messages /></>}
@@ -257,18 +267,64 @@ function Notes({ store, open }: { store: IgStore; open: (n: PanelNote) => void }
   );
 }
 
-function Account({ me, onAll, onTour }: { me: Me; onAll: () => void; onTour?: () => void }) {
+const PHOTO_ERR: Record<string, string> = {
+  type: "این فایل عکس قابل‌استفاده‌ای نیست؛ عکس دیگری انتخاب کنید.", too_big: "حجم عکس زیاد است؛ عکس دیگری انتخاب کنید.", too_many: "امروز عکس را چند بار عوض کرده‌اید؛ فردا دوباره امتحان کنید.",
+};
+const online = {
+  subscribe: (f: () => void) => { window.addEventListener("online", f); window.addEventListener("offline", f); return () => { window.removeEventListener("online", f); window.removeEventListener("offline", f); }; },
+  now: () => navigator.onLine,
+};
+
+function Photo({ me, canPhoto, reload }: { me: Me; canPhoto: boolean; reload: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const here = useSyncExternalStore(online.subscribe, online.now, () => true);
+  async function send(method: "POST" | "DELETE", body?: Blob) {
+    const r = await fetch("/api/avatar", { method, credentials: "same-origin", ...(body ? { headers: { "content-type": "application/octet-stream" }, body } : {}) });
+    const j = (await r.json().catch(() => ({}))) as { error?: string };
+    if (r.ok) await reload(); else setError(PHOTO_ERR[j.error ?? ""] ?? "انجام نشد. دوباره امتحان کنید.");
+  }
+  async function work(job: () => Promise<void>) {
+    setBusy(true); setError("");
+    try { await job(); } catch { setError("انجام نشد؛ عکس دیگری انتخاب کنید یا اتصال را بررسی کنید."); }
+    setBusy(false);
+  }
+  return (
+    <div className="flex flex-col items-center text-center">
+      <Avatar id={me.id} name={me.name} photo={me.avatar} online={here} size="h-24 w-24 text-3xl" tone="border-gold/50 bg-gold/10 text-gold-light" />
+      <p className="mt-3 text-lg font-black">{me.name}</p>
+      <p className="text-xs text-muted">{ROLE[me.role]}</p>
+      {canPhoto && (
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
+          <label className={btn + " cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-gold" + (busy ? " pointer-events-none opacity-50" : "")}>
+            {busy ? "در حال ذخیره…" : me.avatar ? "تغییر عکس" : "افزودن عکس"}
+            <input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void work(async () => send("POST", await squarePhoto(f))); }} />
+          </label>
+          {me.avatar && <button type="button" disabled={busy} onClick={() => void work(() => send("DELETE"))} aria-label="حذف عکس" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-muted hover:border-amber hover:text-amber"><Icon k="trash" className="h-4 w-4" /></button>}
+        </div>
+      )}
+      {error && <p role="alert" className="mt-2 text-xs text-amber">{error}</p>}
+    </div>
+  );
+}
+
+function Account({ me, canPhoto, reload, onAll, onTour }: { me: Me; canPhoto: boolean; reload: () => Promise<void>; onAll: () => void; onTour?: () => void }) {
+  // label on one side, value on the other; a value too long for that moves to its own line, so nothing overlaps
+  const rows: [string, React.ReactNode][] = [
+    ["شناسه کاربری", <span key="u" dir="ltr" className="font-latin">{me.username}</span>],
+    ["ایمیل", <span key="e" dir="ltr" className="break-all font-latin">{me.email}</span>],
+    ...(me.phone ? [["شماره موبایل", <span key="p" dir="ltr" className="font-latin">{me.phone}</span>] as [string, React.ReactNode]] : []),
+    ["تأیید دومرحله‌ای", <span key="t" className={"rounded-full border px-3 py-0.5 text-[11px] font-bold " + (me.totp ? "border-emerald-400/50 text-emerald-300" : "border-white/20 text-muted")}>{me.totp ? "فعال" : "غیرفعال"}</span>],
+  ];
   return (
     <div className="grid items-start gap-5 md:grid-cols-2">
     <section className={card}>
-      <h2 className="font-black">اطلاعات حساب</h2>
-      <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-        <div><dt className="text-muted">شناسه کاربری</dt><dd dir="ltr" className="mt-1 text-start font-latin">{me.username}</dd></div>
-        <div><dt className="text-muted">ایمیل</dt><dd dir="ltr" className="mt-1 text-start font-latin">{me.email}</dd></div>
-        <div><dt className="text-muted">نقش</dt><dd className="mt-1">{ROLE[me.role]}</dd></div>
-        <div><dt className="text-muted">تأیید دومرحله‌ای</dt><dd className="mt-1">{me.totp ? "فعال" : "غیرفعال"}</dd></div>
+      <h2 className="sr-only">اطلاعات حساب</h2>
+      <Photo me={me} canPhoto={canPhoto} reload={reload} />
+      <dl className="mt-5 divide-y divide-white/10 rounded-xl border border-white/10 bg-black/20 text-sm">
+        {rows.map(([label, value]) => <div key={label} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3"><dt className="shrink-0 text-muted">{label}</dt><dd className="ms-auto min-w-0 max-w-full text-end">{value}</dd></div>)}
       </dl>
-      <button type="button" className={btn + " mt-4"} onClick={onAll}>خروج از همه دستگاه‌ها</button>
+      <button type="button" className={btn + " mt-4 w-full"} onClick={onAll}>خروج از همه دستگاه‌ها</button>
     </section>
     {onTour && <section className={card}><h2 className="font-black">آموزش</h2><p className="mt-1 text-sm text-muted">راهنمای ۵ مرحله‌ای با نشان دادن تب‌ها؛ هر زمان می‌توانید دوباره ببینید.</p><button type="button" onClick={onTour} className={btnGold + " mt-3"}>شروع آموزش</button></section>}
     </div>

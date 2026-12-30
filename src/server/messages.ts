@@ -2,7 +2,7 @@
 import { query, tx } from "./db.ts";
 import type { SessionUser, Role } from "./auth.ts";
 
-export type Contact = { id: number; name: string; role: Role; unread: number; last: string | null };
+export type Contact = { id: number; name: string; role: Role; unread: number; last: string | null; avatar: number | null; online: boolean };
 export type ChatMsg = { id: number; from: number; body: string; at: string; seen: boolean; file: { id: number; name: string; mime: string } | null };
 
 /** $1 = user id, $2 = role. The people this user may exchange messages with. */
@@ -10,7 +10,7 @@ const CONTACTS = `
   WITH mine AS (                                                   -- customer ↔ executor links
     SELECT w.client_id, s.user_id AS staff_id FROM ig_workspaces w JOIN ig_staff s ON s.workspace_id = w.id WHERE w.ended_at IS NULL
     UNION SELECT p.client_id, s.user_id FROM projects p JOIN project_staff s ON s.project_id = p.id WHERE p.deleted_at IS NULL)
-  SELECT u.id, u.display_name, u.role FROM users u
+  SELECT u.id, u.display_name, u.role, u.avatar_file_id, COALESCE(u.last_active_at > now() - interval '75 seconds', FALSE) AS online FROM users u
    WHERE u.id <> $1 AND u.status = 'active' AND u.deleted_at IS NULL AND (
      ($2 = 'client' AND (u.role = 'ceo' OR (u.role IN ('staff','admin') AND EXISTS (SELECT 1 FROM mine m WHERE m.client_id = $1 AND m.staff_id = u.id)))) OR
      ($2 = 'staff'  AND (u.role IN ('ceo','admin') OR (u.role = 'client' AND EXISTS (SELECT 1 FROM mine m WHERE m.staff_id = $1 AND m.client_id = u.id)))) OR
@@ -19,15 +19,15 @@ const CONTACTS = `
 const pair = (a: number, b: number) => (a < b ? [a, b] : [b, a]);
 
 export async function contactsFor(u: SessionUser): Promise<Contact[]> {
-  const r = await query<{ id: string; display_name: string; role: Role; unread: string; last: Date | null }>(
-    `SELECT c.id, c.display_name, c.role,
+  const r = await query<{ id: string; display_name: string; role: Role; unread: string; last: Date | null; avatar_file_id: string | null; online: boolean }>(
+    `SELECT c.id, c.display_name, c.role, c.avatar_file_id, c.online,
         (SELECT count(*) FROM messages m WHERE m.u1 = LEAST(c.id, $1) AND m.u2 = GREATEST(c.id, $1) AND m.sender_id = c.id AND m.seen_at IS NULL) AS unread,
         (SELECT max(m.created_at) FROM messages m WHERE m.u1 = LEAST(c.id, $1) AND m.u2 = GREATEST(c.id, $1)) AS last
        FROM (${CONTACTS}) c ORDER BY last DESC NULLS LAST, c.role = 'ceo' DESC, c.display_name LIMIT 300`, [u.id, u.role]);
-  return r.rows.map((x) => ({ id: Number(x.id), name: x.display_name, role: x.role, unread: Number(x.unread), last: x.last?.toISOString() ?? null }));
+  return r.rows.map((x) => ({ id: Number(x.id), name: x.display_name, role: x.role, unread: Number(x.unread), last: x.last?.toISOString() ?? null, avatar: x.avatar_file_id ? Number(x.avatar_file_id) : null, online: x.online }));
 }
 
-const mayTalk = async (u: SessionUser, other: number) => !!(await query(`SELECT 1 FROM (${CONTACTS}) c WHERE c.id = $3`, [u.id, u.role, other])).rowCount;
+export const mayTalk = async (u: SessionUser, other: number) => !!(await query(`SELECT 1 FROM (${CONTACTS}) c WHERE c.id = $3`, [u.id, u.role, other])).rowCount;
 
 async function history(a: number, b: number): Promise<ChatMsg[]> {
   const r = await query<{ id: string; sender_id: string; body: string; created_at: Date; seen_at: Date | null; file_id: string | null; name: string | null; mime: string | null }>(
