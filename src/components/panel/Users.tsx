@@ -1,29 +1,28 @@
 "use client";
-/* «کاربران و حساب‌ها»: one horizontal card per account. Each value has its own kind of control (role: pick from explained
- * choices and save; access: on/off switch; one-off jobs: labelled buttons), and every question or result opens inside the
- * card it belongs to. The server decides what is allowed (src/app/api/admin/users). */
+/* «کاربران و حساب‌ها»: one horizontal card per account. The role is only shown here; access is an on/off switch, one-off
+ * jobs are labelled buttons, and every question or result opens inside the card it belongs to. The server decides what is allowed (src/app/api/admin/users). */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon, btn, btnGold, card, call, faWhen, input } from "@/components/panel/ui";
 
 type Role = "client" | "staff" | "admin" | "ceo";
 type Status = "pending" | "active" | "disabled";
 type UserRow = { id: number; username: string; email: string; name: string; role: Role; status: Status; emailVerified: boolean; lastLoginAt: string | null; deleted: boolean };
-type Panel = "role" | "disable" | "temp" | "delete" | null;
+type Panel = "disable" | "temp" | "delete" | null;
 type Snack = { ok: boolean; text: string; undo?: () => void };
-type Run = (u: UserRow, action: string, extra?: Record<string, unknown>) => Promise<{ ok: boolean; temporaryPassword?: string }>;
+type Run = (u: UserRow, action: string) => Promise<{ ok: boolean; temporaryPassword?: string }>;
 
-const ROLES: Record<Role, { label: string; about: string; twoStep: boolean; tone: string }> = {
-  client: { label: "کارفرما", about: "مشتری استودیو؛ فقط پروژه‌ها، پیام‌ها و پرداخت‌های خودش", twoStep: false, tone: "border-gold/50 bg-gold/10 text-gold-light" },
-  staff: { label: "مجری", about: "نیروی استودیو؛ کارهایی که به او سپرده شده", twoStep: true, tone: "border-violet/60 bg-violet/15 text-[#c9c1ff]" },
-  admin: { label: "ادمین", about: "کاربران، رسیدها و پروژه‌ها؛ بدون فاکتور و امور مالی مدیرعامل", twoStep: true, tone: "border-amber/60 bg-amber/10 text-[#f4b48f]" },
-  ceo: { label: "مدیرعامل", about: "دسترسی کامل، شامل امور مالی و لاگ ممیزی", twoStep: true, tone: "border-emerald-400/50 bg-emerald-400/10 text-emerald-300" },
+const ROLES: Record<Role, { label: string; tone: string }> = {
+  client: { label: "کارفرما", tone: "border-gold/50 bg-gold/10 text-gold-light" },
+  staff: { label: "مجری", tone: "border-violet/60 bg-violet/15 text-[#c9c1ff]" },
+  admin: { label: "ادمین", tone: "border-amber/60 bg-amber/10 text-[#f4b48f]" },
+  ceo: { label: "مدیرعامل", tone: "border-emerald-400/50 bg-emerald-400/10 text-emerald-300" },
 };
 const FILTERS = [["", "همه"], ["pending", "منتظر تأیید"], ["active", "فعال"], ["disabled", "غیرفعال"], ["deleted", "حذف‌شده‌ها"]] as const;
 const ERR: Record<string, string> = {
   forbidden: "اجازه‌ی این کار را ندارید.", ceo_only: "فقط مدیرعامل می‌تواند این کار را بکند.", not_on_yourself: "این کار روی حساب خودتان ممکن نیست.",
   email_not_verified: "ایمیل این کاربر هنوز تأیید نشده؛ اول «تأیید ایمیل» را بزنید.", too_many_requests: "درخواست‌ها زیاد بود؛ کمی بعد دوباره امتحان کنید.",
 };
-const DONE: Record<string, string> = { approve: "حساب تأیید شد.", disable: "دسترسی بسته شد.", enable: "دسترسی باز شد.", verify_email: "ایمیل تأیید شد.", set_role: "نقش تغییر کرد.", restore: "حساب بازیابی شد. دسترسی‌اش هنوز بسته است." };
+const DONE: Record<string, string> = { approve: "حساب تأیید شد.", disable: "دسترسی بسته شد.", enable: "دسترسی باز شد.", verify_email: "ایمیل تأیید شد.", restore: "حساب بازیابی شد. دسترسی‌اش هنوز بسته است." };
 
 export default function Users({ me }: { me: { id: number; role: Role } }) {
   const [rows, setRows] = useState<UserRow[] | null>(null);
@@ -40,8 +39,8 @@ export default function Users({ me }: { me: { id: number; role: Role } }) {
   useEffect(() => { const t = setTimeout(load, q ? 250 : 0); return () => clearTimeout(t); }, [load, q]);
   useEffect(() => { if (!snack) return; const t = setTimeout(() => setSnack(null), snack.undo ? 10000 : 4000); return () => clearTimeout(t); }, [snack]);
 
-  const run: Run = async (u, action, extra = {}) => {
-    const r = await call<{ temporaryPassword?: string }>(`/api/admin/users/${u.id}`, { action, ...extra });
+  const run: Run = async (u, action) => {
+    const r = await call<{ temporaryPassword?: string }>(`/api/admin/users/${u.id}`, { action });
     if (!r.ok) setSnack({ ok: false, text: ERR[r.error ?? ""] ?? "انجام نشد. دوباره امتحان کنید." });
     else if (action === "delete") {
       // undo puts the account back exactly as usable as it was
@@ -91,24 +90,21 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function UserCard({ u, me, run }: { u: UserRow; me: { id: number; role: Role }; run: Run }) {
   const [panel, setPanel] = useState<Panel>(null);
   const [busy, setBusy] = useState(false);
-  const [role, setRole] = useState<Role>(u.role);
   const [password, setPassword] = useState("");
   const [copied, setCopied] = useState(false);
   const self = u.id === me.id;
   const editable = !self && (me.role === "ceo" || (u.role !== "admin" && u.role !== "ceo"));
   const live = editable && !u.deleted;
-  const choices: Role[] = me.role === "ceo" ? ["client", "staff", "admin", "ceo"] : ["client", "staff"];
 
-  async function go(action: string, extra?: Record<string, unknown>) {
+  async function go(action: string) {
     setBusy(true);
-    const r = await run(u, action, extra);
+    const r = await run(u, action);
     setBusy(false);
     if (!r.ok) return;
     if (r.temporaryPassword) { setPassword(r.temporaryPassword); setCopied(false); }
     setPanel(null);
   }
-  const open = (p: Panel) => { setRole(u.role); setPassword(""); setPanel(panel === p ? null : p); };
-  const roleChip = "inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold " + ROLES[u.role].tone;
+  const open = (p: Panel) => { setPassword(""); setPanel(panel === p ? null : p); };
 
   return (
     <li data-user={u.username} className={card + (u.deleted || u.status === "disabled" ? " !border-white/10" : u.status === "pending" ? " !border-gold/50" : "")}>
@@ -131,9 +127,7 @@ function UserCard({ u, me, run }: { u: UserRow; me: { id: number; role: Role }; 
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-t border-white/10 pt-3 lg:flex-nowrap lg:justify-start lg:border-t-0 lg:pt-0">
           <div className="lg:w-32">
             <Field label="نقش">
-              {live
-                ? <button type="button" aria-expanded={panel === "role"} aria-label={`نقش: ${ROLES[u.role].label}؛ تغییر`} onClick={() => open("role")} className={roleChip}>{ROLES[u.role].label}<Icon k="chevron" className="h-3.5 w-3.5" /></button>
-                : <span className={roleChip}>{ROLES[u.role].label}</span>}
+              <span className={"inline-flex items-center rounded-xl border px-3 py-2 text-xs font-bold " + ROLES[u.role].tone}>{ROLES[u.role].label}</span>
             </Field>
           </div>
           <div className="lg:w-32">
@@ -174,29 +168,6 @@ function UserCard({ u, me, run }: { u: UserRow; me: { id: number; role: Role }; 
       )}
       {!editable && !self && <p className="mt-3 text-[11px] text-muted">این حساب را فقط مدیرعامل می‌تواند تغییر دهد.</p>}
 
-      {live && panel === "role" && (
-        <div className="mt-3 rounded-xl border border-gold/40 bg-midnight/60 p-4">
-          <fieldset>
-            <legend className="mb-3 text-sm font-black">نقش «{u.name}»</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {choices.map((r) => (
-                <label key={r} className={"flex cursor-pointer items-start gap-3 rounded-xl border p-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-light " + (role === r ? "border-gold bg-gold/10" : "border-white/15")}>
-                  <input type="radio" name={`role-${u.id}`} value={r} checked={role === r} onChange={() => setRole(r)} className="mt-1 accent-[#e8c682]" />
-                  <span>
-                    <span className="block text-sm font-bold">{ROLES[r].label}{u.role === r && <span className="ms-2 text-[10px] text-muted">نقش فعلی</span>}</span>
-                    <span className="mt-1 block text-[11px] leading-5 text-muted">{ROLES[r].about}</span>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          {role !== u.role && <p className="mt-3 text-xs leading-6 text-amber">با ذخیره، کاربر از همه‌ی دستگاه‌ها خارج می‌شود.{ROLES[role].twoStep ? " برای این نقش، ورود دومرحله‌ای اجباری است." : ""}</p>}
-          <div className="mt-3 flex gap-2">
-            <button type="button" disabled={busy || role === u.role} onClick={() => void go("set_role", { role })} className={btnGold}>ذخیره‌ی نقش</button>
-            <button type="button" onClick={() => setPanel(null)} className={btn}>انصراف</button>
-          </div>
-        </div>
-      )}
       {live && panel === "disable" && <Ask text="دسترسی بسته شود؟ کاربر از همه‌ی دستگاه‌ها خارج می‌شود و تا دوباره روشنش نکنید نمی‌تواند وارد شود. اطلاعاتش می‌ماند." yes="بله، غیرفعال شود" busy={busy} onYes={() => void go("disable")} onNo={() => setPanel(null)} />}
       {live && panel === "temp" && <Ask text="رمز فعلی کاربر باطل می‌شود و یک رمز موقت ساخته می‌شود که باید در ورود بعدی عوضش کند." yes="ساخت رمز موقت" busy={busy} onYes={() => void go("temp_password")} onNo={() => setPanel(null)} />}
       {live && panel === "delete" && <Ask text="این حساب از فهرست برداشته می‌شود. چیزی پاک نمی‌شود و از «حذف‌شده‌ها» قابل بازیابی است؛ ایمیل و شناسه‌اش هم رزرو می‌ماند." yes="حذف حساب" busy={busy} onYes={() => void go("delete")} onNo={() => setPanel(null)} />}
