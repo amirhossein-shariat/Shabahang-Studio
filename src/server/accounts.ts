@@ -59,7 +59,7 @@ export async function mailApproved(email: string, name: string) {
   await queueMail(email, "حساب شما فعال شد | شباهنگ استودیو", `${helloFa(name)}\n\nحساب شما بررسی و فعال شد. اکنون همه بخش‌های پنل، از سفارش پروژه و گفت‌وگو تا امور مالی، در دسترس شماست.\n\nورود به پنل:\n${env().siteUrl}/fa/login\n\n${signFa()}`);
 }
 
-export const userDto = (u: { id: number | string; username: string; email: string; display_name: string; role: string; status: string; email_verified_at: Date | null; totp_enabled_at: Date | null; created_at: Date; last_login_at: Date | null; must_change_password?: boolean; deleted_at?: Date | null; phone?: string | null; avatar_file_id?: string | number | null }) => ({
+export const userDto = (u: { id: number | string; username: string; email: string; display_name: string; role: string; status: string; email_verified_at: Date | null; totp_enabled_at: Date | null; created_at: Date; last_login_at: Date | null; must_change_password?: boolean; deleted_at?: Date | null; phone?: string | null; avatar_file_id?: string | number | null; online?: boolean }) => ({
   id: Number(u.id), username: u.username, email: u.email, name: u.display_name, role: u.role, status: u.status,
-  emailVerified: !!u.email_verified_at, totp: !!u.totp_enabled_at, createdAt: u.created_at, lastLoginAt: u.last_login_at, mustChangePassword: !!u.must_change_password, deleted: !!u.deleted_at, phone: u.phone ?? null, avatar: u.avatar_file_id ? Number(u.avatar_file_id) : null,
+  emailVerified: !!u.email_verified_at, totp: !!u.totp_enabled_at, createdAt: u.created_at, lastLoginAt: u.last_login_at, mustChangePassword: !!u.must_change_password, deleted: !!u.deleted_at, phone: u.phone ?? null, avatar: u.avatar_file_id ? Number(u.avatar_file_id) : null, online: !!u.online,
 });

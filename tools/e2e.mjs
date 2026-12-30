@@ -401,8 +401,11 @@ ok(!!home.headers.get("x-content-type-options"), "nosniff header present");
     ok((await A.req("/api/presence", {})).s === 200, "presence reported");
     ok((await query("SELECT count(*)::int n FROM sessions WHERE user_id = $1 AND revoked_at IS NULL AND last_seen_at > now() - interval '5 minutes'", [A.id])).rows[0].n === 0, "presence does not keep an idle session alive");
     ok((await contact()).online === true, "shown online");
+    const listed = async () => (await boss.req("/api/admin/users")).j.users.find((c) => c.id === A.id);
+    ok((await listed()).online === true, "shown online in the accounts list");
     await query("UPDATE users SET last_active_at = now() - interval '3 minutes' WHERE id = $1", [A.id]);
     ok((await contact()).online === false, "goes offline by itself");
+    ok((await listed()).online === false, "offline in the accounts list too");
     ok((await fetch(base + "/api/avatar", { method: "DELETE", headers: hdr(A) })).status === 200 && (await see(A, A.id)).status === 404, "photo removed");
     ok((await query("SELECT count(*)::int n FROM files WHERE owner_id = $1 AND kind = 'avatar'", [A.id])).rows[0].n === 1, "the old photo is kept");
   }

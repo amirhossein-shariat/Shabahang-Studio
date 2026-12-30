@@ -219,7 +219,7 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
 
   /** Status line under a form; only the visible form shows the current message. */
   const message = (kind: "login" | "signup") => (
-    <div role="status" aria-live="polite" className="mt-4 min-h-6 text-center text-sm">
+    <div role="status" aria-live="polite" className="mt-4 min-h-6 short:mt-2 text-center text-sm">
       {tab !== kind ? null : note && note.tab === kind ? (
         <p className={note.ok ? "text-emerald-400" : "text-amber"}>{note.text}</p>
       ) : msg === "notReady" ? (
@@ -241,10 +241,10 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
       {/* animated light running around the border */}
       <div className="relative overflow-hidden rounded-[1.75rem] p-px">
         <div aria-hidden="true" className="auth-ring absolute -inset-[60%] bg-[conic-gradient(from_0deg,transparent_0deg,rgba(232,198,130,.9)_60deg,transparent_130deg,rgba(123,108,246,.8)_220deg,transparent_300deg)]" />
-        <div className="cine-kids cine-sweep relative rounded-[calc(1.75rem-1px)] bg-[#0b0e27]/95 p-7 backdrop-blur-xl sm:p-9">
+        <div className="cine-kids cine-sweep relative rounded-[calc(1.75rem-1px)] bg-[#0b0e27]/95 p-7 backdrop-blur-xl sm:p-9 short:p-5 short:sm:p-6">
           <div className="flex flex-col items-center text-center">
-            <span className="cine-pop flex h-14 w-14 items-center justify-center rounded-2xl border border-gold/30 bg-gold/10 shadow-[0_0_30px_-6px_rgba(232,198,130,.6)]"><LogoMark size={26} /></span>
-            <h1 className="mt-5 text-2xl font-black">{heading.title}</h1>
+            <span className="cine-pop flex short:hidden h-14 w-14 items-center justify-center rounded-2xl border border-gold/30 bg-gold/10 shadow-[0_0_30px_-6px_rgba(232,198,130,.6)]"><LogoMark size={26} /></span>
+            <h1 className="mt-5 text-2xl font-black short:mt-0">{heading.title}</h1>
             <p className="mt-1 text-sm text-muted">{heading.sub}</p>
           </div>
 
@@ -275,7 +275,7 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
           )}
 
           <div hidden={!!step}>
-          <div role="tablist" aria-label={t.tabs.login + " / " + t.tabs.signup} className="mt-7 grid grid-cols-2 gap-1 rounded-full border border-white/10 bg-black/20 p-1">
+          <div role="tablist" aria-label={t.tabs.login + " / " + t.tabs.signup} className="mt-7 short:mt-3 grid grid-cols-2 gap-1 rounded-full border border-white/10 bg-black/20 p-1">
             {(["login", "signup"] as const).map((k) => (
               <button
                 key={k}
@@ -292,10 +292,10 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
           </div>
 
           <form method="post" id="login-form" hidden={tab !== "login"} onSubmit={onLogin} noValidate>
-            <label htmlFor="login-id" className="mt-6 block text-sm">{t.login.id}
+            <label htmlFor="login-id" className="mt-6 short:mt-4 block text-sm">{t.login.id}
               <input id="login-id" name="handle" onInput={dropFilledEmail} autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder={t.login.idHint} className={field} />
             </label>
-            <label htmlFor="password" className="mt-5 block text-sm">{t.login.password}
+            <label htmlFor="password" className="mt-5 short:mt-3 block text-sm">{t.login.password}
               <span className="relative mt-2 block">
                 <input id="password" name="password" type={show ? "text" : "password"} autoComplete="current-password" className={field.replace("mt-2 ", "") + " pe-12"} />
                 {eye}
@@ -315,7 +315,7 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
             <div className="mt-4 flex items-center justify-end text-sm">
               <button type="button" onClick={() => setHelp((v) => !v)} aria-expanded={help} className="text-gold transition hover:text-gold">{t.login.forgot}</button>
             </div>
-            <button type="submit" disabled={busy} className="mt-6 w-full rounded-full bg-gold px-8 py-3.5 text-sm font-bold text-midnight transition hover:bg-gold-light disabled:opacity-60">{t.login.submit}</button>
+            <button type="submit" disabled={busy} className="mt-6 short:mt-4 w-full rounded-full bg-gold px-8 py-3.5 text-sm font-bold text-midnight transition hover:bg-gold-light disabled:opacity-60">{t.login.submit}</button>
             {message("login")}
             <p className="mt-2 text-center text-sm text-muted">{t.login.toSignup} <button type="button" onClick={() => go("signup")} className="font-bold text-gold hover:text-gold">{t.login.toSignupLink}</button></p>
           </form>

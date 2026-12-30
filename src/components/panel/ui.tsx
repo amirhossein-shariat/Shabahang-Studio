@@ -73,7 +73,7 @@ export function Icon({ k, className = "h-5 w-5" }: { k: string; className?: stri
 }
 export const Badge = ({ n }: { n: number }) => (n ? <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-gold px-1 text-[11px] font-black leading-none text-midnight">{nf.format(n)}</span> : null);
 export const Empty = ({ children }: { children: React.ReactNode }) => <p className="rounded-xl border border-dashed border-white/15 p-5 text-center text-sm text-muted">{children}</p>;
-export const Head = ({ title, sub }: { title: React.ReactNode; sub?: React.ReactNode }) => (<div className="mb-5"><h1 className="text-2xl font-black md:text-3xl">{title}</h1>{sub && <p className="mt-1 text-sm text-muted">{sub}</p>}</div>);
+export const Head = ({ title, sub }: { title: React.ReactNode; sub?: React.ReactNode }) => (<div className="mb-3 md:mb-5"><h1 className="text-2xl font-black md:text-3xl">{title}</h1>{sub && <p className="mt-1 text-sm text-muted">{sub}</p>}</div>);
 export const Bar = ({ pct }: { pct: number }) => (<div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="pn-grow h-full rounded-full bg-gradient-to-l from-gold to-gold-light" style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} /></div>);
 
 /* the dot sits on the circle itself: 14.6% in from the corner is the circle's edge at 45°, minus half the dot */

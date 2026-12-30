@@ -70,7 +70,7 @@ export default function Shell({ items, current, pick, name, roleLabel, siteHref,
     </div>
   );
   return (
-    <div data-panel-root className="mx-auto flex min-h-svh w-full max-w-7xl flex-col gap-6 px-4 pb-16 md:flex-row md:items-start md:px-8 md:pb-4 md:pt-4">
+    <div data-panel-root className="mx-auto flex min-h-svh w-full max-w-7xl flex-col gap-4 px-4 pb-4 md:flex-row md:gap-6 md:items-start md:px-8 md:pb-4 md:pt-4">
       <div className="sticky top-0 z-40 -mx-4 flex items-center justify-between border-b border-white/10 bg-midnight/70 px-4 py-3 backdrop-blur-md md:hidden">
         <button type="button" onClick={() => setMenu("in")} aria-label="منو" aria-expanded={menu === "in"} className="flex h-10 items-center gap-2 rounded-full border border-white/15 px-3"><Icon k="menu" /><Badge n={total} /></button>
         <p className="font-black text-gold">شباهنگ <span className="text-xs font-normal text-muted">{roleLabel}</span></p>
@@ -86,8 +86,9 @@ export default function Shell({ items, current, pick, name, roleLabel, siteHref,
           </aside>
         </div>
       )}
-      <main className="min-w-0 flex-1 md:pb-12">
-        <p role="status" aria-live="polite" className="h-5 text-xs text-muted">{status}</p>
+      <main className="min-w-0 flex-1">
+        {/* takes no room while empty, so a short tab does not scroll */}
+        <p role="status" aria-live="polite" className={status ? "mb-2 text-xs text-muted" : "sr-only"}>{status}</p>
         {children}
       </main>
       <Tour step={tour} keys={items.flatMap((i) => (i.heading ? (i.key === "h" ? ["projects"] : []) : [i.key.startsWith("p:") ? "projects" : i.key]))} set={startTour} />

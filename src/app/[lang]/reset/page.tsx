@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "@/dictionaries";
 import { pageMeta } from "@/lib/seo";
 import Header from "@/components/Header";
-import { Footer } from "@/components/Sections";
 import TokenAction from "@/components/TokenAction";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/reset">): Promise<Metadata> {
@@ -21,10 +20,9 @@ export default async function Page({ params }: PageProps<"/[lang]/reset">) {
   return (
     <>
       <Header lang={lang} t={home.nav} path="login" />
-      <main className="flex w-full flex-col items-center justify-center px-5 pt-32 pb-20">
+      <main className="flex w-full flex-col items-center justify-center px-5 pt-24 pb-6">
         <Suspense><TokenAction kind="reset" lang={lang} /></Suspense>
       </main>
-      <Footer t={home.footer} />
     </>
   );
 }

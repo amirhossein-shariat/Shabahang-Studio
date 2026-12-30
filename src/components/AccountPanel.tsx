@@ -12,7 +12,8 @@ import Projects from "@/components/panel/Projects";
 import MessagesView, { type Contact } from "@/components/panel/Messages";
 import { ClientHome, StaffWork, CeoHome, Order } from "@/components/panel/Home";
 import { Head, btnGold, Avatar, Icon } from "@/components/panel/ui";
-import { squarePhoto } from "@/lib/square-photo";
+import { loadPhoto } from "@/lib/square-photo";
+import PhotoCrop from "./panel/PhotoCrop";
 import { ClientFinance, Receipts, Accounts, Money, PayCard } from "@/components/panel/Finance";
 import OwnerInvoices from "@/components/panel/OwnerInvoices";
 import Users from "@/components/panel/Users";
@@ -278,6 +279,7 @@ const online = {
 function Photo({ me, canPhoto, reload }: { me: Me; canPhoto: boolean; reload: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [picked, setPicked] = useState<HTMLCanvasElement | null>(null);
   const here = useSyncExternalStore(online.subscribe, online.now, () => true);
   async function send(method: "POST" | "DELETE", body?: Blob) {
     const r = await fetch("/api/avatar", { method, credentials: "same-origin", ...(body ? { headers: { "content-type": "application/octet-stream" }, body } : {}) });
@@ -291,19 +293,20 @@ function Photo({ me, canPhoto, reload }: { me: Me; canPhoto: boolean; reload: ()
   }
   return (
     <div className="flex flex-col items-center text-center">
-      <Avatar id={me.id} name={me.name} photo={me.avatar} online={here} size="h-24 w-24 text-3xl" tone="border-gold/50 bg-gold/10 text-gold-light" />
+      <Avatar id={me.id} name={me.name} photo={me.avatar} online={here} size="h-20 w-20 text-2xl md:h-24 md:w-24 md:text-3xl" tone="border-gold/50 bg-gold/10 text-gold-light" />
       <p className="mt-3 text-lg font-black">{me.name}</p>
       <p className="text-xs text-muted">{ROLE[me.role]}</p>
       {canPhoto && (
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           <label className={btn + " cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-gold" + (busy ? " pointer-events-none opacity-50" : "")}>
             {busy ? "در حال ذخیره…" : me.avatar ? "تغییر عکس" : "افزودن عکس"}
-            <input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void work(async () => send("POST", await squarePhoto(f))); }} />
+            <input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void work(async () => setPicked(await loadPhoto(f))); }} />
           </label>
           {me.avatar && <button type="button" disabled={busy} onClick={() => void work(() => send("DELETE"))} aria-label="حذف عکس" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-muted hover:border-amber hover:text-amber"><Icon k="trash" className="h-4 w-4" /></button>}
         </div>
       )}
       {error && <p role="alert" className="mt-2 text-xs text-amber">{error}</p>}
+      {picked && <PhotoCrop picture={picked} onCancel={() => setPicked(null)} onDone={(b) => { setPicked(null); void work(() => send("POST", b)); }} />}
     </div>
   );
 }
@@ -318,15 +321,19 @@ function Account({ me, canPhoto, reload, onAll, onTour }: { me: Me; canPhoto: bo
   ];
   return (
     <div className="grid items-start gap-5 md:grid-cols-2">
-    <section className={card}>
+    <section className={card + " max-md:!p-4"}>
       <h2 className="sr-only">اطلاعات حساب</h2>
       <Photo me={me} canPhoto={canPhoto} reload={reload} />
-      <dl className="mt-5 divide-y divide-white/10 rounded-xl border border-white/10 bg-black/20 text-sm">
-        {rows.map(([label, value]) => <div key={label} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3"><dt className="shrink-0 text-muted">{label}</dt><dd className="ms-auto min-w-0 max-w-full text-end">{value}</dd></div>)}
+      <dl className="mt-4 divide-y md:mt-5 divide-white/10 rounded-xl border border-white/10 bg-black/20 text-sm">
+        {rows.map(([label, value]) => <div key={label} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5 md:py-3"><dt className="shrink-0 text-muted">{label}</dt><dd className="ms-auto min-w-0 max-w-full text-end">{value}</dd></div>)}
       </dl>
-      <button type="button" className={btn + " mt-4 w-full"} onClick={onAll}>خروج از همه دستگاه‌ها</button>
+      <div className="mt-3 flex gap-2 md:mt-4">
+        <button type="button" className={btn + " flex-1"} onClick={onAll}>خروج از همه دستگاه‌ها</button>
+        {/* on a phone the guide is a button here, so the tab fits the screen */}
+        {onTour && <button type="button" onClick={onTour} className={btnGold + " md:hidden"}>آموزش پنل</button>}
+      </div>
     </section>
-    {onTour && <section className={card}><h2 className="font-black">آموزش</h2><p className="mt-1 text-sm text-muted">راهنمای ۵ مرحله‌ای با نشان دادن تب‌ها؛ هر زمان می‌توانید دوباره ببینید.</p><button type="button" onClick={onTour} className={btnGold + " mt-3"}>شروع آموزش</button></section>}
+    {onTour && <section className={card + " max-md:hidden"}><h2 className="font-black">آموزش</h2><p className="mt-1 text-sm text-muted">راهنمای ۵ مرحله‌ای با نشان دادن تب‌ها؛ هر زمان می‌توانید دوباره ببینید.</p><button type="button" onClick={onTour} className={btnGold + " mt-3"}>شروع آموزش</button></section>}
     </div>
   );
 }

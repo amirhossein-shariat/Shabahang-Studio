@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* a low screen: forms tighten up so they fit without scrolling */
+@custom-variant short (@media (max-height: 760px));
+
 :root {
   --midnight: #07091a;
   --indigo: #14173a;

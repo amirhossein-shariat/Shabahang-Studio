@@ -6,7 +6,7 @@ import { Avatar, Icon, btn, btnGold, card, call, faWhen, input } from "@/compone
 
 type Role = "client" | "staff" | "admin" | "ceo";
 type Status = "pending" | "active" | "disabled";
-type UserRow = { id: number; username: string; email: string; name: string; role: Role; status: Status; emailVerified: boolean; phone: string | null; avatar: number | null; lastLoginAt: string | null; deleted: boolean };
+type UserRow = { id: number; username: string; email: string; name: string; role: Role; status: Status; emailVerified: boolean; phone: string | null; avatar: number | null; online: boolean; lastLoginAt: string | null; deleted: boolean };
 type Panel = "disable" | "temp" | "delete" | null;
 type Snack = { ok: boolean; text: string; undo?: () => void };
 type Run = (u: UserRow, action: string, extra?: Record<string, unknown>) => Promise<{ ok: boolean; temporaryPassword?: string }>;
@@ -119,7 +119,7 @@ function UserCard({ u, me, run }: { u: UserRow; me: { id: number; role: Role }; 
     <li data-user={u.username} className={card + (menu ? " relative z-30" : "") + (u.deleted || u.status === "disabled" ? " !border-white/10" : u.status === "pending" ? " !border-gold/50" : "")}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          <Avatar id={u.id} name={u.name} photo={u.avatar} tone={ROLES[u.role].tone} />
+          <Avatar id={u.id} name={u.name} photo={u.avatar} online={self || u.online} tone={ROLES[u.role].tone} />
           <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="font-black">{u.name}</span>

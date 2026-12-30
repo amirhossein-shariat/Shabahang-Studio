@@ -5,7 +5,6 @@ import { getDictionary, hasLocale } from "@/dictionaries";
 import { getLoginDict } from "@/dictionaries/login";
 import { FEATURES } from "@/config";
 import Header from "@/components/Header";
-import { Footer } from "@/components/Sections";
 import LoginForm from "@/components/LoginForm";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/login">): Promise<Metadata> {
@@ -22,10 +21,9 @@ export default async function LoginPage({ params }: PageProps<"/[lang]/login">) 
   return (
     <>
       <Header lang={lang} t={home.nav} path="login" />
-      <main className="flex w-full flex-col items-center justify-center overflow-x-clip px-5 pt-32 pb-20">
+      <main className="flex w-full flex-col items-center justify-center overflow-x-clip px-5 pt-24 pb-6 short:pt-20 short:pb-4">
         <LoginForm t={t} lang={lang} />
       </main>
-      <Footer t={home.footer} />
     </>
   );
 }
