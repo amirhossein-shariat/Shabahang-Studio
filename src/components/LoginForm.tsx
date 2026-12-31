@@ -317,7 +317,7 @@ export default function LoginForm({ t, lang }: { t: LoginDict; lang: string }) {
             </div>
             <button type="submit" disabled={busy} className="mt-6 short:mt-4 w-full rounded-full bg-gold px-8 py-3.5 text-sm font-bold text-midnight transition hover:bg-gold-light disabled:opacity-60">{t.login.submit}</button>
             {message("login")}
-            <p className="mt-2 text-center text-sm text-muted">{t.login.toSignup} <button type="button" onClick={() => go("signup")} className="font-bold text-gold hover:text-gold">{t.login.toSignupLink}</button></p>
+            <p className="mt-2 text-center text-sm text-muted short:hidden">{t.login.toSignup} <button type="button" onClick={() => go("signup")} className="font-bold text-gold hover:text-gold">{t.login.toSignupLink}</button></p>
           </form>
 
           {tab === "login" && help && (

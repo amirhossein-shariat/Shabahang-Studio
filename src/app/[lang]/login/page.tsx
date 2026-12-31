@@ -21,7 +21,7 @@ export default async function LoginPage({ params }: PageProps<"/[lang]/login">) 
   return (
     <>
       <Header lang={lang} t={home.nav} path="login" />
-      <main className="flex w-full flex-col items-center justify-center overflow-x-clip px-5 pt-24 pb-6 short:pt-20 short:pb-4">
+      <main data-auth className="flex w-full flex-col items-center justify-center overflow-clip px-5 pt-24 pb-6 short:pt-20 short:pb-4">
         <LoginForm t={t} lang={lang} />
       </main>
     </>

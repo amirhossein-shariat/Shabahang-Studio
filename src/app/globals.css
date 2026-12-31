@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
-/* a low screen: forms tighten up so they fit without scrolling */
-@custom-variant short (@media (max-height: 760px));
+/* a phone or a low window: forms tighten up so they fit without scrolling (a phone browser's bars make
+   the visible height much smaller than the screen, so height alone is not a safe test) */
+@custom-variant short (@media (max-height: 760px), (max-width: 639px));
 
 :root {
   --midnight: #07091a;
@@ -426,3 +427,6 @@ a.bg-gold:hover::after, button.bg-gold:hover::after { transform: translateX(130%
 .pl-tight .pl-foot { margin-top: 10px; } .pl-tight .pl-contact { margin-top: 8px; padding: 7px 0; } .pl-tight .pl-notes { margin-top: 7px; line-height: 1.55; }
 .pl-extras ul { display: flex; flex-wrap: wrap; gap: 3px 16px; margin-top: 4px; font-size: 10.5px; color: var(--muted); } .pl-extras li b { color: var(--gold-light); font-weight: 700; } .pl-extras .pl-redesign { color: var(--text); }
 .pl-extras ul { gap: 3px 0; } .pl-extras li { padding-inline: 10px; } .pl-extras li:first-child { padding-inline-start: 0; } .pl-extras li + li { border-inline-start: 1px solid rgba(255, 255, 255, 0.18); }
+
+/* the sign-in screen stands still: nothing to scroll, and no rubber-band pull either */
+html:has([data-auth]) { overscroll-behavior: none; }
