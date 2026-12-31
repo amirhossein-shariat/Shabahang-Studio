@@ -176,7 +176,7 @@ export function Receipts({ toast }: { toast: Toast }) {
   const cmd = (i: Invoice, c: FinanceCommand) => post({ id: i.id, cmd: c }, "ذخیره شد.");
   return (
     <section className="pn-view">
-      <Head title="فاکتورها و رسیدها" sub="شرایط پرداخت هر فاکتور را تعیین کنید (بعداً هم قابل تغییر است)؛ رسیدهای ثبت‌شده را تأیید یا با دلیل رد کنید." />
+      <Head title="رسیدها و پرداخت‌ها" sub="شرایط پرداخت هر فاکتور را تعیین کنید (بعداً هم قابل تغییر است)؛ رسیدهای ثبت‌شده را تأیید یا با دلیل رد کنید." />
       {making ? <NewInvoice data={data} post={post} close={() => setMaking(false)} /> : <button type="button" onClick={() => setMaking(true)} className={btnGold + " mb-6"}>فاکتور جدید برای کارفرما</button>}
       {data.invoices.length === 0 && <Empty>هنوز فاکتوری صادر نشده است.</Empty>}
       {data.invoices.map((i) => (
@@ -240,9 +240,9 @@ export function Accounts({ toast }: { toast: Toast }) {
   );
 }
 
-/** «امور مالی مدیرعامل»: deliberately empty until the owner defines it (spec §10). */
+/** «حسابداری» (CEO): deliberately empty until the owner defines it (spec §10). */
 export const Money = () => (
-  <section className="pn-view"><Head title="امور مالی مدیرعامل" />
+  <section className="pn-view"><Head title="حسابداری" />
     <div className={card + " text-center"}><p className="flex justify-center text-gold"><Icon k="money" className="h-9 w-9" /></p><p className="mt-3 font-bold">این بخش فقط برای مدیرعامل است</p><p className="mt-2 text-sm text-muted">سود، هزینه‌ها و حقوق کارکنان را مالک خودش کامل می‌کند. فعلاً فقط مسیر محافظت‌شده و بررسی نقش وجود دارد؛ هیچ داده‌ای ساخته نشده است.</p></div>
   </section>
 );

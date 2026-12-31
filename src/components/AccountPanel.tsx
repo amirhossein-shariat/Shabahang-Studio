@@ -147,14 +147,13 @@ export default function AccountPanel({ lang }: { lang: string }) {
   const list = projects ?? [];
   const pack = store.loaded && role === "client" ? igPack(ctx) : null;
 
-  const security: NavItem = { key: "security", label: "امنیت", icon: "security" };
   const account: NavItem = { key: "account", label: "حساب کاربری", icon: "account" };
   const notes: NavItem = { key: "notes", label: "اعلان‌ها", icon: "notes", badge: unreadNotes };
   const messages: NavItem = { key: "messages", label: "پیام‌ها", icon: "messages", badge: unreadMsgs };
-  const items: NavItem[] = locked ? [security, account]
-    : pending ? [{ key: "home", label: "پیشخوان", icon: "dash" }, account, security]
+  const items: NavItem[] = locked ? [account]
+    : pending ? [{ key: "home", label: "پیشخوان", icon: "dash" }, account]
     : me.role === "client" ? [
-      { key: "home", label: "پیشخوان", icon: "dash" }, messages, { key: "finance", label: "امور مالی", icon: "finance" }, notes, account, security,
+      { key: "home", label: "پیشخوان", icon: "dash" }, messages, { key: "finance", label: "امور مالی", icon: "finance" }, notes, account,
       { key: "h", label: "", icon: "", heading: "پروژه‌ها" },
       ...(hasIg ? [{ key: "ig", label: "پکیج اینستاگرام", icon: "ig", badge: igBadge("ig") }] : []),
       ...list.map((p) => ({ key: `p:${p.id}`, label: p.title, icon: "projects" })),
@@ -162,24 +161,28 @@ export default function AccountPanel({ lang }: { lang: string }) {
     ] : manager ? [
       { key: "home", label: "پیشخوان", icon: "dash" },
       { key: "users", label: "کاربران و حساب‌ها", icon: "users" },
-      ...(me.role === "ceo" ? [{ key: "invoices", label: "فاکتورها", icon: "invoices" }] : []),
-      { key: "receipts", label: "رسیدها و پرداخت‌ها", icon: "receipts", badge: receipts },
-      ...(me.role === "ceo" ? [{ key: "accounts", label: "کارت‌ها و حساب‌های بانکی", icon: "accounts" }] : []),
+      // the CEO's money pages sit under one heading; an admin only has the receipts
+      ...(me.role === "ceo" ? [{ key: "fin", label: "امور مالی", icon: "finance", badge: receipts, children: [
+        { key: "invoices", label: "فاکتورها", icon: "invoices" },
+        { key: "receipts", label: "رسیدها و پرداخت‌ها", icon: "receipts", badge: receipts },
+        { key: "accounts", label: "کارت‌ها و حساب‌های بانکی", icon: "accounts" },
+        { key: "money", label: "حسابداری", icon: "money" },
+      ] }] : [{ key: "receipts", label: "رسیدها و پرداخت‌ها", icon: "receipts", badge: receipts }]),
       { key: "projects", label: "پروژه‌ها", icon: "projects" },
       { key: "packages", label: "پکیج‌های اینستاگرام", icon: "packages" },
       { key: "clients", label: "میز کار اینستاگرام", icon: "ig", badge: igBadge("clients") },
       messages, notes,
       { key: "contact", label: "پیام‌های تماس", icon: "contact" },
-      ...(me.role === "ceo" ? [{ key: "audit", label: "لاگ ممیزی", icon: "audit" }, { key: "money", label: "امور مالی", icon: "money" }] : []),
-      account, security,
+      ...(me.role === "ceo" ? [{ key: "audit", label: "لاگ ممیزی", icon: "audit" }] : []),
+      account,
     ] : [
       { key: "home", label: "کارتابل", icon: "dash" },
       { key: "clients", label: "کارفرمایان من", icon: "clients", badge: igBadge("clients") },
       { key: "projects", label: "پروژه‌ها", icon: "projects" },
-      messages, notes, account, security,
+      messages, notes, account,
     ];
   const want = tab === "projects" && me.role === "client" && pid ? `p:${pid}` : tab;
-  const cur = locked ? (tab === "account" ? "account" : "security") : items.some((i) => i.key === want) ? want : tab === "projects" ? "projects" : "home";
+  const cur = locked ? "account" : items.some((i) => i.key === want || i.children?.some((c) => c.key === want)) ? want : tab === "projects" ? "projects" : "home";
   const view = cur.startsWith("p:") ? "projects" : cur;
   const pick = (k: string) => (k.startsWith("p:") ? go("projects", k.slice(2)) : go(k));
 
@@ -208,7 +211,6 @@ export default function AccountPanel({ lang }: { lang: string }) {
       {!locked && cur === "notes" && <Notes store={store} open={(n) => { const [kind, id] = (n.link ?? "").split("|"); if (kind === "project") { if (!n.read) void store.readNotes(n.id); void loadProjects(); go("projects", id); return; } if (kind === "finance" || kind === "receipts") { if (!n.read) void store.readNotes(n.id); go(kind); return; } openNote(store, n, role); setTab(role === "staff" ? "clients" : "ig"); setVersion((v) => v + 1); }} />}
       {!locked && cur === "packages" && <><Head title="پکیج‌های اینستاگرام" /><Packages onChanged={() => void store.load()} /></>}
       {cur === "account" && <><Head title="حساب کاربری" /><Account me={me} canPhoto={ready} reload={load} onAll={() => logout(true)} onTour={locked || pending || me.role === "ceo" ? undefined : () => { window.scrollTo(0, 0); setTour(0); }} /></>}
-      {cur === "security" && <><Head title="امنیت" /><Security me={me} reload={load} /></>}
       {!locked && cur === "users" && <><Head title="کاربران و حساب‌ها" /><Users me={me} /></>}
       {!locked && cur === "contact" && <><Head title="پیام‌های تماس" /><Messages /></>}
       {!locked && cur === "audit" && <><Head title="لاگ ممیزی" /><Audit /></>}
@@ -317,7 +319,6 @@ function Account({ me, canPhoto, reload, onAll, onTour }: { me: Me; canPhoto: bo
     ["شناسه کاربری", <span key="u" dir="ltr" className="font-latin">{me.username}</span>],
     ["ایمیل", <span key="e" dir="ltr" className="break-all font-latin">{me.email}</span>],
     ...(me.phone ? [["شماره موبایل", <span key="p" dir="ltr" className="font-latin">{me.phone}</span>] as [string, React.ReactNode]] : []),
-    ["تأیید دومرحله‌ای", <span key="t" className={"rounded-full border px-3 py-0.5 text-[11px] font-bold " + (me.totp ? "border-emerald-400/50 text-emerald-300" : "border-white/20 text-muted")}>{me.totp ? "فعال" : "غیرفعال"}</span>],
   ];
   return (
     <div className="grid items-start gap-5 md:grid-cols-2">
@@ -327,6 +328,7 @@ function Account({ me, canPhoto, reload, onAll, onTour }: { me: Me; canPhoto: bo
       <dl className="mt-4 divide-y md:mt-5 divide-white/10 rounded-xl border border-white/10 bg-black/20 text-sm">
         {rows.map(([label, value]) => <div key={label} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5 md:py-3"><dt className="shrink-0 text-muted">{label}</dt><dd className="ms-auto min-w-0 max-w-full text-end">{value}</dd></div>)}
       </dl>
+      <Security me={me} reload={reload} />
       <div className="mt-3 flex gap-2 md:mt-4">
         <button type="button" className={btn + " flex-1"} onClick={onAll}>خروج از همه دستگاه‌ها</button>
         {/* on a phone the guide is a button here, so the tab fits the screen */}
@@ -341,13 +343,22 @@ function Account({ me, canPhoto, reload, onAll, onTour }: { me: Me; canPhoto: bo
 function Security({ me, reload }: { me: Me; reload: () => Promise<void> }) {
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [setup, setSetup] = useState<{ secret: string; qr: string } | null>(null);
+  // closed rows keep the tab short; what the account is still required to do stands open
+  const [chosen, setChosen] = useState<"" | "pw" | "totp" | null>(null);
+  const open = chosen ?? (me.mustChangePassword ? "pw" : me.totpRequired ? "totp" : "");
+  const toggle = (k: "pw" | "totp") => { setNote(null); setChosen(open === k ? "" : k); };
+  const head = (k: "pw" | "totp", label: string, extra?: React.ReactNode) => (
+    <button type="button" data-sec={k} aria-expanded={open === k} onClick={() => toggle(k)} className="flex w-full items-center gap-3 px-4 py-2.5 text-start md:py-3">
+      <span className="flex-1 text-muted">{label}</span>{extra}<span className={"text-muted transition-transform duration-300 " + (open === k ? "rotate-180" : "")}><Icon k="chevron" className="h-4 w-4" /></span>
+    </button>
+  );
 
   async function changePw(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = e.currentTarget, d = new FormData(f);
     const r = await call("/api/auth/password", { current: d.get("cur"), next: d.get("next") });
     setNote(r.ok ? { ok: true, text: "رمز عوض شد و از دستگاه‌های دیگر خارج شدید." } : { ok: false, text: say(r.error) });
-    if (r.ok) { f.reset(); void reload(); }
+    if (r.ok) { f.reset(); setChosen(null); await reload(); }
   }
   async function startTotp() {
     const r = await call<{ secret: string; otpauth: string }>("/api/auth/totp", { action: "setup" });
@@ -367,39 +378,44 @@ function Security({ me, reload }: { me: Me; reload: () => Promise<void> }) {
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      <section className={card}>
-        <h2 className="font-black">تغییر رمز عبور</h2>
-        <form onSubmit={changePw} className="mt-4">
-          <label htmlFor="cur" className="block text-sm">رمز فعلی<input id="cur" name="cur" type="password" autoComplete="current-password" required className={field} /></label>
-          <label htmlFor="next" className="mt-4 block text-sm">رمز جدید (حداقل ۸ نویسه)<input id="next" name="next" type="password" autoComplete="new-password" required minLength={8} className={field} /></label>
-          <button type="submit" className={btn + " mt-5"}>ثبت رمز جدید</button>
-        </form>
-      </section>
-      <section className={card}>
-        <h2 className="font-black">تأیید دومرحله‌ای (برنامه احراز هویت)</h2>
-        <p className="mt-2 text-sm leading-7 text-muted">با برنامه‌هایی مثل Google Authenticator یا Aegis؛ بدون پیامک.</p>
-        {me.totp ? (
-          me.role === "client" ? (
-            <form onSubmit={disableTotp} className="mt-4">
-              <p className="text-sm text-emerald-400">فعال است.</p>
-              <label htmlFor="pw" className="mt-3 block text-sm">رمز عبور<input id="pw" name="pw" type="password" required className={field} /></label>
-              <label htmlFor="dc" className="mt-3 block text-sm">کد فعلی برنامه<input id="dc" name="code" inputMode="numeric" dir="ltr" required className={field} /></label>
-              <button type="submit" className={btn + " mt-4"}>غیرفعال کردن</button>
-            </form>
-          ) : <p className="mt-4 text-sm text-emerald-400">فعال است (برای این نقش اجباری است).</p>
-        ) : setup ? (
-          <form onSubmit={enableTotp} className="mt-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={setup.qr} alt="کد QR برای افزودن حساب به برنامه احراز هویت" width={220} height={220} className="rounded-xl bg-white p-2" />
-            <p className="mt-3 text-xs text-muted">یا کلید را دستی وارد کنید:</p>
-            <code dir="ltr" className="mt-1 block break-all rounded-lg bg-black/30 p-2 text-start text-sm">{setup.secret}</code>
-            <label htmlFor="code" className="mt-4 block text-sm">کد ۶ رقمی برنامه<input id="code" name="code" inputMode="numeric" dir="ltr" autoComplete="one-time-code" required className={field} /></label>
-            <button type="submit" className={btn + " mt-4"}>فعال‌سازی</button>
+    <div className="mt-3 divide-y divide-white/10 rounded-xl border border-white/10 bg-black/20 text-sm">
+      <div>
+        {head("pw", "تغییر رمز عبور")}
+        {open === "pw" && (
+          <form onSubmit={changePw} className="px-4 pb-4">
+            <label htmlFor="cur" className="block text-sm">رمز فعلی<input id="cur" name="cur" type="password" autoComplete="current-password" required className={field} /></label>
+            <label htmlFor="next" className="mt-4 block text-sm">رمز جدید (حداقل ۸ نویسه)<input id="next" name="next" type="password" autoComplete="new-password" required minLength={8} className={field} /></label>
+            <button type="submit" className={btn + " mt-4"}>ثبت رمز جدید</button>
           </form>
-        ) : <button type="button" className={btn + " mt-4"} onClick={startTotp}>شروع فعال‌سازی</button>}
-      </section>
-      {note && <p role="status" aria-live="polite" className={"text-sm md:col-span-2 " + (note.ok ? "text-emerald-400" : "text-amber")}>{note.text}</p>}
+        )}
+      </div>
+      <div>
+        {head("totp", "تأیید دومرحله‌ای", <span className={"rounded-full border px-3 py-0.5 text-[11px] font-bold " + (me.totp ? "border-emerald-400/50 text-emerald-300" : "border-white/20 text-muted")}>{me.totp ? "فعال" : "غیرفعال"}</span>)}
+        {open === "totp" && (
+          <div className="px-4 pb-4">
+            <p className="text-xs leading-6 text-muted">با برنامه‌هایی مثل Google Authenticator یا Aegis؛ بدون پیامک.</p>
+            {me.totp ? (
+              me.role === "client" ? (
+                <form onSubmit={disableTotp} className="mt-3">
+                  <label htmlFor="pw" className="block text-sm">رمز عبور<input id="pw" name="pw" type="password" required className={field} /></label>
+                  <label htmlFor="dc" className="mt-3 block text-sm">کد فعلی برنامه<input id="dc" name="code" inputMode="numeric" dir="ltr" required className={field} /></label>
+                  <button type="submit" className={btn + " mt-4"}>غیرفعال کردن</button>
+                </form>
+              ) : <p className="mt-2 text-xs text-muted">برای نقش شما اجباری است و خاموش نمی‌شود.</p>
+            ) : setup ? (
+              <form onSubmit={enableTotp} className="mt-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={setup.qr} alt="کد QR برای افزودن حساب به برنامه احراز هویت" width={220} height={220} className="mx-auto rounded-xl bg-white p-2" />
+                <p className="mt-3 text-xs text-muted">یا کلید را دستی وارد کنید:</p>
+                <code dir="ltr" className="mt-1 block break-all rounded-lg bg-black/30 p-2 text-start text-sm">{setup.secret}</code>
+                <label htmlFor="code" className="mt-4 block text-sm">کد ۶ رقمی برنامه<input id="code" name="code" inputMode="numeric" dir="ltr" autoComplete="one-time-code" required className={field} /></label>
+                <button type="submit" className={btn + " mt-4"}>فعال‌سازی</button>
+              </form>
+            ) : <button type="button" className={btn + " mt-3"} onClick={startTotp}>شروع فعال‌سازی</button>}
+          </div>
+        )}
+      </div>
+      {note && <p role="status" aria-live="polite" className={"px-4 py-3 text-xs " + (note.ok ? "text-emerald-400" : "text-amber")}>{note.text}</p>}
     </div>
   );
 }

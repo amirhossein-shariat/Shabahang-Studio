@@ -5,10 +5,17 @@ import Link from "next/link";
 import { Icon, Badge, card } from "./ui";
 import Tour, { type TourState } from "./Tour";
 
-export type NavItem = { key: string; label: string; icon: string; badge?: number; heading?: string };
+export type NavItem = { key: string; label: string; icon: string; badge?: number; heading?: string; children?: NavItem[] };
 
 function Nav({ items, current, pick, entry }: { items: NavItem[]; current: string; pick: (k: string) => void; entry: boolean }) {
   const box = useRef<HTMLDivElement>(null), pill = useRef<HTMLElement>(null);
+  // a group is open when the person opened it, or (until they say otherwise) while one of its pages is showing
+  const [opened, setOpened] = useState<Record<string, boolean>>({});
+  const row = (i: NavItem, sub = false) => (
+    <button key={i.key} type="button" data-v={i.key.startsWith("p:") ? "projects" : i.key} aria-current={current === i.key ? "page" : undefined} onClick={() => pick(i.key)} className={"flex w-full items-center gap-3 rounded-xl py-3 pe-4 text-start text-sm font-bold " + (sub ? "ps-11 " : "ps-4 ") + (current === i.key ? "text-gold-light" : "text-muted hover:text-gold")}>
+      <Icon k={i.icon} className={sub ? "h-4 w-4" : "h-5 w-5"} /><span className="flex-1">{i.label}</span><Badge n={i.badge ?? 0} />
+    </button>
+  );
   useLayoutEffect(() => {
     const el = box.current?.querySelector<HTMLElement>("[aria-current=page]"), p = pill.current;
     if (!p) return;
@@ -21,11 +28,19 @@ function Nav({ items, current, pick, entry }: { items: NavItem[]; current: strin
       <div className="relative">
         <i ref={pill} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-11 rounded-xl border border-gold/50 bg-gradient-to-l from-gold/25 to-gold/5 opacity-0 shadow-[0_0_22px_-8px_rgba(232,198,130,.7)] transition-[transform,height,opacity] duration-500 ease-[cubic-bezier(.32,.72,0,1)]"><b className="absolute inset-y-2.5 start-0 w-1 rounded-full bg-gold" /></i>
         <div ref={box} data-slot="items" className="relative space-y-1">
-          {items.map((i) => i.heading ? <p key={i.key} data-v={i.key === "h" ? "projects-h" : undefined} className="px-4 pb-1 pt-4 text-[11px] font-black text-muted">{i.heading}</p> : (
-            <button key={i.key} type="button" data-v={i.key.startsWith("p:") ? "projects" : i.key} aria-current={current === i.key ? "page" : undefined} onClick={() => pick(i.key)} className={"flex w-full items-center gap-3 rounded-xl px-4 py-3 text-start text-sm font-bold " + (current === i.key ? "text-gold-light" : "text-muted hover:text-gold")}>
-              <Icon k={i.icon} /><span className="flex-1">{i.label}</span><Badge n={i.badge ?? 0} />
-            </button>
-          ))}
+          {items.map((i) => {
+            if (i.heading) return <p key={i.key} data-v={i.key === "h" ? "projects-h" : undefined} className="px-4 pb-1 pt-4 text-[11px] font-black text-muted">{i.heading}</p>;
+            if (!i.children) return row(i);
+            const inside = i.children.some((c) => c.key === current), open = opened[i.key] ?? inside;
+            return (
+              <div key={i.key}>
+                <button type="button" data-v={i.key} aria-expanded={open} onClick={() => setOpened((o) => ({ ...o, [i.key]: !open }))} className={"flex w-full items-center gap-3 rounded-xl px-4 py-3 text-start text-sm font-bold " + (inside ? "text-gold-light" : "text-muted hover:text-gold")}>
+                  <Icon k={i.icon} /><span className="flex-1">{i.label}</span>{!open && <Badge n={i.badge ?? 0} />}<span className={"transition-transform duration-300 " + (open ? "rotate-180" : "")}><Icon k="chevron" className="h-4 w-4" /></span>
+                </button>
+                {open && <div className="space-y-1">{i.children.map((c) => row(c, true))}</div>}
+              </div>
+            );
+          })}
         </div>
       </div>
     </nav>
