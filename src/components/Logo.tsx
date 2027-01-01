@@ -12,12 +12,12 @@ export function LogoMark({ className = "", size = 28 }: { className?: string; si
 
 export default function Logo({ withText = true }: { withText?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-3">
+    <span className="inline-flex items-center gap-2 sm:gap-3">
       <LogoMark />
       {withText && (
         <span className="flex flex-col leading-none">
           <span className="text-lg font-black">شباهنگ</span>
-          <span dir="ltr" className="whitespace-nowrap font-latin text-[9px] tracking-[0.3em] text-muted md:text-[10px]">
+          <span dir="ltr" className="whitespace-nowrap font-latin text-[8px] tracking-[0.16em] sm:text-[9px] sm:tracking-[0.3em] text-muted md:text-[10px]">
             SHABAHANG STUDIO
           </span>
         </span>

@@ -80,7 +80,7 @@ export default async function CategoryPage({ params }: PageProps<"/[lang]/work/[
           <Link href={`/${lang}/contact`} className="mt-8 inline-block rounded-full bg-gold px-10 py-4 text-sm font-bold text-midnight transition hover:bg-gold-light">{t.ctaButton}</Link>
         </section>
       </main>
-      <Footer t={home.footer} />
+      <Footer t={home.footer} nav={home.nav} lang={lang} />
     </>
   );
 }

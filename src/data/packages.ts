@@ -67,8 +67,8 @@ export const INSTAGRAM_PACKAGES: PackagesConfig = {
   kicker: { fa: "اینستاگرام", en: "Instagram" },
   title: { fa: "پکیج‌های اینستاگرام", en: "Instagram packages" },
   subtitle: {
-    fa: "سه سطح برای همراهی ماهانه. مدت قرارداد را انتخاب کنید تا مبلغ کل همان دوره، با تخفیف، نمایش داده شود.",
-    en: "Three levels of monthly support. Pick a contract length to see the total for that whole period, discount included.",
+    fa: "تفاوت پکیج‌ها در تعداد ریلز، پست و استوری و داشتن فیلم‌برداری است. مدت قرارداد را انتخاب کنید تا مبلغ کل همان دوره را ببینید.",
+    en: "The packages differ in the number of reels, posts and stories, and in filming. Pick a contract length to see the total for that period.",
   },
   footnote: {
     fa: "",
@@ -93,7 +93,7 @@ export const INSTAGRAM_PACKAGES: PackagesConfig = {
       features: [
         f("استراتژی و تقویم محتوایی", "Strategy & content calendar", "تقویم ماهانه", "Monthly calendar"),
         f("سناریو و شات‌لیست (ماهانه)", "Scripts & shot lists (monthly)", "۴ ریلز", "4 reels"),
-        f("فیلمبرداری", "Filming", "ندارد (راهنمای فیلمبرداری با موبایل)", "None (phone filming guide included)", true),
+        f("فیلم‌برداری", "Filming", "ندارد (راهنمای فیلم‌برداری با موبایل)", "None (phone filming guide included)", true),
         f("تدوین ریلز (ماهانه)", "Reels editing (monthly)", "۴ ریلز", "4 reels"),
         f("پست ثابت / کاروسل (ماهانه)", "Static / carousel posts (monthly)", "۴ پست", "4 posts"),
         f("استوری (ماهانه)", "Stories (monthly)", "۸ استوری", "8 stories"),
@@ -111,7 +111,7 @@ export const INSTAGRAM_PACKAGES: PackagesConfig = {
       features: [
         f("استراتژی و تقویم محتوایی", "Strategy & content calendar", "ماهانه + بازبینی هفتگی", "Monthly + weekly review"),
         f("سناریو و شات‌لیست (ماهانه)", "Scripts & shot lists (monthly)", "۶ ریلز", "6 reels"),
-        f("فیلمبرداری", "Filming", "۱ جلسه (تا ۴ ساعت) در محل کسب‌وکار شما", "1 session (up to 4 hours) at your business"),
+        f("فیلم‌برداری", "Filming", "۱ جلسه (تا ۴ ساعت) در محل کسب‌وکار شما", "1 session (up to 4 hours) at your business"),
         f("تدوین ریلز (ماهانه)", "Reels editing (monthly)", "۶ ریلز", "6 reels"),
         f("پست ثابت / کاروسل (ماهانه)", "Static / carousel posts (monthly)", "۶ پست", "6 posts"),
         f("استوری (ماهانه)", "Stories (monthly)", "۱۵ استوری", "15 stories"),
@@ -128,7 +128,7 @@ export const INSTAGRAM_PACKAGES: PackagesConfig = {
       features: [
         f("استراتژی و تقویم محتوایی", "Strategy & content calendar", "ماهانه + تحلیل رقبا و ترند هفتگی", "Monthly + weekly competitor and trend analysis"),
         f("سناریو و شات‌لیست (ماهانه)", "Scripts & shot lists (monthly)", "۱۰ ریلز", "10 reels"),
-        f("فیلمبرداری", "Filming", "۲ جلسه (هر کدام تا ۴ ساعت) در محل کسب‌وکار شما", "2 sessions (up to 4 hours each) at your business"),
+        f("فیلم‌برداری", "Filming", "۲ جلسه (هر کدام تا ۴ ساعت) در محل کسب‌وکار شما", "2 sessions (up to 4 hours each) at your business"),
         f("تدوین ریلز (ماهانه)", "Reels editing (monthly)", "۱۰ ریلز", "10 reels"),
         f("پست ثابت / کاروسل (ماهانه)", "Static / carousel posts (monthly)", "۸ پست", "8 posts"),
         f("استوری (ماهانه)", "Stories (monthly)", "۲۵ استوری", "25 stories"),
@@ -159,8 +159,8 @@ export const INSTAGRAM_PACKAGES: PackagesConfig = {
       en: "Review of your business and main competitors · page profile setup (name, bio, link and contact buttons) · custom post, story and reel-cover templates · highlight covers · content pillars and tone of voice. If the page already has a visual identity, only the needed parts are done and the fee is reduced accordingly.",
     },
     notes: [
-      { fa: "در پکیج‌های شامل فیلمبرداری، از دوربین iPhone 16، گیمبال و میکروفن استفاده می‌شود و تجهیزات نورپردازی در صورت نیاز به کار گرفته می‌شود.", en: "Packages with filming use an iPhone 16, a gimbal and a microphone; lighting equipment is added when needed." },
-      { fa: "بودجه تبلیغات، فیلمبرداری خارج از شهر و محتوای بیش از سقف پکیج جداگانه محاسبه می‌شود.", en: "Ad budget, filming outside the city and content beyond the package limit are charged separately." },
+      { fa: "در پکیج‌های شامل فیلم‌برداری، از دوربین iPhone 16، گیمبال و میکروفن استفاده می‌شود و تجهیزات نورپردازی در صورت نیاز به کار گرفته می‌شود.", en: "Packages with filming use an iPhone 16, a gimbal and a microphone; lighting equipment is added when needed." },
+      { fa: "بودجه تبلیغات، فیلم‌برداری خارج از شهر و محتوای بیش از سقف پکیج جداگانه محاسبه می‌شود.", en: "Ad budget, filming outside the city and content beyond the package limit are charged separately." },
       { fa: "هر کاروسل ۳ تا ۶ اسلاید یک پست حساب می‌شود.", en: "A carousel of 3 to 6 slides counts as one post." },
       { fa: "پاسخ‌گویی به کامنت و دایرکت با خود کسب‌وکار است و جزو پکیج‌ها نیست.", en: "Replying to comments and DMs is handled by the business itself and is not part of the packages." },
     ],
@@ -193,8 +193,8 @@ export const WEBSITE_SUPPORT_PACKAGES: PackagesConfig = {
   kicker: { fa: "پشتیبانی سایت", en: "Website support" },
   title: { fa: "پکیج‌های پشتیبانی سایت", en: "Website support packages" },
   subtitle: {
-    fa: "سه سطح پشتیبانی ماهانه برای نگهداری سایت شما. مدت قرارداد را انتخاب کنید تا مبلغ کل همان دوره، با تخفیف، نمایش داده شود.",
-    en: "Three levels of monthly support to keep your website healthy. Pick a contract length to see the total for that whole period, discount included.",
+    fa: "رفع ایراد در هر سه پکیج نامحدود است؛ تفاوت در سرعت پاسخ، بکاپ و تعداد تغییرات ماهانه است. مدت قرارداد را انتخاب کنید تا مبلغ کل همان دوره را ببینید.",
+    en: "All three include unlimited fixes; they differ in response time, backups and monthly changes. Pick a contract length to see the total for that period.",
   },
   slug: "website-support",
   /** Text of the link from the web-design service page to the printable price list */
@@ -267,8 +267,8 @@ export const WEBSITE_BUILD_PACKAGES: PackagesConfig = {
   kicker: { fa: "ساخت سایت", en: "Website build" },
   title: { fa: "پکیج‌های طراحی سایت", en: "Website design packages" },
   subtitle: {
-    fa: "سه پکیج با قیمت ثابت برای ساخت سایت. مبلغ کل پروژه یک‌بار پرداخت می‌شود و محدوده کار در قرارداد نوشته می‌شود.",
-    en: "Three fixed-price packages for building your website. The total project price is paid once and the scope is written into the contract.",
+    fa: "قیمت هر پکیج برای کل پروژه است، نه ماهانه. جدول کامل امکانات را با دکمه پایین هر پکیج ببینید.",
+    en: "Each price covers the whole project; it is not monthly. Use the button under a package to see the full feature table.",
   },
   /** Text of the link from the web-design service page to the printable price list */
   footnote: { fa: "مشاهده لیست قیمت پکیج‌های طراحی سایت", en: "View the website design price list" },

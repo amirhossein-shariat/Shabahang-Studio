@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { FEATURES } from "@/config";
 import { STAR_PATH } from "./Logo";
 import type { Dict } from "@/dictionaries";
 
@@ -78,37 +77,32 @@ export default function Hero({ t, lang }: { t: Dict["hero"]; lang: string }) {
           {t.eyebrow}
         </p>
         <div className="title-in">
-          <h1 className="gold-text text-[clamp(4rem,17vw,10.5rem)] font-black leading-[1.05]">{t.title}<span className="sr-only">{lang === "fa" ? " استودیو" : " Studio"}</span></h1>
+          <h1 className={"gold-text font-black leading-[1.05] " + (lang === "fa" ? "text-[clamp(4rem,17vw,10.5rem)]" : "text-[clamp(3rem,14vw,10.5rem)]")}>{t.title}<span className="sr-only">{lang === "fa" ? " استودیو" : " Studio"}</span></h1>
         </div>
         <p dir="ltr" className="hero-rise font-latin text-[clamp(0.9rem,2.4vw,1.5rem)] font-light tracking-[0.7em] text-gold-light" style={d(0.9)}>
           {t.sub}
         </p>
-        <p className="hero-rise mt-8 text-xl font-bold text-text md:text-2xl" style={d(1.15)}>
+        <p className="hero-rise mt-7 text-balance text-xl font-bold leading-9 text-text md:text-3xl md:leading-[1.5]" style={d(1.15)}>
           {t.tagline}
         </p>
-        <p dir="ltr" className="hero-rise mt-2 max-w-xl font-latin text-sm font-light text-muted" style={d(1.35)}>
+        <p className="hero-rise mt-3 max-w-xl text-balance text-sm leading-7 text-muted md:text-base" style={d(1.35)}>
           {t.desc}
         </p>
-        <div className="hero-rise mt-10 flex flex-wrap justify-center gap-4" style={d(1.6)}>
+        <div className="hero-rise mt-9 flex flex-wrap justify-center gap-3 md:gap-4" style={d(1.6)}>
           <Link
             href={`/${lang}/contact`}
-            className="rounded-full bg-gold px-8 py-3.5 text-sm font-bold text-midnight transition hover:bg-gold-light"
+            className="rounded-full bg-gold px-7 py-3.5 text-sm font-bold text-midnight transition hover:bg-gold-light"
           >
             {t.cta1}
           </Link>
-          {FEATURES.showWork && (
           <Link
-            href={`/${lang}/work`}
-            className="rounded-full border border-white/20 px-8 py-3.5 text-sm font-bold text-text transition hover:border-gold hover:text-gold"
+            href={`/${lang}/services`}
+            className="rounded-full border border-white/20 px-7 py-3.5 text-sm font-bold text-text transition hover:border-gold hover:text-gold"
           >
             {t.cta2}
           </Link>
-          )}
         </div>
       </div>
-      <span className="hero-rise absolute bottom-6 left-1/2 -translate-x-1/2 text-[11px] tracking-[0.3em] text-muted" style={d(2)} aria-hidden="true">
-        {t.scroll}
-      </span>
     </section>
   );
 }

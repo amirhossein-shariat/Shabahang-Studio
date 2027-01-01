@@ -7,6 +7,9 @@ import PrintButton from "@/components/PrintButton";
 
 /** Printable one-page price list (A4) for handing to clients. Same data as the site, so prices never drift.
  *  PDF files are generated from this page with `node tools/make-price-pdf.js`. */
+/** An A4 sheet: phones show the whole sheet and can be pinched to zoom */
+export const viewport = { width: 820, initialScale: 0.45 };
+
 export const metadata: Metadata = { title: "Price list", robots: { index: false, follow: false } };
 
 const TIER: Record<Plan["tier"], string> = { bronze: "#D98E5B", silver: "#D5DAE4", gold: "#EBCB88" };

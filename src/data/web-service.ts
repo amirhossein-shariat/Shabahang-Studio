@@ -1,21 +1,17 @@
 /**
- * Texts of the «طراحی سایت» and «طراحی اپلیکیشن» service pages: the two big options (build / support), card labels,
+ * Texts of the «طراحی سایت» service page: the two big options (build / support), card labels,
  * buttons. Prices and package rows live in `packages.ts`.
  */
 type L = { fa: string; en: string };
 const l = (fa: string, en: string): L => ({ fa, en });
 
 export const WEB_UI = {
-  chooseTitle: l("چه کاری لازم دارید؟", "What do you need?"),
+  chooseTitle: l("کدام را لازم دارید؟", "Which one do you need?"),
   website: {
-    build: { title: l("ساخت سایت", "Build a website"), text: l("سایت جدید با کدنویسی اختصاصی؛ سه پکیج با قیمت ثابت.", "A new site with custom code, in three fixed-price packages.") },
-    support: { title: l("پشتیبانی سایت", "Website support"), text: l("نگهداری، امنیت، بکاپ و به‌روزرسانی ماهانه برای سایتی که دارید.", "Monthly upkeep, security, backups and updates for the site you already have.") },
-    afterBuild: l("بعد از ساخت، پشتیبانی سایتتان با ما", "After the build, we support your site too"),
-    afterBuildLink: l("مشاهده پکیج‌های پشتیبانی سایت", "See the website support packages"),
-  },
-  app: {
-    build: { title: l("ساخت اپلیکیشن", "Build an app"), text: l("اپلیکیشن و پنل سفارشی مطابق فرایند کار شما. قیمت پس از مشاوره رایگان اعلام می‌شود.", "A custom app or panel built around how you work. The price is shared after a free consultation.") },
-    support: { title: l("پشتیبانی اپلیکیشن", "App support"), text: l("نگهداری و به‌روزرسانی اپلیکیشن شما بعد از انتشار. جزئیات پس از مشاوره رایگان اعلام می‌شود.", "Upkeep and updates for your app after launch. Details are shared after a free consultation.") },
+    build: { title: l("ساخت سایت", "Build a website"), text: l("سایت ندارید یا می‌خواهید از نو ساخته شود. سه پکیج با قیمت ثابت داریم.", "You have no site, or want a new one. Three fixed-price packages.") },
+    support: { title: l("پشتیبانی سایت", "Website support"), text: l("سایت دارید و می‌خواهید کسی مراقب امنیت، بکاپ و به‌روزرسانی آن باشد.", "You have a site and want someone to look after its security, backups and updates.") },
+    afterBuild: l("بعد از تحویل، نگهداری سایت را هم می‌توانید به ما بسپارید.", "After handover, you can leave the upkeep to us as well."),
+    afterBuildLink: l("پکیج‌های پشتیبانی سایت", "Website support packages"),
   },
   fitLabel: l("مناسب برای", "Best for"),
   from: l("مبلغ کل", "Total"),

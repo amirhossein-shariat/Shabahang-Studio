@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PHONE, EMAIL } from "@/dictionaries";
 import { SITE_NAME, SITE_TAGLINE, SITE_URL, PRICES_VALID_UNTIL } from "@/data/seo";
-import { INSTAGRAM_PACKAGES as P, priceFor } from "@/data/packages";
+import { INSTAGRAM_PACKAGES as P, WEBSITE_BUILD_PACKAGES as WB, priceFor } from "@/data/packages";
 import type { Pillar } from "@/data/services";
 import type { Faq } from "@/data/faq";
 
@@ -34,7 +34,7 @@ export function organizationLd() {
     "@id": ORG_ID,
     name: SITE_NAME.fa,
     alternateName: [SITE_NAME.en, "Shabahang"],
-    description: `${SITE_TAGLINE.fa}: برندینگ و هویت بصری، طراحی سایت و اپلیکیشن، شبکه‌های اجتماعی و محتوا.`,
+    description: `${SITE_TAGLINE.fa}: طراحی سایت، طراحی لوگو و هویت بصری، مدیریت اینستاگرام و طراحی اپلیکیشن.`,
     url: SITE_URL,
     logo: { "@type": "ImageObject", url: abs("/logo.png"), width: 512, height: 512 },
     areaServed: { "@type": "Country", name: "Iran" },
@@ -45,7 +45,7 @@ export function organizationLd() {
     contactPoint: [{ "@type": "ContactPoint", contactType: "customer support", telephone: PHONE.intl, email: EMAIL, availableLanguage: ["fa", "en"], hoursAvailable: { "@type": "OpeningHoursSpecification", opens: "09:00", closes: "21:00" } }],
     sameAs: [`https://t.me/${PHONE.intl}`],
     knowsLanguage: ["fa", "en"],
-    makesOffer: ["برندینگ و هویت بصری", "طراحی سایت و اپلیکیشن", "شبکه‌های اجتماعی و محتوا"].map((n) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: n } })),
+    makesOffer: ["طراحی سایت", "طراحی لوگو و هویت بصری", "مدیریت اینستاگرام", "طراحی اپلیکیشن"].map((n) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: n } })),
   };
 }
 export function websiteLd(lang: Lang) {
@@ -60,6 +60,7 @@ export function faqLd(lang: Lang, items: Faq[]) {
 export function serviceLd(lang: Lang, p: Pillar, description: string) {
   const url = abs(langPath(lang, `services/${p.id}`));
   const base = { "@context": "https://schema.org", "@type": "Service", "@id": `${url}#service`, name: p.name[lang], description, url, serviceType: p.name[lang], inLanguage: lang, provider: { "@id": ORG_ID }, availableChannel: { "@type": "ServiceChannel", serviceUrl: abs(langPath(lang, "contact")) } };
+  if (p.id === "website") return { ...base, hasOfferCatalog: { "@type": "OfferCatalog", name: WB.title[lang], itemListElement: WB.plans.filter((x) => x.enabled).map((pl) => ({ "@type": "Offer", name: `${pl.name[lang]} (${pl.subtitle?.[lang]})`, url, priceCurrency: "IRR", price: String(Math.round(pl.basePrice * 10_000_000)), validThrough: PRICES_VALID_UNTIL, itemOffered: { "@type": "Service", name: pl.fit?.[lang] ?? pl.name[lang], provider: { "@id": ORG_ID } } })) } };
   if (p.id !== "growth") return base;
   const plans = P.plans.filter((x) => x.enabled), d1 = P.durations.find((d) => d.months === 1) ?? P.durations[0];
   return {

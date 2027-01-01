@@ -109,6 +109,9 @@ html[dir="ltr"] .select-field {
 }
 
 .gold-text {
+  /* the gradient is painted inside the box only, so a little room keeps the tops and tails of Persian letters */
+  padding-block: 0.14em;
+  margin-block: -0.14em;
   background: linear-gradient(100deg, var(--gold) 0%, var(--gold-light) 30%, var(--amber) 50%, var(--gold-light) 70%, var(--gold) 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
@@ -353,8 +356,9 @@ body:has(.pl-root) { background: #0b0e27; }
 .pl-setup { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; margin-top: 12px; color: var(--muted); font-size: 11px; } .pl-setup b { color: var(--gold-light); font-size: 12.5px; }
 @media print { @page { size: A4; margin: 0; } html, body { background: #0b0e27 !important; min-height: 0 !important; } .pl-root { padding: 0; } .pl-bar { display: none; } .pl-sheet { margin: 0; height: 1120px; min-height: 0; } }
 
-/* Section chips on the services page: no scrollbar, edges fade, centred when they fit */
-.chip-row { scrollbar-width: none; justify-content: safe center; -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
+/* Section chips on the services page: no scrollbar, centred when they fit; a scrolling row fades at its edges */
+.chip-row { scrollbar-width: none; justify-content: safe center; }
+.chip-row:not(.flex-wrap) { -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
 .chip-row::-webkit-scrollbar { display: none; }
 a.bg-gold::after, button.bg-gold::after {
   content: ""; position: absolute; inset: 0; z-index: -1;

@@ -31,3 +31,11 @@ The owner asked to benchmark well-known sites and improve the service names.
 
 Other labels: header CTA «بیا حرف بزنیم» → «درخواست مشاوره» (EN "Get in touch"); package button → «دریافت مشاوره‌ی این بسته».
 The taglines (دیده شو، آنلاین شو …) are unchanged. Names are data, so they can be changed in one place.
+
+## Update 2027-01-01 (sites read directly)
+| Old fa | New fa | New en |
+|---|---|---|
+| برندینگ و هویت بصری | طراحی لوگو و هویت بصری | Logo & Brand Identity |
+| شبکه‌های اجتماعی و محتوا | مدیریت اینستاگرام | Instagram Management |
+| موشن لوگو / بسته‌بندی گرافیکی | لوگو موشن / طراحی بسته‌بندی | Logo animation / Packaging design |
+The one-line slogans under the names were replaced by plain descriptions.

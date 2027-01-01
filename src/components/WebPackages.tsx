@@ -12,25 +12,24 @@ const TIER: Record<Plan["tier"], string> = { bronze: "#D98E5B", silver: "#D5DAE4
 const mix = (c: string, pct: number) => `color-mix(in srgb, ${c} ${pct}%, transparent)`;
 type Tab = "build" | "support";
 
-/** The two big options of the website / app service pages. Website: each option opens its package cards (click a card for the full table, PDF download).
- *  App: only a short text and a free-consultation button for now (packages come later). */
-export default function WebPackages({ lang, kind }: { lang: "fa" | "en"; kind: "website" | "app" }) {
+/** The two big options of the website page: each opens its package cards (click a card for the full table, PDF download). */
+export default function WebPackages({ lang }: { lang: "fa" | "en" }) {
   const [tab, setTab] = useState<Tab>("build");
   const top = useRef<HTMLDivElement>(null);
-  const ui = U[kind];
-  const opts: { id: Tab; icon: "globe" | "headset" | "layers"; title: string; text: string }[] = [
-    { id: "build", icon: kind === "website" ? "globe" : "layers", title: ui.build.title[lang], text: ui.build.text[lang] },
+  const kind = "website", ui = U.website;
+  const opts: { id: Tab; icon: "globe" | "headset"; title: string; text: string }[] = [
+    { id: "build", icon: "globe", title: ui.build.title[lang], text: ui.build.text[lang] },
     { id: "support", icon: "headset", title: ui.support.title[lang], text: ui.support.text[lang] },
   ];
   const go = (t: Tab) => { setTab(t); top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   return (
-    <div ref={top} className="mt-12 scroll-mt-28">
+    <div ref={top} className="scroll-mt-28">
       <h2 className="text-2xl font-black md:text-3xl">{U.chooseTitle[lang]}</h2>
       <div role="tablist" aria-label={U.chooseTitle[lang]} className="mt-6 grid gap-4 md:grid-cols-2">
         {opts.map((o) => {
           const on = tab === o.id;
           return (
-            <button key={o.id} type="button" role="tab" id={`${kind}-tab-${o.id}`} aria-selected={on} aria-controls={kind === "website" ? `${kind}-panel-${o.id}` : `${kind}-panel`} onClick={() => setTab(o.id)}
+            <button key={o.id} type="button" role="tab" id={`${kind}-tab-${o.id}`} aria-selected={on} aria-controls={`${kind}-panel-${o.id}`} onClick={() => setTab(o.id)}
               className={"flex items-start gap-4 rounded-3xl border p-6 text-start transition duration-300 " + (on ? "border-gold bg-gold/10 shadow-[0_0_44px_-16px_rgba(232,198,130,0.55)]" : "border-white/10 bg-white/[0.03] hover:border-gold/50")}>
               <span className={"flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border " + (on ? "border-gold bg-gold text-midnight" : "border-gold/30 bg-gold/10 text-gold")}><ServiceIcon name={o.icon} size={28} /></span>
               <span>
@@ -41,23 +40,14 @@ export default function WebPackages({ lang, kind }: { lang: "fa" | "en"; kind: "
           );
         })}
       </div>
-      {kind === "website" ? (
-        (["build", "support"] as Tab[]).map((id) => (
-          <div key={id} role="tabpanel" id={`${kind}-panel-${id}`} aria-labelledby={`${kind}-tab-${id}`} hidden={tab !== id} className="mt-8">
-            {id === "build"
-              ? <PlanList lang={lang} C={WEBSITE_BUILD_PACKAGES} fit footer={<AfterBuild lang={lang} onGo={() => go("support")} />} />
-              : <PlanList lang={lang} C={WEBSITE_SUPPORT_PACKAGES} />}
-            <FaqAccordion items={FAQ_WEB[id]} lang={lang} title={FAQ_UI.title[lang]} id={`faq-web-${id}`} />
-          </div>
-        ))
-      ) : (
-        <div role="tabpanel" id={`${kind}-panel`} aria-labelledby={`${kind}-tab-${tab}`} className="mt-8">
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-            <p className="max-w-2xl text-sm leading-7 text-muted">{ui[tab].text[lang]}</p>
-            <Link href={`/${lang}/contact`} className="rounded-full bg-gold px-7 py-3 text-sm font-bold text-midnight transition hover:bg-gold-light">{U.consult[lang]}</Link>
-          </div>
+      {(["build", "support"] as Tab[]).map((id) => (
+        <div key={id} role="tabpanel" id={`${kind}-panel-${id}`} aria-labelledby={`${kind}-tab-${id}`} hidden={tab !== id} className="mt-8">
+          {id === "build"
+            ? <PlanList lang={lang} C={WEBSITE_BUILD_PACKAGES} fit footer={<AfterBuild lang={lang} onGo={() => go("support")} />} />
+            : <PlanList lang={lang} C={WEBSITE_SUPPORT_PACKAGES} />}
+          <FaqAccordion items={FAQ_WEB[id]} lang={lang} title={FAQ_UI.title[lang]} id={`faq-web-${id}`} />
         </div>
-      )}
+      ))}
     </div>
   );
 }
@@ -93,13 +83,13 @@ function PlanList({ lang, C, fit, footer }: { lang: "fa" | "en"; C: PackagesConf
       {multi && (
         <div className="mt-8 flex flex-col items-center text-center">
           <p className="text-xs font-bold tracking-[0.2em] text-muted">{C.durationTitle[lang]}</p>
-          <div role="radiogroup" aria-label={C.durationTitle[lang]} className="mt-3 inline-flex flex-wrap justify-center gap-1 rounded-full border border-white/15 bg-white/[0.03] p-1">
+          <div role="radiogroup" aria-label={C.durationTitle[lang]} className="mt-3 inline-flex justify-center gap-0.5 sm:gap-1 rounded-full border border-white/15 bg-white/[0.03] p-1">
             {durations.map((x) => {
               const on = x.id === d.id;
               return (
-                <button key={x.id} type="button" role="radio" aria-checked={on} onClick={() => setDid(x.id)} className={"rounded-full px-5 py-2 text-sm font-bold transition " + (on ? "bg-gold text-midnight" : "text-muted hover:text-gold")}>
+                <button key={x.id} type="button" role="radio" aria-checked={on} onClick={() => setDid(x.id)} className={"whitespace-nowrap rounded-full px-3 py-2 text-xs font-bold transition sm:px-5 sm:text-sm " + (on ? "bg-gold text-midnight" : "text-muted hover:text-gold")}>
                   {x.label[lang]}
-                  {x.discountPercent > 0 && <span className={"ms-2 text-xs font-normal " + (on ? "text-midnight/80" : "text-gold")}>{nf.format(x.discountPercent)}٪ {C.discountLabel[lang]}</span>}
+                  {x.discountPercent > 0 && <span className={"ms-1 text-[10px] font-normal sm:ms-2 sm:text-xs " + (on ? "text-midnight/80" : "text-gold")}>{nf.format(x.discountPercent)}٪ {C.discountLabel[lang]}</span>}
                 </button>
               );
             })}
@@ -140,7 +130,7 @@ function PlanList({ lang, C, fit, footer }: { lang: "fa" | "en"; C: PackagesConf
               <button type="button" aria-expanded={on} aria-controls={`tbl-${C.slug}`} onClick={() => open(p.id)} className="mt-6 block w-full rounded-full border border-gold/60 px-6 py-3 text-center text-sm font-bold text-gold transition hover:bg-gold hover:text-midnight">
                 {on ? U.hideTable[lang] : U.fullTable[lang]}
               </button>
-              <Link href={`/${lang}/contact`} className="mt-3 block rounded-full border border-white/25 px-6 py-3 text-center text-sm font-bold transition hover:border-gold hover:text-gold">{C.cta[lang]}</Link>
+              <Link href={`/${lang}/contact`} data-prefill={JSON.stringify({ service: "website", message: `${C.title[lang]} - ${p.name[lang]}\n` })} className="mt-3 block rounded-full border border-white/25 px-6 py-3 text-center text-sm font-bold transition hover:border-gold hover:text-gold">{C.cta[lang]}</Link>
             </li>
           );
         })}

@@ -46,7 +46,7 @@ export default async function WorkPage({ params }: PageProps<"/[lang]/work">) {
           })}
         </ul>
       </main>
-      <Footer t={home.footer} />
+      <Footer t={home.footer} nav={home.nav} lang={lang} />
     </>
   );
 }

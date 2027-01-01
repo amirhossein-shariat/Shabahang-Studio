@@ -63,7 +63,7 @@ export default function ContactForm({ t, email }: { t: ContactDict["form"]; emai
         <button type="submit" disabled={busy} className="rounded-full bg-gold px-10 py-3.5 text-sm font-bold text-midnight transition hover:bg-gold-light disabled:opacity-60">{t.submit}</button>
         <div aria-live="polite" className="mt-4 w-full text-center text-sm">
           {state === "error" && <p className="text-amber">{t.required}</p>}
-          {state === "sent" && <p className="text-emerald-400">{document.documentElement.lang === "en" ? "Your message was received. We will get back to you." : "پیام شما دریافت شد. به‌زودی با شما تماس می‌گیریم."}</p>}
+          {state === "sent" && <p className="text-emerald-400">{t.sent}</p>}
           {state === "opened" && (
             <div className="text-muted">
               <p>{t.opened}</p>

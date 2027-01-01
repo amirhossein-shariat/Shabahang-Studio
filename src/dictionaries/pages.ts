@@ -4,10 +4,9 @@ export type AboutDict = {
   meta: { title: string; description: string };
   kicker: string; title: string; intro: string;
   name: { title: string; text: string };
-  concept: { title: string; text: string };
+  what: { title: string; text: string; link: string };
   steps: { title: string; items: { name: string; text: string }[] };
   promise: { title: string; items: { name: string; text: string }[] };
-  team: { title: string; placeholder: string };
   cta: string;
 };
 
@@ -16,101 +15,101 @@ export type ContactDict = {
   kicker: string; title: string; intro: string;
   channels: { title: string; phone: string; call: string; telegram: string; bale: string; email: string; hours: string; hoursValue: string };
   form: {
-    title: string; name: string; reach: string; reachHint: string; service: string; message: string; submit: string;
+    title: string; name: string; reach: string; reachHint: string; service: string; message: string; submit: string; sent: string;
     services: string[]; opened: string; fallback: string; required: string;
     subject: string; bodyName: string; bodyReach: string; bodyService: string;
   };
 };
 
 const aboutFa: AboutDict = {
-  meta: { title: "درباره ما | شباهنگ استودیو", description: "آشنایی با شباهنگ استودیو: معنی نام، ترتیب کار از شناخت نیاز تا تحویل و پشتیبانی، و تعهدهایی که روشن می‌گوییم؛ مرز کار مشخص و قیمت پیش از شروع." },
+  meta: { title: "درباره ما | شباهنگ استودیو", description: "شباهنگ استودیو سایت، لوگو و محتوای اینستاگرام برای کسب‌وکارها می‌سازد. با روش کار، قرارداد، ضمانت رفع باگ و تعهدهای ما به مشتری آشنا شوید." },
   kicker: "درباره ما",
-  title: "استودیویی که شب هم بیدار است",
-  intro: "شباهنگ استودیو طراحی و دیجیتال را زیر یک سقف جمع کرده است تا شرکت‌ها و کسب‌وکارها برای هویت، سایت و محتوای‌شان با یک تیم کار کنند.",
-  name: { title: "معنی نام", text: "شباهنگ یعنی ستاره سحری، ستاره صبح، و کسی که شب بیدار است. برای ما یعنی بیدار، هوشیار و همیشه در دسترس؛ همان حسی که از یک همراه خوب انتظار دارید." },
-  concept: { title: "حال‌وهوای برند", text: "لحظه بین شب و سپیده؛ نوری که تاریکی را می‌شکافد. به همین دلیل سایت و هویت ما تیره و لوکس است، با طلایی ستاره صبح." },
+  title: "درباره شباهنگ استودیو",
+  intro: "ما برای کسب‌وکارها سایت، لوگو و محتوای اینستاگرام می‌سازیم. طراحی و برنامه‌نویسی در یک تیم انجام می‌شود و برای هر سوالی با همان تیم صحبت می‌کنید.",
+  name: { title: "چرا «شباهنگ»؟", text: "شباهنگ نام ستاره‌ای است که پیش از سپیده صبح در آسمان دیده می‌شود. ستاره لوگو و رنگ طلایی این سایت از همین نام آمده است." },
+  what: { title: "چه کارهایی انجام می‌دهیم؟", text: "طراحی سایت، لوگو و هویت بصری، مدیریت اینستاگرام و اپلیکیشن اختصاصی. می‌توانید فقط یکی را سفارش بدهید یا همه را به ما بسپارید.", link: "مشاهده خدمات و قیمت‌ها" },
   steps: {
-    title: "ترتیب کار",
+    title: "چطور کار می‌کنیم؟",
     items: [
-      { name: "شناخت نیاز", text: "در جلسه اول کسب‌وکار، هدف و محدودیت‌های شما را می‌شنویم." },
-      { name: "پیشنهاد و قرارداد", text: "شرح خدمات، زمان‌بندی، مبلغ، مراحل پرداخت، تعداد بازبینی و شرایط پشتیبانی روی کاغذ می‌آید." },
-      { name: "اجرا و بازخورد", text: "طرح‌ها و پیشرفت کار را مرحله‌به‌مرحله می‌بینید و تأیید می‌کنید." },
-      { name: "تحویل و پشتیبانی", text: "بعد از تحویل هم کنارتان می‌مانیم؛ با پشتیبانی رایگان سایت یا قرارداد ماهانه." },
+      { name: "اول گوش می‌دهیم", text: "در جلسه اول درباره کسب‌وکار، هدف و بودجه شما صحبت می‌کنیم. این جلسه رایگان است." },
+      { name: "قرارداد می‌نویسیم", text: "شرح خدمات، زمان‌بندی، مبلغ، مراحل پرداخت و تعداد اصلاحات روی کاغذ می‌آید." },
+      { name: "مرحله به مرحله پیش می‌رویم", text: "طرح‌ها و پیشرفت کار را می‌بینید و هر مرحله با تأیید شما جلو می‌رود." },
+      { name: "بعد از تحویل هم هستیم", text: "سایت ضمانت رفع باگ دارد و برای نگهداری و به‌روزرسانی هم پشتیبانی ماهانه داریم." },
     ],
   },
   promise: {
-    title: "چیزهایی که روشن می‌گوییم",
+    title: "تعهد ما به شما",
     items: [
-      { name: "مرز کار مشخص است", text: "رفع باگ همیشه رایگان است. امکان یا صفحه جدید جدا قیمت می‌خورد و این در قرارداد نوشته می‌شود." },
-      { name: "قیمت پیش از شروع", text: "قیمت پروژه و پکیج‌ها پس از جلسه اول و بر اساس نیاز شما اعلام می‌شود." },
-      { name: "یک تیم برای همه‌چیز", text: "طراح و توسعه‌دهنده در یک استودیو کار می‌کنند و لازم نیست چند پیمانکار را هماهنگ کنید." },
+      { name: "هزینه پنهان نداریم", text: "مبلغ و محدوده کار قبل از شروع مشخص است. اگر امکان یا صفحه تازه‌ای بخواهید، اول قیمتش را می‌گوییم." },
+      { name: "خطای کد با ماست", text: "خطاهای کد ما در دوره ضمانت (۳، ۶ یا ۱۲ ماه، بسته به پکیج) رایگان رفع می‌شود." },
+      { name: "وعده غیرواقعی نمی‌دهیم", text: "فالوور نمی‌خریم و رتبه اول گوگل را تضمین نمی‌کنیم. کاری را که انجام شده و نتیجه واقعی‌اش را گزارش می‌دهیم." },
     ],
   },
-  team: { title: "تیم", placeholder: "[معرفی تیم — در انتظار محتوا]" },
-  cta: "شروع گفتگو",
+  cta: "درخواست مشاوره رایگان",
 };
 
 const aboutEn: AboutDict = {
-  meta: { title: "About | Shabahang Studio", description: "About Shabahang Studio: what the name means, how we work from your need to handover and support, and our commitments: a clear scope and a price first." },
+  meta: { title: "About | Shabahang Studio", description: "Shabahang Studio makes websites, logos and Instagram content for businesses. Read how we work, our contract, bug-fix warranty and promises to clients." },
   kicker: "About",
-  title: "A studio that stays awake too",
-  intro: "Shabahang Studio brings design and digital under one roof, so companies and businesses can work with a single team on identity, web and content.",
-  name: { title: "What the name means", text: "Shabahang is the morning star, and the one who stays up through the night. For us it means awake, alert and always reachable, the feeling you expect from a good partner." },
-  concept: { title: "The feel of the brand", text: "The moment between night and dawn, light breaking through the dark. That is why our site and identity are dark and luxurious, with the gold of the morning star." },
+  title: "About Shabahang Studio",
+  intro: "We make websites, logos and Instagram content for businesses. Design and programming happen in one team, and that same team answers your questions.",
+  name: { title: "Why “Shabahang”?", text: "Shabahang is a Persian name for the star seen just before dawn. The star in our logo and the gold on this site come from that name." },
+  what: { title: "What do we do?", text: "Websites, logos and brand identity, Instagram management and custom apps. Order just one, or hand us all of it.", link: "See services and prices" },
   steps: {
-    title: "How we work",
+    title: "How do we work?",
     items: [
-      { name: "Understand the need", text: "In the first call we listen to your business, goals and constraints." },
-      { name: "Proposal and contract", text: "Scope, schedule, price, payment stages, number of revisions and support terms are put in writing." },
-      { name: "Build and feedback", text: "You see the work and approve it stage by stage." },
-      { name: "Handover and support", text: "We stay with you after delivery, through free site support or a monthly contract." },
+      { name: "We listen first", text: "In the first call we talk about your business, goal and budget. It is free." },
+      { name: "We write a contract", text: "Scope, schedule, price, payment stages and number of revisions are put on paper." },
+      { name: "We go stage by stage", text: "You see the designs and progress, and each stage moves on with your approval." },
+      { name: "We stay after handover", text: "Websites come with a bug-fix warranty, and monthly support covers upkeep and updates." },
     ],
   },
   promise: {
-    title: "What we state clearly",
+    title: "Our promise to you",
     items: [
-      { name: "A clear boundary", text: "Bug fixes are always free. A new feature or page is priced separately, and the contract says so." },
-      { name: "Price before we start", text: "Project and package prices are shared after the first call, based on your need." },
-      { name: "One team for everything", text: "Designers and developers work in one studio, so you do not coordinate several contractors." },
+      { name: "No hidden costs", text: "The price and scope are set before we start. If you want a new feature or page, we tell you its price first." },
+      { name: "Errors in our code are on us", text: "We fix errors in our code free during the warranty (3, 6 or 12 months, depending on the package)." },
+      { name: "No unrealistic promises", text: "We do not buy followers or guarantee first place on Google. We report the work done and its real results." },
     ],
   },
-  team: { title: "Team", placeholder: "[Team introduction — awaiting content]" },
-  cta: "Start a conversation",
+  cta: "Get a free consultation",
 };
 
 const contactFa: ContactDict = {
-  meta: { title: "تماس با ما | شباهنگ استودیو", description: "راه‌های ارتباط با شباهنگ استودیو: تلفن، تلگرام، بله و ایمیل (پاسخ‌گویی ۹ تا ۲۱) و فرم درخواست پروژه برای گفت‌وگو درباره برند، سایت یا اینستاگرام شما." },
+  meta: { title: "تماس با ما | شباهنگ استودیو", description: "برای مشاوره رایگان طراحی سایت، لوگو، اینستاگرام یا اپلیکیشن با شباهنگ استودیو تماس بگیرید: تلفن، تلگرام، بله، ایمیل و فرم درخواست؛ ۹ تا ۲۱." },
   kicker: "تماس با ما",
-  title: "درباره پروژه‌ات برایمان بنویس",
-  intro: "هر کدام از راه‌ها برایتان راحت‌تر است همان را انتخاب کنید. فرم زیر یک ایمیل آماده می‌کند و برای ارسال، برنامه ایمیل شما باز می‌شود.",
+  title: "مشاوره رایگان بگیرید",
+  intro: "زنگ بزنید، در تلگرام یا بله پیام بدهید، یا فرم را پر کنید تا با شما تماس بگیریم.",
   channels: {
     title: "راه‌های ارتباطی", phone: "تلفن", call: "تماس", telegram: "تلگرام", bale: "بله (با همین شماره)", email: "ایمیل",
-    hours: "ساعت پاسخ‌گویی", hoursValue: "۹ الی ۲۱",
+    hours: "ساعت پاسخ‌گویی", hoursValue: "۹ تا ۲۱",
   },
   form: {
-    title: "درخواست پروژه", name: "نام و نام شرکت", reach: "راه تماس", reachHint: "شماره یا ایمیل", service: "موضوع", message: "توضیح کوتاه پروژه", submit: "آماده‌سازی ایمیل",
-    services: ["برندینگ و هویت بصری", "طراحی سایت و اپلیکیشن", "شبکه‌های اجتماعی و محتوا", "هنوز مطمئن نیستم"],
-    opened: "برنامه ایمیل شما باز شد. پیام را ارسال کنید تا به دست ما برسد.",
-    fallback: "اگر چیزی باز نشد، همین متن را به این نشانی ایمیل کنید:", required: "نام و راه تماس را وارد کنید.",
-    subject: "درخواست پروژه", bodyName: "نام", bodyReach: "راه تماس", bodyService: "موضوع",
+    title: "فرم درخواست مشاوره", name: "نام و نام خانوادگی", reach: "شماره تماس", reachHint: "موبایل یا ایمیل", service: "موضوع", message: "توضیح کوتاه (اختیاری)", submit: "ارسال درخواست",
+    sent: "درخواست شما ثبت شد. به‌زودی با شما تماس می‌گیریم.",
+    services: ["هنوز مطمئن نیستم"],
+    opened: "ارسال از سایت انجام نشد. پیام شما در برنامه ایمیل آماده است؛ آن را ارسال کنید.",
+    fallback: "اگر برنامه ایمیل باز نشد، همین متن را به این نشانی بفرستید:", required: "نام و شماره تماس را وارد کنید.",
+    subject: "درخواست مشاوره", bodyName: "نام", bodyReach: "راه تماس", bodyService: "موضوع",
   },
 };
 
 const contactEn: ContactDict = {
-  meta: { title: "Contact | Shabahang Studio", description: "Contact Shabahang Studio by phone, Telegram, Bale or email (replies 9:00 to 21:00), or send a project request about your brand, website or Instagram." },
+  meta: { title: "Contact | Shabahang Studio", description: "Contact Shabahang Studio for a free consultation about a website, logo, Instagram or app: phone, Telegram, Bale, email or the form, 9:00 to 21:00." },
   kicker: "Contact",
-  title: "Tell us about your project",
-  intro: "Use whichever channel suits you. The form prepares an email, and your mail app opens so you can send it.",
+  title: "Get a free consultation",
+  intro: "Call, message us on Telegram or Bale, or fill in the form and we will get back to you.",
   channels: {
     title: "Ways to reach us", phone: "Phone", call: "Call", telegram: "Telegram", bale: "Bale (same number)", email: "Email",
     hours: "Response hours", hoursValue: "9:00 to 21:00",
   },
   form: {
-    title: "Project request", name: "Your name and company", reach: "How to reach you", reachHint: "Phone or email", service: "Topic", message: "A short description", submit: "Prepare email",
-    services: ["Branding & Visual Identity", "Web & App Development", "Social Media & Content", "Not sure yet"],
-    opened: "Your mail app opened. Send the message to get it to us.",
-    fallback: "If nothing opened, email this text to:", required: "Enter your name and how to reach you.",
-    subject: "Project request", bodyName: "Name", bodyReach: "Contact", bodyService: "Topic",
+    title: "Consultation request", name: "Your name", reach: "How to reach you", reachHint: "Phone or email", service: "Topic", message: "A short note (optional)", submit: "Send request",
+    sent: "Your request was received. We will get back to you soon.",
+    services: ["Not sure yet"],
+    opened: "The site could not send it. Your message is ready in your mail app; please send it from there.",
+    fallback: "If your mail app did not open, send this text to:", required: "Enter your name and how to reach you.",
+    subject: "Consultation request", bodyName: "Name", bodyReach: "Contact", bodyService: "Topic",
   },
 };
 

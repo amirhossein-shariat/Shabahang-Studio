@@ -28,7 +28,7 @@ export default function InstagramPackages({ lang }: { lang: "fa" | "en" }) {
 
       <div className="mt-10 flex flex-col items-center text-center">
         <p className="text-xs font-bold tracking-[0.2em] text-muted" id="dur-label">{C.durationTitle[lang]}</p>
-        <div role="radiogroup" aria-labelledby="dur-label" className="mt-3 inline-flex flex-wrap justify-center gap-1 rounded-full border border-white/15 bg-white/[0.03] p-1">
+        <div role="radiogroup" aria-labelledby="dur-label" className="mt-3 inline-flex justify-center gap-0.5 sm:gap-1 rounded-full border border-white/15 bg-white/[0.03] p-1">
           {durations.map((x) => {
             const on = x.id === d.id;
             return (
@@ -38,10 +38,10 @@ export default function InstagramPackages({ lang }: { lang: "fa" | "en" }) {
                 role="radio"
                 aria-checked={on}
                 onClick={() => setId(x.id)}
-                className={"rounded-full px-5 py-2 text-sm font-bold transition " + (on ? "bg-gold text-midnight" : "text-muted hover:text-gold")}
+                className={"whitespace-nowrap rounded-full px-3 py-2 text-xs font-bold transition sm:px-5 sm:text-sm " + (on ? "bg-gold text-midnight" : "text-muted hover:text-gold")}
               >
                 {x.label[lang]}
-                {x.discountPercent > 0 && <span className={"ms-2 text-xs font-normal " + (on ? "text-midnight/80" : "text-gold")}>{nf.format(x.discountPercent)}٪ {C.discountLabel[lang]}</span>}
+                {x.discountPercent > 0 && <span className={"ms-1 text-[10px] font-normal sm:ms-2 sm:text-xs " + (on ? "text-midnight/80" : "text-gold")}>{nf.format(x.discountPercent)}٪ {C.discountLabel[lang]}</span>}
               </button>
             );
           })}
@@ -95,7 +95,7 @@ export default function InstagramPackages({ lang }: { lang: "fa" | "en" }) {
                 ))}
               </ul>
 
-              <Link href={`/${lang}/contact`} className={"mt-7 block rounded-full px-6 py-3 text-center text-sm font-bold transition " + (p.badge ? "bg-gold text-midnight hover:bg-gold-light" : "border border-white/25 hover:border-gold hover:text-gold")}>
+              <Link href={`/${lang}/contact`} data-prefill={JSON.stringify({ service: "growth", message: `${C.title[lang]} - ${p.name[lang]}, ${d.label[lang]}\n` })} className={"mt-7 block rounded-full px-6 py-3 text-center text-sm font-bold transition " + (p.badge ? "bg-gold text-midnight hover:bg-gold-light" : "border border-white/25 hover:border-gold hover:text-gold")}>
                 {C.cta[lang]}
               </Link>
             </li>
@@ -104,18 +104,18 @@ export default function InstagramPackages({ lang }: { lang: "fa" | "en" }) {
       </ul>
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-          <h4 className="font-black">{C.terms.paymentTitle[lang]}</h4>
+          <h3 className="font-black">{C.terms.paymentTitle[lang]}</h3>
           <ul className="mt-3 space-y-2 text-sm">
             {C.terms.payment.map((x, i) => (<li key={i}><span className="font-bold text-gold-light">{x.when[lang]}:</span> <span className="text-muted">{x.text[lang]}</span></li>))}
           </ul>
         </div>
         <div className="rounded-2xl border border-gold/30 bg-white/[0.03] p-5">
-          <h4 className="font-black text-gold-light">{C.terms.setup[lang]}: {nf.format(C.terms.setupAmount)} {C.currency[lang]}</h4>
+          <h3 className="font-black text-gold-light">{C.terms.setup[lang]}: {nf.format(C.terms.setupAmount)} {C.currency[lang]}</h3>
           <p className="mt-2 text-sm text-muted">{C.terms.setupFree[lang]}</p>
         </div>
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-sm leading-7 text-muted md:col-span-2">
-          <p>{C.terms.setupTime[lang]}</p>
-          <p className="mt-2">{C.terms.setupIncludes[lang]}</p>
+          <p><b className="text-text">{lang === "fa" ? "زمان راه‌اندازی" : "Setup time"}:</b> {C.terms.setupTime[lang]}</p>
+          <p className="mt-2"><b className="text-text">{lang === "fa" ? "راه‌اندازی شامل" : "Setup includes"}:</b> {C.terms.setupIncludes[lang]}</p>
         </div>
       </div>
       <ul className="mt-6 max-w-4xl list-disc space-y-1 ps-5 text-xs leading-6 text-muted marker:text-gold">

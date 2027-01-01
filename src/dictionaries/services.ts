@@ -1,80 +1,43 @@
 import type { Locale } from "./index";
 
-export type Row = { group?: string; label: string; v: [string, string, string] };
-export type Pkg = { title: string; sub: string; levels: [string, string, string]; rows: Row[]; priceNote: string };
-
 export type ServicesDict = {
-  meta: { title: string; description: string };
   hero: { kicker: string; title: string; desc: string };
-  price: string;
-  it: Pkg & { basis: string; setup: string };
   starters: { title: string; items: { name: string; text: string }[] };
-  cta: { title: string; button: string };
-  back: string;
+  cta: { title: string; text: string; button: string };
 };
 
 const fa: ServicesDict = {
-  meta: { title: "خدمات و پکیج‌ها | شباهنگ استودیو", description: "سه ستون خدمات شباهنگ استودیو و پکیج‌های ماهانه اینستاگرام." },
-  hero: { kicker: "خدمات و پکیج‌ها", title: "هر چیزی که برندت برای بیدار ماندن لازم دارد", desc: "کارهای پروژه‌ای یک‌بار قیمت می‌خورند و خدمات مستمر به‌صورت پکیج ماهانه ارائه می‌شوند. قیمت‌ها پس از جلسه اول و بر اساس نیاز شما اعلام می‌شود." },
-  price: "[قیمت]",
-  it: {
-    title: "پشتیبانی IT و شبکه",
-    sub: "سیستم‌هات همیشه سالم و روشن بمونن. قرارداد ماهانه با سه سطح.",
-    levels: ["برنزی", "نقره‌ای", "طلایی"],
-    priceNote: "قیمت ماهانه به‌ازای هر کاربر",
-    basis: "قیمت بر اساس تعداد کاربر محاسبه می‌شود.",
-    rows: [
-      { label: "پشتیبانی کاربران", v: ["تلفنی و از راه دور", "+ ویزیت حضوری دوره‌ای", "حضوری با اولویت و زمان پاسخ تضمینی"] },
-      { label: "مانیتورینگ شبکه و سیستم‌ها", v: ["بررسی ماهانه", "بررسی هفتگی", "مداوم"] },
-      { label: "بکاپ‌گیری", v: ["نظارت بر بکاپ", "+ تست بازیابی", "+ طراحی و مدیریت کامل"] },
-      { label: "مصرف اینترنت", v: ["—", "گزارش ماهانه", "گزارش + بهینه‌سازی"] },
-      { label: "VoIP", v: ["—", "پشتیبانی", "مدیریت و تنظیم داخلی‌ها"] },
-      { label: "نگهداری زیرساخت", v: ["—", "✓", "✓ + برنامه‌ریزی ارتقا"] },
-      { label: "گزارش", v: ["ساده", "ماهانه", "ماهانه + جلسه"] },
-    ],
-    setup: "راه‌اندازی اولیه (شبکه‌کشی، سرور، VoIP) پروژه‌ای است و جدا قیمت می‌خورد.",
+  hero: {
+    kicker: "خدمات",
+    title: "خدمات شباهنگ استودیو",
+    desc: "هر خدمت را می‌توانید جداگانه سفارش بدهید یا چند کار را با هم به ما بسپارید. قیمت پکیج‌های سایت و اینستاگرام مشخص است و برای لوگو و اپلیکیشن، بعد از مشاوره رایگان قیمت می‌دهیم.",
   },
   starters: {
-    title: "پیشنهادهای آماده",
+    title: "از کجا شروع کنم؟",
     items: [
-      { name: "راه‌اندازی کسب‌وکار جدید", text: "لوگو + سایت ساده + پکیج نقره‌ای اینستاگرام." },
-      { name: "شرکت‌های صنعتی و تاسیساتی", text: "کاتالوگ و عکس محصول + سایت شرکتی با پکیج قیمت ثابت." },
+      { name: "تازه کسب‌وکار راه انداخته‌اید", text: "معمولاً یک لوگو و یک سایت معرفی برای شروع کافی است. پیج اینستاگرام را هم می‌توانید کمی بعد اضافه کنید." },
+      { name: "شرکت صنعتی یا تولیدی دارید", text: "سایت شرکتی با معرفی محصولات و یک کاتالوگ مرتب، بیشترین کمک را به تیم فروش شما می‌کند." },
+      { name: "سایت یا پیج دارید ولی راضی نیستید", text: "اول وضعیت فعلی را بررسی می‌کنیم، بعد می‌گوییم اصلاح کافی است یا بهتر است از نو ساخته شود." },
     ],
   },
-  cta: { title: "نمی‌دانی کدام پکیج به کارت می‌آید؟", button: "گفتگو با ما" },
-  back: "بازگشت به خانه",
+  cta: { title: "نمی‌دانید کدام خدمت یا پکیج مناسب شماست؟", text: "چند دقیقه صحبت کنیم تا راهنمایی‌تان کنیم. مشاوره رایگان است.", button: "درخواست مشاوره رایگان" },
 };
 
 const en: ServicesDict = {
-  meta: { title: "Services & Packages | Shabahang Studio", description: "Shabahang Studio's three service pillars, with monthly Instagram packages." },
-  hero: { kicker: "Services & Packages", title: "Everything a brand needs to stay awake", desc: "Projects are priced once; ongoing work runs as monthly packages. Prices are shared after a first call, based on what you need." },
-  price: "[price]",
-  it: {
-    title: "IT Support & Networks",
-    sub: "Keep your systems healthy and on. A monthly contract in three levels.",
-    levels: ["Bronze", "Silver", "Gold"],
-    priceNote: "Monthly price per user",
-    basis: "Pricing is based on the number of users.",
-    rows: [
-      { label: "User support", v: ["Phone and remote", "+ periodic on-site visits", "On-site, priority, guaranteed response time"] },
-      { label: "Network and system monitoring", v: ["Monthly check", "Weekly check", "Continuous"] },
-      { label: "Backups", v: ["Backup oversight", "+ restore tests", "+ full design and management"] },
-      { label: "Internet usage", v: ["—", "Monthly report", "Report + optimisation"] },
-      { label: "VoIP", v: ["—", "Support", "Management and extension setup"] },
-      { label: "Infrastructure upkeep", v: ["—", "✓", "✓ + upgrade planning"] },
-      { label: "Report", v: ["Simple", "Monthly", "Monthly + meeting"] },
-    ],
-    setup: "Initial setup (cabling, servers, VoIP) is a separate project with its own price.",
+  hero: {
+    kicker: "Services",
+    title: "Shabahang Studio services",
+    desc: "Order a single service or hand us several jobs together. Website and Instagram packages have set prices; for logos and apps we quote after a free consultation.",
   },
   starters: {
-    title: "Ready-made offers",
+    title: "Where should I start?",
     items: [
-      { name: "New business launch", text: "Logo + simple site + Silver Instagram package." },
-      { name: "Industrial and HVAC companies", text: "Catalogue and product photos + company site in a fixed-price package." },
+      { name: "You have just started a business", text: "A logo and a simple presentation site are usually enough to begin. The Instagram page can follow a little later." },
+      { name: "You run an industrial or manufacturing company", text: "A company site that presents your products, plus a tidy catalogue, helps your sales team most." },
+      { name: "You have a site or page but are not happy with it", text: "We first review what you have, then tell you whether a fix is enough or a rebuild is better." },
     ],
   },
-  cta: { title: "Not sure which package fits?", button: "Talk to us" },
-  back: "Back to home",
+  cta: { title: "Not sure which service or package fits?", text: "Let us talk for a few minutes and point you the right way. It is free.", button: "Get a free consultation" },
 };
 
 const dict = { fa, en };
